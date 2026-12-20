@@ -4,6 +4,10 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
+// Escuta pedidos de rede só para o Chrome aceitar o app como instalável. Não chama respondWith:
+// nada é interceptado nem guardado, o navegador segue o caminho normal.
+self.addEventListener('fetch', () => {});
+
 // Chegou um aviso do servidor (função enviar-push no Supabase)
 self.addEventListener('push', (event) => {
   let dados = {};

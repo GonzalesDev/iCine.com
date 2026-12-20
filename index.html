@@ -12,6 +12,7 @@ async function abrirDetalhes<!DOCTYPE html>
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#030712">
     <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1531,6 +1532,9 @@ async function abrirDetalhes<!DOCTYPE html>
         // Remove service workers antigos e caches (guardavam uma cópia velha do app no aparelho).
         // Se havia um service worker antigo controlando esta página, recarrega uma vez para abrir a versão nova.
         // O sw-push.js é mantido, pois só recebe avisos.
+        // O service worker de avisos fica registrado desde a abertura: o Chrome só oferece "Instalar app" se houver um.
+        // Ele não guarda arquivos em cache nem intercepta nada (ver sw-push.js).
+        if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw-push.js').catch(() => {}); });
         (async function limparCopiaAntiga() {
             if (!('serviceWorker' in navigator)) return;
             let removeu = false;
@@ -1548,7 +1552,7 @@ async function abrirDetalhes<!DOCTYPE html>
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-10-27.2';
+        const VERSAO_APP = '2026-12-20.1';
         (function atualizarSozinho() {
             async function conferir() {
                 try {

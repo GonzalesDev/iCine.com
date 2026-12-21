@@ -1552,7 +1552,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-21.1';
+        const VERSAO_APP = '2026-12-22.1';
         (function atualizarSozinho() {
             async function conferir() {
                 try {
@@ -5351,7 +5351,16 @@ async function abrirDetalhes(id) {
                 while ((match = regexFilmes.exec(botText)) !== null) { filmesParaProcurar.push({ titulo: match[1].trim(), ano: match[2] }); textoDeExibicao = textoDeExibicao.replace(match[0], `<strong>${match[1].trim()} (${match[2]})</strong>`); }
                 loadingMsg.innerHTML = textoDeExibicao;
                 for (const f of filmesParaProcurar) { buscarERenderizarFilmeChat(f.titulo, f.ano); }
-            } catch (e) { console.error('Chat IA:', e); loadingMsg.innerText = "Desculpe, não consegui ligar-me ao motor de Inteligência Artificial."; }
+            } catch (e) {
+                console.error('Chat IA:', e);
+                const cod = (String(e && e.message).match(/respondeu (\d{3})/) || [])[1];
+                const motivo = cod === '401' || cod === '403' ? `A chave da IA foi recusada (erro ${cod}). Provavelmente expirou ou foi revogada: é preciso trocar a chave.`
+                    : cod === '429' ? 'O limite de uso da IA foi atingido (erro 429). Tente de novo em alguns minutos.'
+                    : cod === '400' || cod === '404' ? `A IA recusou o pedido (erro ${cod}). O modelo pode ter mudado.`
+                    : cod ? `A IA respondeu com erro ${cod}.`
+                    : 'Não consegui falar com a IA. Confira sua conexão e tente de novo.';
+                loadingMsg.innerText = `Desculpe, a IA não respondeu. ${motivo}`;
+            }
         }
 
         async function buscarERenderizarFilmeChat(titulo, ano) {

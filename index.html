@@ -1524,7 +1524,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.3';
+        const VERSAO_APP = '2026-12-23.1';
         (function atualizarSozinho() {
             async function conferir() {
                 try {
@@ -5380,6 +5380,6 @@ async function abrirDetalhes(id) {
         }
     </script>
     <script src="avatares.js"></script>
-<script src="player-novo.js"></script>
+<script src="player-novo.js?v=2"></script>
 </body>
 </html>

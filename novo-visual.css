@@ -138,6 +138,9 @@ html.novo .movie-card-overlay {
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 html.novo .movie-card.aberto .movie-card-overlay { visibility: visible; transform: none; pointer-events: auto; }
+/* Com a folha aberta, as notas dos outros cards não podem aparecer por cima dela */
+html.novo body:has(.movie-card.aberto) .movie-rating { visibility: hidden; }
+html.novo body:has(.movie-card.aberto) #btn-chat-fab { display: none; }
 html.novo .movie-card.aberto::before { content: ''; position: fixed; inset: 0; z-index: 399; background: rgba(0, 0, 0, 0.6); }
 @media (hover: hover) and (pointer: fine) {
   html.novo .movie-card:hover .movie-card-overlay { opacity: 1; pointer-events: none; }

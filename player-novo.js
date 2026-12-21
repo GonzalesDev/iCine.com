@@ -32,9 +32,13 @@
   ].join('\n');
   document.head.appendChild(css);
 
+  // Sem botão flutuante: a fonte mora nas configurações (engrenagem no topo,
+  // ao lado de "Sair", que só aparece depois do login).
   var fab = document.createElement('button');
-  fab.id = 'icp-fab'; fab.textContent = '▶ Minhas fontes';
-  document.body.appendChild(fab);
+  fab.id = 'icp-fab'; fab.textContent = '⚙️'; fab.title = 'Configurações da fonte';
+  fab.style.cssText = 'background:none;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:0.3rem 0.6rem;font-size:0.95rem;cursor:pointer;margin-right:8px';
+  var btnSair = document.getElementById('btn-sair-acao');
+  if (btnSair && btnSair.parentNode) btnSair.parentNode.insertBefore(fab, btnSair);
 
   var modal = document.createElement('div');
   modal.id = 'icp-modal';
@@ -207,6 +211,57 @@
   };
 
   fab.onclick = function () { modal.classList.add('aberto'); telaFontes(); };
+
+  // "Assistir Online" usa a fonte configurada automaticamente:
+  // procura o título aberto dentro da fonte e já toca, sem mostrar a lista.
+  function normalizar(t) {
+    return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/\(\d{4}\)/g, '').replace(/\b(4k|1080p|720p|dublado|legendado|dual|hd|fhd)\b/g, '')
+      .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('#btn-assistir-web')) return;
+    if (!fontes.length) return; // sem fonte configurada, mantém o comportamento atual
+    e.preventDefault(); e.stopImmediatePropagation();
+    var tituloEl = document.getElementById('detalhe-titulo');
+    var titulo = tituloEl ? tituloEl.textContent.trim() : '';
+    modal.classList.add('aberto');
+    corpo.innerHTML = '<p class="icp-aviso">Procurando “' + esc(titulo) + '” na sua fonte…</p>';
+    var fonte = fontes[0];
+    var buscar = itens.length ? Promise.resolve(itens) : null;
+    var continuar = function (lista) {
+      var alvo = normalizar(titulo);
+      var achados = lista.filter(function (i) {
+        var n = normalizar(i.nome);
+        return n === alvo || n.indexOf(alvo) === 0 || alvo.indexOf(n) === 0;
+      });
+      if (achados.length === 1) { itens = lista; tocar(achados[0].url, achados[0].nome); telaGrade(); return; }
+      itens = lista;
+      if (!achados.length) {
+        corpo.innerHTML = '<p class="icp-aviso">Não achei “' + esc(titulo) + '” na sua fonte. ' +
+          'Busque manualmente abaixo ou confira se a fonte tem esse título.</p>';
+        var extra = document.createElement('div'); corpo.appendChild(extra);
+        telaGrade(); return;
+      }
+      corpo.innerHTML = '<p class="icp-aviso">Achei mais de uma versão. Escolha:</p><div class="icp-grade" id="icp-grade"></div>';
+      var grade = corpo.querySelector('#icp-grade');
+      grade.innerHTML = achados.map(function (i) {
+        return '<button class="icp-card" data-url="' + esc(i.url) + '" data-nome="' + esc(i.nome) + '">' +
+          (i.logo ? '<img loading="lazy" src="' + esc(i.logo) + '" alt="">' : '<img alt="">') +
+          '<span>' + esc(i.nome) + '</span><small>' + esc(i.grupo) + '</small></button>';
+      }).join('');
+      grade.querySelectorAll('.icp-card').forEach(function (c) { c.onclick = function () { tocar(c.dataset.url, c.dataset.nome); }; });
+    };
+    if (buscar) buscar.then(continuar);
+    else {
+      var antes = telaGrade;
+      carregarFonte(fonte);
+      var espera = setInterval(function () {
+        if (itens.length) { clearInterval(espera); continuar(itens); }
+      }, 400);
+      setTimeout(function () { clearInterval(espera); }, 30000);
+    }
+  }, true);
   modal.querySelector('#icp-fechar').onclick = function () {
     modal.classList.remove('aberto'); video.pause();
     if (hls) { hls.destroy(); hls = null; }

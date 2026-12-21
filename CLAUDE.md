@@ -230,3 +230,8 @@ como trabalhamos e as decisões tomadas desde então.
 - **Teclado do celular:** `--vvh` (visualViewport) limita o chat da IA; qualquer janela nova com campo de texto deve usar a mesma ideia.
 - **Emojis:** foram trocados por ícones SVG de linha nas telas redesenhadas; manter esse padrão em telas novas (emoji só em texto de conteúdo).
 - **Testes:** conferir sempre no tamanho 375×812 e 1366×768; rodar os testes de regressão (aba de avaliações, busca em playlist, amigos, roleta, feed).
+
+## Chat da IA via Supabase (22/12)
+- O chat NÃO chama mais o Groq direto: chama a Edge Function `chat-ia` (`supabase/functions/chat-ia/`), que guarda `GROQ_API_KEY` nos Secrets do Supabase.
+  O repositório é **público** (GitHub Pages grátis): nunca colocar chave nenhuma no código. A chave antiga foi exposta e deve ser trocada.
+- Publicação atual: GitHub Pages (`https://gonzalesdev.github.io/iCine.com/`), cada push no `main` publica em 1–2 min (o Replit não é mais usado).

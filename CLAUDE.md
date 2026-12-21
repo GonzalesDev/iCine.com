@@ -221,6 +221,7 @@ como trabalhamos e as decisões tomadas desde então.
   segredos (VAPID privada, WEBHOOK_SECRET) ficam só nos Secrets do Supabase — nunca no repositório nem no chat.
 - **Atualização do app instalado:** `VERSAO_APP` + `version.json` (sempre o mesmo valor) e `novo-visual.css?v=N`. Esquecer = app instalado não atualiza.
 - **Cache antigo:** `limparCopiaAntiga()` apaga service workers/caches antigos (só `sw-push.js` fica). Não reintroduzir cache de app no service worker.
+- **Primeira linha do `index.html` (21/12):** tem que ser `<!DOCTYPE html>`. Uma edição manual pelo site do GitHub deixou `async function abrirDetalhes` colado antes dela: o texto apareceu na tela e o navegador ignorou o `<head>`, então o Chrome não achava o `manifest.json` ("Não é possível instalar o app"). Depois de qualquer edição manual, conferir `head -1 index.html`.
 - **App instalável (20/12):** `icon-512.png` era JPEG com extensão .png (Chrome recusava instalar). Agora existem `icon-192.png`, `icon-512.png` e `icon-maskable-512.png` (PNG de verdade) no `manifest.json`. `sw-push.js` é registrado já no `load` (Chrome só oferece "Instalar" com service worker) e tem um `fetch` vazio (não intercepta nada).
 - **`position: fixed` dentro de janelas:** `backdrop-filter`/`transform`/`filter` em um ancestral prende o `fixed` a ele (já causou folhas aparecendo
   no meio da playlist). Por isso `.modal` não usa backdrop-filter no visual novo e as folhas fechadas ficam `visibility: hidden`.

@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-22.9">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-22.11">
 </head>
 <body>
 
@@ -25,10 +25,28 @@
         <div class="login-box">
             <h1 class="logo" style="margin-bottom: 0.5rem; font-size: 3rem;">iCine</h1>
             <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">Seu diário de filmes e séries.</p>
-            <input type="email" id="email-login" class="login-input" placeholder="Seu e-mail" autocomplete="email">
-            <input type="password" id="senha-login" class="login-input" placeholder="Sua senha">
-            <button id="btn-entrar-acao" class="btn-action btn-add" style="margin-bottom: 0.75rem; padding: 0.85rem; font-size: 1rem;">Entrar</button>
-            <button id="btn-registrar-acao" class="btn-action btn-watched" style="padding: 0.85rem; font-size: 1rem;">Criar Conta Grátis</button>
+            <div id="login-modo-entrar">
+                <input type="email" id="email-login" class="login-input" placeholder="Seu e-mail" autocomplete="email">
+                <div class="login-senha-wrap">
+                    <input type="password" id="senha-login" class="login-input" placeholder="Sua senha" autocomplete="current-password">
+                    <button type="button" id="btn-ver-senha" class="login-ver-senha" aria-label="Mostrar senha">👁</button>
+                </div>
+                <button id="btn-entrar-acao" class="btn-action btn-add" style="margin-bottom: 0.75rem; padding: 0.85rem; font-size: 1rem;">Entrar</button>
+                <button id="btn-registrar-acao" class="btn-action btn-watched" style="padding: 0.85rem; font-size: 1rem;">Criar Conta Grátis</button>
+                <button type="button" id="btn-esqueci-senha" class="login-link">Esqueci minha senha</button>
+            </div>
+            <div id="login-modo-recuperar" style="display: none;">
+                <p class="login-ajuda">Digite o e-mail da sua conta e enviamos um link para você criar uma senha nova.</p>
+                <input type="email" id="email-recuperar" class="login-input" placeholder="Seu e-mail" autocomplete="email">
+                <button id="btn-enviar-recuperacao" class="btn-action btn-add" style="padding: 0.85rem; font-size: 1rem;">Enviar link de recuperação</button>
+                <button type="button" id="btn-voltar-login" class="login-link">Voltar para entrar</button>
+            </div>
+            <div id="login-modo-nova-senha" style="display: none;">
+                <p class="login-ajuda">Quase lá: escolha sua senha nova (mínimo de 6 caracteres).</p>
+                <input type="password" id="nova-senha" class="login-input" placeholder="Senha nova" autocomplete="new-password">
+                <input type="password" id="nova-senha-confirma" class="login-input" placeholder="Repita a senha nova" autocomplete="new-password">
+                <button id="btn-salvar-nova-senha" class="btn-action btn-add" style="padding: 0.85rem; font-size: 1rem;">Salvar senha nova</button>
+            </div>
             <p id="login-msg" style="color: var(--red); font-size: 0.85rem; margin-top: 1rem;"></p>
         </div>
     </div>
@@ -607,7 +625,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.10';
+        const VERSAO_APP = '2026-12-22.11';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -728,6 +746,7 @@
                 if (session) {
                     usuarioAtual = session.user;
                     atualizarAvatarHeader(lerPerfilCache()); // mostra a última foto conhecida enquanto o servidor responde
+                    if (window.location.hash.includes('type=recovery')) { mostrarModoLogin('nova-senha'); return; }
                     document.getElementById('tela-login').style.display = 'none';
                     // Garante que o conteúdo seja mostrado
                     carregarFilmesDaNuvem();
@@ -746,27 +765,111 @@
             }
         }
 
-        document.getElementById('btn-entrar-acao').addEventListener('click', async () => {
-            const email = document.getElementById('email-login').value;
-            const senha = document.getElementById('senha-login').value;
+        // Erros do Supabase em português claro (nada de mensagem técnica em inglês).
+        function traduzirErroAuth(error) {
+            const m = (error && error.message || '').toLowerCase();
+            if (m.includes('invalid login credentials')) return 'E-mail ou senha incorretos. Confira e tente de novo.';
+            if (m.includes('email not confirmed')) return 'Seu e-mail ainda não foi confirmado. Abra o link que enviamos para ele e depois entre.';
+            if (m.includes('user already registered') || m.includes('already been registered')) return 'Esse e-mail já tem conta. Toque em Entrar (ou em "Esqueci minha senha").';
+            if (m.includes('password should be at least') || m.includes('password is too short')) return 'A senha precisa ter pelo menos 6 caracteres.';
+            if (m.includes('unable to validate email') || m.includes('invalid email') || m.includes('email address') && m.includes('invalid')) return 'Esse e-mail não parece válido. Confira a digitação.';
+            if (m.includes('rate limit') || m.includes('too many requests') || m.includes('over_email_send_rate_limit')) return 'Muitas tentativas seguidas. Espere um minutinho e tente de novo.';
+            if (m.includes('signups not allowed') || m.includes('signup is disabled')) return 'Cadastro temporariamente indisponível. Tente de novo mais tarde.';
+            if (m.includes('anonymous')) return 'Preencha e-mail e senha para continuar.';
+            if (m.includes('failed to fetch') || m.includes('network')) return 'Sem conexão com o servidor. Confira sua internet e tente de novo.';
+            return 'Algo deu errado. Confira os dados e tente de novo.';
+        }
+        function msgLogin(texto, ok) {
             const msg = document.getElementById('login-msg');
-            msg.innerText = "A carregar...";
+            msg.innerText = texto;
+            msg.style.color = ok ? '#4ade80' : 'var(--red)';
+        }
+        function emailValido(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+        function mostrarModoLogin(modo) {
+            ['entrar', 'recuperar', 'nova-senha'].forEach(m => {
+                document.getElementById('login-modo-' + m).style.display = m === modo ? '' : 'none';
+            });
+            msgLogin('', false);
+        }
+
+        document.getElementById('btn-ver-senha').addEventListener('click', () => {
+            const campo = document.getElementById('senha-login');
+            campo.type = campo.type === 'password' ? 'text' : 'password';
+        });
+        document.getElementById('btn-esqueci-senha').addEventListener('click', () => {
+            document.getElementById('email-recuperar').value = document.getElementById('email-login').value.trim();
+            mostrarModoLogin('recuperar');
+        });
+        document.getElementById('btn-voltar-login').addEventListener('click', () => mostrarModoLogin('entrar'));
+
+        async function entrar() {
+            const email = document.getElementById('email-login').value.trim();
+            const senha = document.getElementById('senha-login').value;
+            if (!emailValido(email)) return msgLogin('Digite um e-mail válido para entrar.');
+            if (!senha) return msgLogin('Digite sua senha para entrar.');
+            msgLogin('Entrando...', true);
             try {
                 const { error } = await supabaseClient.auth.signInWithPassword({ email, password: senha });
-                if (error) msg.innerText = "Erro: " + error.message;
+                if (error) msgLogin(traduzirErroAuth(error));
                 else checarSessao();
-            } catch(e) { msg.innerText = "Erro de conexão"; }
-        });
+            } catch (e) { msgLogin(traduzirErroAuth(e)); }
+        }
+        document.getElementById('btn-entrar-acao').addEventListener('click', entrar);
+        document.getElementById('senha-login').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
+        document.getElementById('email-login').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('senha-login').focus(); });
 
         document.getElementById('btn-registrar-acao').addEventListener('click', async () => {
-            const email = document.getElementById('email-login').value;
+            const email = document.getElementById('email-login').value.trim();
             const senha = document.getElementById('senha-login').value;
-            const msg = document.getElementById('login-msg');
-            msg.innerText = "A criar conta...";
-            const { error } = await supabaseClient.auth.signUp({ email, password: senha });
-            if (error) msg.innerText = "Erro: " + error.message;
-            else { msg.innerText = "Conta criada com sucesso! Já pode entrar."; }
+            if (!emailValido(email)) return msgLogin('Digite um e-mail válido para criar a conta.');
+            if (senha.length < 6) return msgLogin('A senha precisa ter pelo menos 6 caracteres.');
+            msgLogin('Criando sua conta...', true);
+            try {
+                const { data, error } = await supabaseClient.auth.signUp({ email, password: senha });
+                if (error) return msgLogin(traduzirErroAuth(error));
+                if (data && data.session) { msgLogin('Conta criada! Entrando...', true); checarSessao(); }
+                else msgLogin('Conta criada! Enviamos um link de confirmação para o seu e-mail — abra ele e depois toque em Entrar.', true);
+            } catch (e) { msgLogin(traduzirErroAuth(e)); }
         });
+
+        document.getElementById('btn-enviar-recuperacao').addEventListener('click', async () => {
+            const email = document.getElementById('email-recuperar').value.trim();
+            if (!emailValido(email)) return msgLogin('Digite o e-mail da sua conta para receber o link.');
+            msgLogin('Enviando o link...', true);
+            try {
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+                if (error) return msgLogin(traduzirErroAuth(error));
+                msgLogin('Se esse e-mail tiver conta no iCine, o link de recuperação está a caminho. Confira a caixa de entrada e o spam.', true);
+            } catch (e) { msgLogin(traduzirErroAuth(e)); }
+        });
+
+        document.getElementById('btn-salvar-nova-senha').addEventListener('click', async () => {
+            const nova = document.getElementById('nova-senha').value;
+            const confirma = document.getElementById('nova-senha-confirma').value;
+            if (nova.length < 6) return msgLogin('A senha precisa ter pelo menos 6 caracteres.');
+            if (nova !== confirma) return msgLogin('As duas senhas não são iguais. Confira e tente de novo.');
+            msgLogin('Salvando sua senha nova...', true);
+            try {
+                const { error } = await supabaseClient.auth.updateUser({ password: nova });
+                if (error) return msgLogin(traduzirErroAuth(error));
+                history.replaceState(null, '', window.location.pathname);
+                mostrarModoLogin('entrar');
+                msgLogin('Senha trocada com sucesso! Entrando...', true);
+                checarSessao();
+            } catch (e) { msgLogin(traduzirErroAuth(e)); }
+        });
+
+        // Voltou pelo link do e-mail de recuperação: mostra o formulário de senha nova.
+        supabaseClient.auth.onAuthStateChange((evento) => {
+            if (evento === 'PASSWORD_RECOVERY') {
+                document.getElementById('tela-login').style.display = 'flex';
+                mostrarModoLogin('nova-senha');
+            }
+        });
+        if (window.location.hash.includes('type=recovery')) {
+            document.getElementById('tela-login').style.display = 'flex';
+            mostrarModoLogin('nova-senha');
+        }
 
         document.getElementById('btn-sair-acao').addEventListener('click', async () => {
             await removerAparelhoPush(false);

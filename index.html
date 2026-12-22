@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-22.28">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-22.29">
 </head>
 <body>
 
@@ -634,7 +634,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.28';
+        const VERSAO_APP = '2026-12-22.29';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -774,6 +774,25 @@
                 fundo.querySelector('.icine-btn-cancelar').onclick = () => fechar(false);
                 fundo.querySelector('.icine-btn-confirmar').onclick = () => fechar(true);
                 fundo.onclick = (e) => { if (e.target === fundo) fechar(false); };
+            });
+        }
+
+        function pedirDataEstreia() {
+            return new Promise((resolve) => {
+                let fundo = document.getElementById('icine-data-estreia');
+                if (!fundo) {
+                    fundo = document.createElement('div');
+                    fundo.id = 'icine-data-estreia'; fundo.className = 'icine-confirmar-fundo';
+                    fundo.innerHTML = '<div class="icine-confirmar-caixa"><div class="icine-confirmar-titulo">Data de estreia no Brasil</div><input type="date" id="icine-data-input" style="width:100%;margin:.6rem 0 1rem;padding:.7rem;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:1rem;color-scheme:dark"><div class="icine-confirmar-botoes"><button type="button" class="icine-btn-cancelar">Cancelar</button><button type="button" class="icine-btn-confirmar">Fixar</button></div></div>';
+                    document.body.appendChild(fundo);
+                }
+                const input = fundo.querySelector('#icine-data-input');
+                input.value = '';
+                fundo.style.display = 'flex';
+                const fechar = (valor) => { fundo.style.display = 'none'; resolve(valor); };
+                fundo.querySelector('.icine-btn-cancelar').onclick = () => fechar(null);
+                fundo.querySelector('.icine-btn-confirmar').onclick = () => fechar(input.value || null);
+                fundo.onclick = (e) => { if (e.target === fundo) fechar(null); };
             });
         }
         window.mostrarAviso = mostrarAviso;
@@ -2063,7 +2082,7 @@ async function abrirDetalhes(id) {
                     const SEU_ID_DE_ADMIN = "34bc00a4-00b1-4470-9439-1f793ac3b9f0"; 
                     if (usuarioAtual && usuarioAtual.id === SEU_ID_DE_ADMIN && !ehSerie) { btnRadar.style.display = ''; } else { btnRadar.style.display = 'none'; }
                     btnRadar.onclick = async () => {
-                        const dataInput = prompt("Digite a data de estreia oficial no Brasil (AAAA-MM-DD):", "2026-12-25"); if (!dataInput) return;
+                        const dataInput = await pedirDataEstreia(); if (!dataInput) return;
                         const { error } = await supabaseClient.from('radar_curado').insert([{ tmdb_id: id, data_estreia: dataInput }]);
                         if (!error) { mostrarAviso("📌 Perfeito! Filme fixado nos Próximos Lançamentos."); if(document.getElementById('select-ordem').value === 'radar_curado') aplicarFiltros(true); } 
                         else {

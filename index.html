@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-22.26">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-22.27">
 </head>
 <body>
 
@@ -634,7 +634,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.26';
+        const VERSAO_APP = '2026-12-22.27';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -1019,7 +1019,7 @@
 
         // Toggle Filmes / Séries
         document.getElementById('toggle-tipo-conteudo').addEventListener('click', (e) => {
-            const btn = e.target.closest('.tipo-conteudo-btn');
+            const btn = e.target.closest('.chip-tipo');
             if (!btn || btn.dataset.tipo === tipoConteudoAtual) return;
             tipoConteudoAtual = btn.dataset.tipo;
             document.querySelectorAll('#toggle-tipo-conteudo .chip-tipo').forEach(b => {

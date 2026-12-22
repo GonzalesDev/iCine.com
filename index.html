@@ -607,7 +607,21 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.9';
+        const VERSAO_APP = '2026-12-22.10';
+        // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
+        let _playerPromise = null;
+        function carregarScript(src) {
+            return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+        }
+        function carregarPlayer() {
+            if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-22.10').then(() => window.icinePlayer);
+            return _playerPromise;
+        }
+        function carregarPlayerEAtalhos() {
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-22.10').catch(() => {}); };
+            if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
+        }
         (function atualizarSozinho() {
             async function conferir() {
                 try {
@@ -707,6 +721,7 @@
         // === BLOCO: JS AUTENTICAÇÃO (LOGIN) ===
         // =========================================
         let abaDoLinkUsada = false;
+        let explorarCarregado = false;
         async function checarSessao() {
             try {
                 const { data: { session } } = await supabaseClient.auth.getSession();
@@ -715,11 +730,11 @@
                     atualizarAvatarHeader(lerPerfilCache()); // mostra a última foto conhecida enquanto o servidor responde
                     document.getElementById('tela-login').style.display = 'none';
                     // Garante que o conteúdo seja mostrado
-                    carregarFilmesDaNuvem(); 
+                    carregarFilmesDaNuvem();
                     carregarPlaylistsDaNuvem();
-                    aplicarFiltros(true);
-                    carregarTop10(8, "Netflix"); 
+                    // Explorar/Top 10 só carregam quando a aba é aberta (ver mudarAba).
                     verificarPerfil();
+                    carregarPlayerEAtalhos();
                     sincronizarPush();
                     if (abaDoLink && !abaDoLinkUsada) { abaDoLinkUsada = true; if (abaDoLink === 'amigos' || document.getElementById(`aba-${abaDoLink}`)) mudarAba(abaDoLink); }
                     if (perfilDoLink && !abaDoLinkUsada) { abaDoLinkUsada = true; abrirPerfilPorUsername(perfilDoLink); }
@@ -795,6 +810,7 @@
                 feedContainer.innerHTML = ''; 
             }
 
+            if (abaId === 'explorar' && !explorarCarregado) { explorarCarregado = true; aplicarFiltros(true); carregarTop10(8, "Netflix"); }
             if (abaId === 'inicio') renderizarMinhasListas();
             if (abaId === 'comunidade') carregarFeedAtual();
             if (abaId === 'roleta') { chatFab.style.display = 'none'; roleta.aoAbrir(); }
@@ -1003,7 +1019,6 @@
                     bancoDeFilmesLocal.set(filmeLimpo.id, filmeLimpo);
                     return gerarCardTop10HTML(filmeLimpo, index + 1);
                 }).join('');
-                mapearBotoesGrid();
             } catch (err) { if (pedidoAtual === contadorPedidoTop10) grid.innerHTML = '<p class="empty-msg">Erro ao carregar o ranking. Tente novamente.</p>'; }
         }
 
@@ -1023,12 +1038,8 @@
             return `
                 <div class="top10-card">
                     <div class="top10-number">${numeroPosicao}</div>
-                    <div class="movie-card">
+                    <div class="movie-card direto" data-id="${filme.id}">
                         <img src="${escaparHTML(filme.capa)}" alt="${escaparHTML(filme.titulo)}" decoding="async">
-                        <div class="movie-card-overlay"><div class="sheet-topo"><img src="${escaparHTML(filme.capa)}" alt="" loading="lazy" decoding="async"><div><b>${escaparHTML(filme.titulo)}</b><span>${filme.ano || ''}${filme.tipo === 'serie' ? ' · Série' : ''}</span></div></div>
-                            <button class="btn-action btn-info" data-id="${filme.id}" data-action="sinopse">${ICO.info}Ver sinopse</button>
-                            <button class="btn-action btn-add" data-id="${filme.id}" data-action="organizar">${ICO.mais}Adicionar à lista</button>
-                        </div>
                     </div>
                 </div>`;
         }
@@ -1044,67 +1055,59 @@
         // =========================================
         function renderizarGridExplorar(listaDeFilmes) {
             document.getElementById('explorar-grid').innerHTML = listaDeFilmes.map(filme => gerarCartaoFilmeHTML(filme, 'explorar')).join('');
-            mapearBotoesGrid();
         }
 
         function gerarCartaoFilmeHTML(f, context = 'explorar') {
-            let acoesHtml = '';
-            if (context === 'explorar' || context === 'comunidade' || context === 'playlist-amigo') {
-                acoesHtml += `<button class="btn-action btn-info" data-id="${f.id || f.tmdb_id}" data-action="sinopse">${ICO.info}Ver sinopse</button>`;
-                acoesHtml += `<button class="btn-action btn-add" data-id="${f.id || f.tmdb_id}" data-action="organizar">${ICO.mais}Adicionar à lista</button>`;
-            } else if (context === 'minha-playlist') {
-                acoesHtml += `<button class="btn-action btn-info" data-id="${f.id || f.tmdb_id}" data-action="sinopse">${ICO.info}Ver sinopse</button>`;
-                acoesHtml += `<button class="btn-action btn-delete" data-id="${f.id || f.tmdb_id}" data-action="remover-playlist">${ICO.lixo}Remover</button>`;
+            const id = f.id || f.tmdb_id;
+            const info = `<div class="movie-info"><div class="movie-title">${escaparHTML(f.titulo)}</div><div class="movie-meta"><span>${f.ano}</span><div class="movie-rating">${renderScoreBadge(f)}</div></div></div>`;
+            // Explorar/comunidade/playlist de amigo: clicar na capa abre os detalhes direto
+            // (adicionar continua no botão Organizar dentro dos detalhes), sem overlay escondido.
+            if (context !== 'minha-playlist') {
+                return `
+                <div class="movie-card direto" data-id="${id}">
+                    <img src="${escaparHTML(f.capa)}" alt="${escaparHTML(f.titulo)}" loading="lazy" decoding="async">
+                    ${info}
+                </div>`;
             }
+            // Minha playlist: o card intermediário fica, porque tem o Remover.
             return `
                 <div class="movie-card">
                     <img src="${escaparHTML(f.capa)}" alt="${escaparHTML(f.titulo)}" loading="lazy" decoding="async">
-                    <div class="movie-card-overlay"><div class="sheet-topo"><img src="${escaparHTML(f.capa)}" alt="" loading="lazy" decoding="async"><div><b>${escaparHTML(f.titulo)}</b><span>${f.ano || ''}${f.tipo === 'serie' ? ' · Série' : ''}</span></div></div>${acoesHtml}</div>
-                    <div class="movie-info"><div class="movie-title">${escaparHTML(f.titulo)}</div><div class="movie-meta"><span>${f.ano}</span><div class="movie-rating">${renderScoreBadge(f)}</div></div></div>
+                    <div class="movie-card-overlay"><div class="sheet-topo"><img src="${escaparHTML(f.capa)}" alt="" loading="lazy" decoding="async"><div><b>${escaparHTML(f.titulo)}</b><span>${f.ano || ''}${f.tipo === 'serie' ? ' · Série' : ''}</span></div></div><button class="btn-action btn-info" data-id="${id}" data-action="sinopse">${ICO.info}Ver sinopse</button><button class="btn-action btn-delete" data-id="${id}" data-action="remover-playlist">${ICO.lixo}Remover</button></div>
+                    ${info}
                 </div>`;
         }
 
-        function mapearBotoesGrid() {
-            document.querySelectorAll('.movie-card').forEach(card => {
-                const novoCard = card.cloneNode(true);
-                card.parentNode.replaceChild(novoCard, card);
-                // Explorar/Top 10: clicar na capa abre os detalhes direto, sem o card
-                // intermediário "Ver sinopse / Adicionar à lista" (adicionar continua
-                // no botão Organizar dentro dos detalhes). Nas listas o card fica,
-                // porque tem ações que só existem ali (remover, marcar assistido...).
-                const acoesDoCard = [...novoCard.querySelectorAll('[data-action]')].map(b => b.getAttribute('data-action'));
-                const abreDireto = acoesDoCard.length > 0 && acoesDoCard.every(a => a === 'sinopse' || a === 'organizar');
-                if (abreDireto) novoCard.classList.add('direto');
-                novoCard.addEventListener('click', (e) => {
-                    if (e.target.tagName === 'BUTTON' || e.target.closest('a')) return;
-                    if (abreDireto) {
-                        const btn = novoCard.querySelector('[data-action="sinopse"]');
-                        const idBruto = btn.getAttribute('data-id');
-                        abrirDetalhes(idBruto.startsWith('tv:') ? idBruto : parseInt(idBruto));
-                        return;
-                    }
-                    if (novoCard.classList.contains('aberto')) novoCard.classList.remove('aberto');
-                    else { document.querySelectorAll('.movie-card').forEach(c => c.classList.remove('aberto')); novoCard.classList.add('aberto'); }
-                });
-                novoCard.querySelectorAll('[data-action]').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        const idBruto = btn.getAttribute('data-id');
-                        const id = idBruto.startsWith('tv:') ? idBruto : parseInt(idBruto); // séries usam chave 'tv:<id>'
-                        const acao = btn.getAttribute('data-action');
-                        if (acao === 'sinopse') abrirDetalhes(id);
-                        else if (acao === 'organizar') abrirModal(id, 'explorar');
-                        else if (acao === 'add-playlist') abrirModal(id, 'listas');
-                        else if (acao === 'mover-ja') moverFilme(id, 'ja');
-                        else if (acao === 'mover-quero') moverFilme(id, 'quero');
-                        else if (acao === 'remover') removerFilme(id);
-                        else if (acao === 'remover-playlist') removerFilmeDaPlaylist(id);
-                    });
-                });
-            });
-        }
+        // Cliques dos cards: UM listener delegado no documento (antes cada renderização
+        // clonava todos os cards da página para religar os cliques um a um).
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-action]');
+            if (btn) {
+                const idBruto = btn.getAttribute('data-id');
+                const id = idBruto.startsWith('tv:') ? idBruto : parseInt(idBruto); // séries usam chave 'tv:<id>'
+                const acao = btn.getAttribute('data-action');
+                if (acao === 'sinopse') abrirDetalhes(id);
+                else if (acao === 'organizar') abrirModal(id, 'explorar');
+                else if (acao === 'add-playlist') abrirModal(id, 'listas');
+                else if (acao === 'mover-ja') moverFilme(id, 'ja');
+                else if (acao === 'mover-quero') moverFilme(id, 'quero');
+                else if (acao === 'remover') removerFilme(id);
+                else if (acao === 'remover-playlist') removerFilmeDaPlaylist(id);
+                return;
+            }
+            const card = e.target.closest('.movie-card');
+            if (!card) { document.querySelectorAll('.movie-card.aberto').forEach(c => c.classList.remove('aberto')); return; }
+            if (e.target.closest('a')) return;
+            if (card.classList.contains('direto')) {
+                const idBruto = card.getAttribute('data-id');
+                abrirDetalhes(idBruto.startsWith('tv:') ? idBruto : parseInt(idBruto));
+                return;
+            }
+            const estavaAberto = card.classList.contains('aberto');
+            document.querySelectorAll('.movie-card.aberto').forEach(c => c.classList.remove('aberto'));
+            if (!estavaAberto) card.classList.add('aberto');
+        });
 
-        document.addEventListener('click', (e) => { if (!e.target.closest('.movie-card')) document.querySelectorAll('.movie-card').forEach(c => c.classList.remove('aberto')); });
 
         // =========================================
         // === BLOCO: JS MINHAS LISTAS E SUPABASE ===
@@ -1207,7 +1210,6 @@
                 div.innerHTML = `<img src="${escaparHTML(p.capa_url)}" alt="${escaparHTML(p.nome)}" loading="lazy" decoding="async"><div class="title">${escaparHTML(p.nome)}</div><div class="qtd-pl"><span class="ponto-pl ${p.publica ? '' : 'priv'}"></span>${(p.filmes || []).length} títulos · ${p.publica ? 'Pública' : 'Privada'}</div>`;
                 pGrid.appendChild(div);
             });
-            mapearBotoesGrid();
         }
 
         async function salvarNoGrupo(grupo) {
@@ -1334,7 +1336,6 @@
             if (!p.filmes || p.filmes.length === 0) { document.getElementById('msg-playlist-vazia').style.display = 'block'; grid.innerHTML = ''; } 
             else { document.getElementById('msg-playlist-vazia').style.display = 'none'; const contexto = isAmigo ? 'playlist-amigo' : 'minha-playlist'; grid.innerHTML = p.filmes.map(f => gerarCartaoFilmeHTML(f, contexto)).join(''); }
             if (document.getElementById('modal-ver-playlist').style.display !== 'flex') { abrirModalSeguro('modal-ver-playlist'); }
-            mapearBotoesGrid();
             configurarBuscaPlaylist(isAmigo ? null : p, focarBusca);
         }
 
@@ -1745,9 +1746,11 @@ async function abrirDetalhes(id) {
                     // O iCine é só um player: o vídeo vem da fonte que o usuário configurou (engrenagem). Ver player-novo.js.
                     btnAssistirWeb.onclick = () => {
                         pausarTrailerDetalhes();
-                        const abrir = (t, e) => window.icinePlayer
-                            ? window.icinePlayer.assistir({ titulo: filme.titulo, original: filme.tituloOriginal, ano: String(filme.ano || '').match(/\d{4}/)?.[0] || '', tmdbId: idTmdb, serie: ehSerie, temporada: t, episodio: e })
-                            : alert('O player ainda não carregou. Tente de novo.');
+                        const abrir = async (t, e) => {
+                            const player = await carregarPlayer().catch(() => null);
+                            if (player) player.assistir({ titulo: filme.titulo, original: filme.tituloOriginal, ano: String(filme.ano || '').match(/\d{4}/)?.[0] || '', tmdbId: idTmdb, serie: ehSerie, temporada: t, episodio: e });
+                            else alert('O player ainda não carregou. Tente de novo.');
+                        };
                         if (ehSerie) escolherEpisodio(filme, abrir); else abrir();
                     };
                 }
@@ -1771,55 +1774,45 @@ async function abrirDetalhes(id) {
                 abrirModalSeguro('modal-detalhes');
                 const modalScroll = document.querySelector('#modal-detalhes .immersive-modal'); if (modalScroll) modalScroll.scrollTop = 0;
 
-                fetch(`${URL_BASE}/${tipoTmdb}/${idTmdb}?api_key=${TMDB_KEY}&language=pt-BR`).then(r => r.json()).then(info => {
-                    if (tokenDetalhe !== contadorAberturaDetalhes || !info || info.success === false) return;
-                    if (info.backdrop_path && detalheHero) detalheHero.style.backgroundImage = `url('https://image.tmdb.org/t/p/w1280${info.backdrop_path}')`;
-                    if (info.vote_average && detalheNota) detalheNota.innerHTML = renderScoreBadge({ notaTmdb: info.vote_average.toFixed(1) });
-                    let duracao = '';
-                    if (ehSerie && info.number_of_seasons) duracao = `${info.number_of_seasons} temporada${info.number_of_seasons > 1 ? 's' : ''}`;
-                    else if (!ehSerie && info.runtime) duracao = info.runtime >= 60 ? `${Math.floor(info.runtime / 60)}h ${String(info.runtime % 60).padStart(2, '0')}min` : `${info.runtime}min`;
-                    document.getElementById('detalhe-duracao').innerText = duracao;
-                    const boxGeneros = document.getElementById('detalhe-generos');
-                    boxGeneros.innerHTML = '';
-                    (info.genres || []).slice(0, 4).forEach(g => { const s = document.createElement('span'); s.className = 'detalhe-genero'; s.textContent = g.name; boxGeneros.appendChild(s); });
-                    if (info.tagline) { detalheTagline.innerText = info.tagline; detalheTagline.hidden = false; }
-                }).catch(e => console.error('Erro ao carregar detalhes:', e));
-
+                // Uma chamada só: detalhes + vídeos + onde assistir (antes eram 3-4).
                 try {
-                    let resp = await fetch(`${URL_BASE}/${tipoTmdb}/${idTmdb}/watch/providers?api_key=${TMDB_KEY}`);
-                    let dadosProviders = await resp.json();
-                    if (tokenDetalhe !== contadorAberturaDetalhes) return;
-                    let provedoresRegiao = dadosProviders.results?.BR || dadosProviders.results?.PT;
+                    const info = await fetch(`${URL_BASE}/${tipoTmdb}/${idTmdb}?api_key=${TMDB_KEY}&language=pt-BR&append_to_response=videos,watch/providers`).then(r => r.json());
+                    if (tokenDetalhe === contadorAberturaDetalhes && info && info.success !== false) {
+                        if (info.backdrop_path && detalheHero) detalheHero.style.backgroundImage = `url('https://image.tmdb.org/t/p/w1280${info.backdrop_path}')`;
+                        if (info.vote_average && detalheNota) detalheNota.innerHTML = renderScoreBadge({ notaTmdb: info.vote_average.toFixed(1) });
+                        let duracao = '';
+                        if (ehSerie && info.number_of_seasons) duracao = `${info.number_of_seasons} temporada${info.number_of_seasons > 1 ? 's' : ''}`;
+                        else if (!ehSerie && info.runtime) duracao = info.runtime >= 60 ? `${Math.floor(info.runtime / 60)}h ${String(info.runtime % 60).padStart(2, '0')}min` : `${info.runtime}min`;
+                        document.getElementById('detalhe-duracao').innerText = duracao;
+                        const boxGeneros = document.getElementById('detalhe-generos');
+                        boxGeneros.innerHTML = '';
+                        (info.genres || []).slice(0, 4).forEach(g => { const s = document.createElement('span'); s.className = 'detalhe-genero'; s.textContent = g.name; boxGeneros.appendChild(s); });
+                        if (info.tagline) { detalheTagline.innerText = info.tagline; detalheTagline.hidden = false; }
 
-                    if (provedoresRegiao && provedoresRegiao.flatrate) {
-                        if (txtStreaming) txtStreaming.style.display = 'block';
-                        if (containerStreaming) { 
-                            containerStreaming.style.display = 'flex'; 
-                            containerStreaming.innerHTML = provedoresRegiao.flatrate.map(p => `<div style="display: flex; align-items: center; gap: 6px; background: #111827; padding: 4px 8px; border-radius: 20px; border: 1px solid #374151;"><img src="https://image.tmdb.org/t/p/w92${p.logo_path}" alt="${p.provider_name}" style="width: 22px; height: 22px; border-radius: 6px; object-fit: cover;"><span style="font-size: 0.75rem; font-weight: bold; color: white;">${p.provider_name}</span></div>`).join(''); 
+                        const provedoresRegiao = info['watch/providers']?.results?.BR || info['watch/providers']?.results?.PT;
+                        if (provedoresRegiao && provedoresRegiao.flatrate) {
+                            if (txtStreaming) txtStreaming.style.display = 'block';
+                            if (containerStreaming) {
+                                containerStreaming.style.display = 'flex';
+                                containerStreaming.innerHTML = provedoresRegiao.flatrate.map(p => `<div style="display: flex; align-items: center; gap: 6px; background: #111827; padding: 4px 8px; border-radius: 20px; border: 1px solid #374151;"><img src="https://image.tmdb.org/t/p/w92${p.logo_path}" alt="${p.provider_name}" style="width: 22px; height: 22px; border-radius: 6px; object-fit: cover;"><span style="font-size: 0.75rem; font-weight: bold; color: white;">${p.provider_name}</span></div>`).join('');
+                            }
                         }
-                    }
-                } catch (err) {
-                    console.error("Erro provedores:", err);
-                }
 
-                try {
-                    const dadosBR = await fetch(`${URL_BASE}/${tipoTmdb}/${idTmdb}/videos?api_key=${TMDB_KEY}&language=pt-BR`).then(r => r.json());
-                    let trailer = escolherMelhorTrailer(dadosBR.results);
-                    if (!trailer || !['Trailer', 'Teaser'].includes(trailer.type)) {
-                        const dadosEN = await fetch(`${URL_BASE}/${tipoTmdb}/${idTmdb}/videos?api_key=${TMDB_KEY}&language=en-US`).then(r => r.json());
-                        trailer = escolherMelhorTrailer([...(dadosEN.results || []), ...(trailer ? [trailer] : [])]);
-                    }
-                    if (tokenDetalhe !== contadorAberturaDetalhes) return;
-
-                    if (trailer) {
-                        if (btnTrailer) {
-                            btnTrailer.href = `https://www.youtube.com/watch?v=${trailer.key}`;
-                            btnTrailer.style.display = '';
+                        let trailer = escolherMelhorTrailer(info.videos?.results);
+                        if (!trailer || !['Trailer', 'Teaser'].includes(trailer.type)) {
+                            const dadosEN = await fetch(`${URL_BASE}/${tipoTmdb}/${idTmdb}/videos?api_key=${TMDB_KEY}&language=en-US`).then(r => r.json()).catch(() => ({}));
+                            trailer = escolherMelhorTrailer([...(dadosEN.results || []), ...(trailer ? [trailer] : [])]);
                         }
-                        if (containerVideo && document.getElementById('modal-detalhes').style.display !== 'none') iniciarTrailerDetalhes(trailer.key);
+                        if (tokenDetalhe === contadorAberturaDetalhes && trailer) {
+                            if (btnTrailer) {
+                                btnTrailer.href = `https://www.youtube.com/watch?v=${trailer.key}`;
+                                btnTrailer.style.display = '';
+                            }
+                            if (containerVideo && document.getElementById('modal-detalhes').style.display !== 'none') iniciarTrailerDetalhes(trailer.key);
+                        }
                     }
                 } catch (e) {
-                    console.error("Erro ao carregar vídeo de fundo:", e);
+                    console.error('Erro ao carregar detalhes:', e);
                 }
 
             } catch (erro) {
@@ -3136,7 +3129,7 @@ async function abrirDetalhes(id) {
             const grid = document.getElementById('grid-ver-playlist');
             if (!p.filmes || p.filmes.length === 0) { document.getElementById('msg-playlist-vazia').style.display = 'block'; grid.innerHTML = ''; } 
             else { document.getElementById('msg-playlist-vazia').style.display = 'none'; grid.innerHTML = p.filmes.map(f => gerarCartaoFilmeHTML(f, 'comunidade')).join(''); }
-            abrirModalSeguro('modal-ver-playlist'); mapearBotoesGrid();
+            abrirModalSeguro('modal-ver-playlist');
         }
 
         // =========================================
@@ -4475,7 +4468,5 @@ async function abrirDetalhes(id) {
             window.addEventListener('resize', () => aplicarBottom(parseFloat(dragItem.style.bottom) || BOTTOM_PADRAO));
         }
     </script>
-    <script src="avatares.js?v=2026-12-22.8"></script>
-    <script src="player-novo.js?v=2026-12-22.8"></script>
 </body>
 </html>

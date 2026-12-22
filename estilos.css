@@ -1328,3 +1328,7 @@ html.novo .prateleira-meta { font-size: .75rem; opacity: .65; margin-top: .15rem
 
 /* Divisória entre os blocos do Explorar */
 html.novo .divisor-bloco { border: none; border-top: 2px solid rgba(255,255,255,.55); margin: 3rem 0 2.2rem; }
+
+/* Top 10 e prateleiras: sem rolagem vertical interna cortando as capas */
+html.novo .top10-slider { overflow-y: hidden; padding-top: .4rem; padding-bottom: 1.2rem; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+html.novo .prateleira-row { overflow-y: hidden; overscroll-behavior-x: contain; }

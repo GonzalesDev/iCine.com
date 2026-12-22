@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-22.21">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-22.22">
 </head>
 <body>
 
@@ -115,15 +115,18 @@
         </div>
 
         <div id="aba-explorar" class="aba">
-            <div class="tipo-conteudo-toggle" id="toggle-visao-explorar" role="group" aria-label="Visão do Explorar">
-                <button type="button" class="tipo-conteudo-btn ativo" data-visao="descobrir" aria-pressed="true">Descobrir</button>
-                <button type="button" class="tipo-conteudo-btn" data-visao="catalogo" aria-pressed="false">Catálogo</button>
+            <div class="explorar-nav">
+                <div class="segmentado" id="toggle-visao-explorar" role="group" aria-label="Visão do Explorar">
+                    <span class="segmentado-thumb" aria-hidden="true"></span>
+                    <button type="button" class="segmentado-btn ativo" data-visao="descobrir" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>Descobrir</button>
+                    <button type="button" class="segmentado-btn" data-visao="catalogo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Catálogo</button>
+                </div>
+                <div class="chips-tipo" id="toggle-tipo-conteudo" role="group" aria-label="Tipo de conteúdo">
+                    <button type="button" class="chip-tipo ativo" data-tipo="movie" aria-pressed="true">Filmes</button>
+                    <button type="button" class="chip-tipo" data-tipo="tv" aria-pressed="false">Séries</button>
+                </div>
             </div>
             <div id="visao-descobrir">
-            <div class="tipo-conteudo-toggle" id="toggle-tipo-descobrir" role="group" aria-label="Tipo de conteúdo">
-                <button type="button" class="tipo-conteudo-btn ativo" data-tipo="movie" aria-pressed="true">Filmes</button>
-                <button type="button" class="tipo-conteudo-btn" data-tipo="tv" aria-pressed="false">Séries</button>
-            </div>
             <div class="streaming-row">
                 <div class="streaming-pill active" data-nome="Netflix" onclick="mudarProvedorStreaming(8, this)"><img src="https://image.tmdb.org/t/p/w92/rK1KljqmbvO9HQa1PBFLILWah72.png" alt="Netflix"></div>
                 <div class="streaming-pill" data-nome="Prime Video" onclick="mudarProvedorStreaming(119, this)"><img src="https://image.tmdb.org/t/p/w92/gMZdpavHmxFNnLpMHwVxfqeux2g.png" alt="Prime Video"></div>
@@ -138,10 +141,6 @@
             <div id="prateleiras-explorar"></div>
             </div>
             <div id="visao-catalogo" hidden>
-            <div class="tipo-conteudo-toggle" id="toggle-tipo-conteudo" role="group" aria-label="Tipo de conteúdo">
-                <button type="button" class="tipo-conteudo-btn ativo" data-tipo="movie" aria-pressed="true">Filmes</button>
-                <button type="button" class="tipo-conteudo-btn" data-tipo="tv" aria-pressed="false">Séries</button>
-            </div>
             <div class="filters-container">
                 <input type="text" id="input-pesquisa" class="filter-input" placeholder="Buscar por nome...">
                 <div class="filters-row">
@@ -635,7 +634,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.21';
+        const VERSAO_APP = '2026-12-22.22';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -1023,7 +1022,7 @@
             const btn = e.target.closest('.tipo-conteudo-btn');
             if (!btn || btn.dataset.tipo === tipoConteudoAtual) return;
             tipoConteudoAtual = btn.dataset.tipo;
-            document.querySelectorAll('#toggle-tipo-conteudo .tipo-conteudo-btn').forEach(b => {
+            document.querySelectorAll('#toggle-tipo-conteudo .chip-tipo').forEach(b => {
                 const ativo = b === btn;
                 b.classList.toggle('ativo', ativo);
                 b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
@@ -1287,19 +1286,15 @@
         let prateleirasTipoAtual = null;
         document.getElementById('toggle-visao-explorar').addEventListener('click', (e) => {
             const btn = e.target.closest('[data-visao]'); if (!btn) return;
-            document.querySelectorAll('#toggle-visao-explorar .tipo-conteudo-btn').forEach(b => {
+            document.querySelectorAll('#toggle-visao-explorar .segmentado-btn').forEach(b => {
                 const ativo = b === btn; b.classList.toggle('ativo', ativo); b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
             });
+            document.querySelector('#toggle-visao-explorar .segmentado-thumb').style.transform =
+                btn.dataset.visao === 'catalogo' ? 'translateX(100%)' : 'translateX(0)';
             document.getElementById('visao-descobrir').hidden = btn.dataset.visao !== 'descobrir';
             document.getElementById('visao-catalogo').hidden = btn.dataset.visao !== 'catalogo';
             window.scrollTo({ top: 0 });
         });
-        document.getElementById('toggle-tipo-descobrir').addEventListener('click', (e) => {
-            const btn = e.target.closest('[data-tipo]'); if (!btn || btn.dataset.tipo === tipoConteudoAtual) return;
-            document.querySelector(`#toggle-tipo-conteudo [data-tipo="${btn.dataset.tipo}"]`).click();
-            document.querySelectorAll('#toggle-tipo-descobrir .tipo-conteudo-btn').forEach(b => {
-                const ativo = b === btn; b.classList.toggle('ativo', ativo); b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
-            });
         });
         function montarPrateleiras() {
             const ehSerie = tipoConteudoAtual === 'tv';

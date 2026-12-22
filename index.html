@@ -115,6 +115,10 @@
         </div>
 
         <div id="aba-explorar" class="aba">
+            <div class="bloco-explorar-cabecalho">
+                <div class="bloco-explorar-titulo">🔥 Mais assistidos</div>
+                <div class="bloco-explorar-sub">O Top 10 de hoje em cada streaming</div>
+            </div>
             <div class="streaming-row">
                 <div class="streaming-pill active" data-nome="Netflix" onclick="mudarProvedorStreaming(8, this)"><img src="https://image.tmdb.org/t/p/w92/rK1KljqmbvO9HQa1PBFLILWah72.png" alt="Netflix"></div>
                 <div class="streaming-pill" data-nome="Prime Video" onclick="mudarProvedorStreaming(119, this)"><img src="https://image.tmdb.org/t/p/w92/gMZdpavHmxFNnLpMHwVxfqeux2g.png" alt="Prime Video"></div>
@@ -126,11 +130,16 @@
             <h2 id="titulo-top10"><div class="h2-detail" style="background-color: var(--pink);"></div> 🔥 Top 10 Hoje - Netflix</h2>
             <div class="top10-slider" id="top10-grid"></div>
 
+            <div class="bloco-explorar-cabecalho">
+                <div class="bloco-explorar-titulo">✨ Recomendações pra você</div>
+                <div class="bloco-explorar-sub">Grupos pra descobrir algo novo — arrasta pro lado</div>
+            </div>
             <div id="prateleiras-explorar"></div>
 
-            <br><hr style="border: 1px solid #1f2937; margin-bottom: 1.5rem;">
-
-            <h2><div class="h2-detail"></div> Catálogo completo</h2>
+            <div class="bloco-explorar-cabecalho">
+                <div class="bloco-explorar-titulo">🗂️ Catálogo completo</div>
+                <div class="bloco-explorar-sub">Já sabe o que quer? Busca pelo nome ou filtra</div>
+            </div>
             <div class="tipo-conteudo-toggle" id="toggle-tipo-conteudo" role="group" aria-label="Tipo de conteúdo">
                 <button type="button" class="tipo-conteudo-btn ativo" data-tipo="movie" aria-pressed="true">🎬 Filmes</button>
                 <button type="button" class="tipo-conteudo-btn" data-tipo="tv" aria-pressed="false">📺 Séries</button>

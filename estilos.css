@@ -1323,3 +1323,9 @@ html.novo .prateleira-card .movie-card { width: 118px; }
 html.novo .prateleira-card .movie-card img { width: 118px; height: 177px; object-fit: cover; border-radius: 14px; display: block; }
 html.novo .prateleira-titulo { margin-top: .45rem; font-size: .82rem; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 html.novo .prateleira-meta { font-size: .75rem; opacity: .65; margin-top: .15rem; }
+
+/* Cabeçalhos dos 3 blocos do Explorar */
+html.novo .bloco-explorar-cabecalho { margin: 2.2rem 0 1rem; padding-top: 1.4rem; border-top: 1px solid rgba(255,255,255,.12); }
+html.novo #aba-explorar > .bloco-explorar-cabecalho:first-child { margin-top: .4rem; padding-top: 0; border-top: none; }
+html.novo .bloco-explorar-titulo { font-size: 1.55rem; font-weight: 900; letter-spacing: -.02em; }
+html.novo .bloco-explorar-sub { opacity: .65; font-size: .9rem; margin-top: .2rem; }

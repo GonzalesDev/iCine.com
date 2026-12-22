@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-22.20">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-22.21">
 </head>
 <body>
 
@@ -115,6 +115,15 @@
         </div>
 
         <div id="aba-explorar" class="aba">
+            <div class="tipo-conteudo-toggle" id="toggle-visao-explorar" role="group" aria-label="Visão do Explorar">
+                <button type="button" class="tipo-conteudo-btn ativo" data-visao="descobrir" aria-pressed="true">Descobrir</button>
+                <button type="button" class="tipo-conteudo-btn" data-visao="catalogo" aria-pressed="false">Catálogo</button>
+            </div>
+            <div id="visao-descobrir">
+            <div class="tipo-conteudo-toggle" id="toggle-tipo-descobrir" role="group" aria-label="Tipo de conteúdo">
+                <button type="button" class="tipo-conteudo-btn ativo" data-tipo="movie" aria-pressed="true">Filmes</button>
+                <button type="button" class="tipo-conteudo-btn" data-tipo="tv" aria-pressed="false">Séries</button>
+            </div>
             <div class="streaming-row">
                 <div class="streaming-pill active" data-nome="Netflix" onclick="mudarProvedorStreaming(8, this)"><img src="https://image.tmdb.org/t/p/w92/rK1KljqmbvO9HQa1PBFLILWah72.png" alt="Netflix"></div>
                 <div class="streaming-pill" data-nome="Prime Video" onclick="mudarProvedorStreaming(119, this)"><img src="https://image.tmdb.org/t/p/w92/gMZdpavHmxFNnLpMHwVxfqeux2g.png" alt="Prime Video"></div>
@@ -127,11 +136,11 @@
             <div class="top10-slider" id="top10-grid"></div>
             <hr class="divisor-bloco">
             <div id="prateleiras-explorar"></div>
-            <hr class="divisor-bloco">
-            <h2><div class="h2-detail"></div> Explorar Catálogo Geral</h2>
+            </div>
+            <div id="visao-catalogo" hidden>
             <div class="tipo-conteudo-toggle" id="toggle-tipo-conteudo" role="group" aria-label="Tipo de conteúdo">
-                <button type="button" class="tipo-conteudo-btn ativo" data-tipo="movie" aria-pressed="true">🎬 Filmes</button>
-                <button type="button" class="tipo-conteudo-btn" data-tipo="tv" aria-pressed="false">📺 Séries</button>
+                <button type="button" class="tipo-conteudo-btn ativo" data-tipo="movie" aria-pressed="true">Filmes</button>
+                <button type="button" class="tipo-conteudo-btn" data-tipo="tv" aria-pressed="false">Séries</button>
             </div>
             <div class="filters-container">
                 <input type="text" id="input-pesquisa" class="filter-input" placeholder="Buscar por nome...">
@@ -155,6 +164,7 @@
 
             <div class="movies-grid" id="explorar-grid"></div>
             <div class="flex-center"><button id="btn-carregar-mais" class="btn-carregar-mais" type="button" style="display: none;"><span class="btn-carregar-mais-icone" aria-hidden="true"><span>↓</span></span><span class="btn-carregar-mais-texto">Carregar mais</span></button></div>
+            </div>
         </div>
 
         <div id="aba-cenas" class="aba" style="position: fixed; top: 0; left: 0; right: 0; bottom: 65px; padding: 0; margin: 0; z-index: 100; overflow: hidden; background: #000;">
@@ -625,7 +635,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.20';
+        const VERSAO_APP = '2026-12-22.21';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -1246,29 +1256,51 @@
         }
 
         // ---- Prateleiras temáticas do Explorar (grupos que arrastam pro lado) ----
+        const _anoAtual = new Date().getFullYear();
+        const _data90 = new Date(Date.now() - 90*864e5).toISOString().slice(0,10);
         const PRATELEIRAS_FILMES = [
-            { titulo: 'Aclamados pela crítica', params: 'sort_by=vote_average.desc&vote_count.gte=3000' },
-            { titulo: 'Terror pra não dormir', params: 'with_genres=27&sort_by=vote_average.desc&vote_count.gte=400' },
-            { titulo: 'Suspense que prende', params: 'with_genres=53&sort_by=vote_average.desc&vote_count.gte=800' },
-            { titulo: 'Pra rir sem pensar', params: 'with_genres=35&sort_by=popularity.desc&vote_count.gte=300' },
-            { titulo: 'Ficção científica', params: 'with_genres=878&sort_by=vote_average.desc&vote_count.gte=800' },
-            { titulo: 'Cinema brasileiro', params: 'with_origin_country=BR&sort_by=popularity.desc&vote_count.gte=30' },
-            { titulo: 'Clássicos eternos', params: 'primary_release_date.lte=1999-12-31&sort_by=vote_average.desc&vote_count.gte=1500' },
-            { titulo: 'Romance', params: 'with_genres=10749&sort_by=popularity.desc&vote_count.gte=300' },
-            { titulo: 'Pra família toda', params: 'with_genres=10751,16&sort_by=popularity.desc&vote_count.gte=300' },
-            { titulo: 'Chegaram agora', params: 'sort_by=popularity.desc&vote_count.gte=50&primary_release_date.gte=' + new Date(Date.now() - 90*864e5).toISOString().slice(0,10) }
+            { titulo: 'Lançamentos', params: 'sort_by=popularity.desc&vote_count.gte=30&primary_release_date.gte=' + _data90 },
+            { titulo: 'Em alta', params: 'sort_by=popularity.desc&vote_count.gte=100' },
+            { titulo: 'Vencedores do Oscar de Melhor Filme', lista: 28 },
+            { titulo: 'Maiores notas de todos os tempos', lista: 634 },
+            { titulo: 'Melhores filmes do ano', params: 'primary_release_year=' + _anoAtual + '&sort_by=vote_average.desc&vote_count.gte=150' },
+            { titulo: 'Cinema brasileiro em destaque', params: 'with_origin_country=BR&sort_by=vote_average.desc&vote_count.gte=80' },
+            { titulo: 'Joias escondidas', params: 'sort_by=vote_average.desc&vote_count.gte=300&vote_count.lte=2500&vote_average.gte=7.8' },
+            { titulo: 'Filmes curtos para hoje à noite', params: 'with_runtime.lte=100&sort_by=vote_average.desc&vote_count.gte=800' },
+            { titulo: 'Para assistir em família', params: 'with_genres=10751&certification_country=BR&certification.lte=12&sort_by=popularity.desc&vote_count.gte=300' },
+            { titulo: 'Baseados em fatos reais', params: 'with_keywords=9672&without_genres=99&sort_by=vote_average.desc&vote_count.gte=500' },
+            { titulo: 'Terror mais bem avaliado do ano', params: 'with_genres=27&primary_release_year=' + _anoAtual + '&sort_by=vote_average.desc&vote_count.gte=80' },
+            { titulo: 'Animação para todas as idades', params: 'with_genres=16&sort_by=vote_average.desc&vote_count.gte=800' },
+            { titulo: 'Clássicos essenciais', params: 'primary_release_date.lte=1979-12-31&sort_by=vote_average.desc&vote_count.gte=1500' },
+            { titulo: 'Documentários em destaque', params: 'with_genres=99&sort_by=vote_average.desc&vote_count.gte=200' }
         ];
         const PRATELEIRAS_SERIES = [
-            { titulo: 'Séries aclamadas', params: 'sort_by=vote_average.desc&vote_count.gte=1000' },
-            { titulo: 'Todo mundo assistindo', params: 'sort_by=popularity.desc&vote_count.gte=100' },
-            { titulo: 'Mistério e suspense', params: 'with_genres=9648&sort_by=vote_average.desc&vote_count.gte=200' },
-            { titulo: 'Comédia', params: 'with_genres=35&sort_by=popularity.desc&vote_count.gte=100' },
-            { titulo: 'Ficção e fantasia', params: 'with_genres=10765&sort_by=vote_average.desc&vote_count.gte=200' },
-            { titulo: 'Séries brasileiras', params: 'with_origin_country=BR&sort_by=popularity.desc&vote_count.gte=10' },
-            { titulo: 'Animes e animações', params: 'with_genres=16&with_original_language=ja&sort_by=popularity.desc&vote_count.gte=100' },
-            { titulo: 'Clássicos da TV', params: 'first_air_date.lte=2005-12-31&sort_by=vote_average.desc&vote_count.gte=500' }
+            { titulo: 'Lançamentos', params: 'sort_by=popularity.desc&vote_count.gte=20&first_air_date.gte=' + _data90 },
+            { titulo: 'Em alta', params: 'sort_by=popularity.desc&vote_count.gte=100' },
+            { titulo: 'Maiores notas de todos os tempos', params: 'sort_by=vote_average.desc&vote_count.gte=1500' },
+            { titulo: 'Minisséries para maratonar', params: 'with_type=2&sort_by=vote_average.desc&vote_count.gte=200' },
+            { titulo: 'Séries brasileiras em destaque', params: 'with_origin_country=BR&sort_by=popularity.desc&vote_count.gte=10' },
+            { titulo: 'Crime e suspense em destaque', params: 'with_genres=80,9648&sort_by=vote_average.desc&vote_count.gte=300' },
+            { titulo: 'Comédias de episódios curtos', params: 'with_genres=35&with_runtime.lte=30&sort_by=popularity.desc&vote_count.gte=100' },
+            { titulo: 'Joias escondidas', params: 'sort_by=vote_average.desc&vote_count.gte=200&vote_count.lte=1500&vote_average.gte=8' }
         ];
         let prateleirasTipoAtual = null;
+        document.getElementById('toggle-visao-explorar').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-visao]'); if (!btn) return;
+            document.querySelectorAll('#toggle-visao-explorar .tipo-conteudo-btn').forEach(b => {
+                const ativo = b === btn; b.classList.toggle('ativo', ativo); b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+            });
+            document.getElementById('visao-descobrir').hidden = btn.dataset.visao !== 'descobrir';
+            document.getElementById('visao-catalogo').hidden = btn.dataset.visao !== 'catalogo';
+            window.scrollTo({ top: 0 });
+        });
+        document.getElementById('toggle-tipo-descobrir').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-tipo]'); if (!btn || btn.dataset.tipo === tipoConteudoAtual) return;
+            document.querySelector(`#toggle-tipo-conteudo [data-tipo="${btn.dataset.tipo}"]`).click();
+            document.querySelectorAll('#toggle-tipo-descobrir .tipo-conteudo-btn').forEach(b => {
+                const ativo = b === btn; b.classList.toggle('ativo', ativo); b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+            });
+        });
         function montarPrateleiras() {
             const ehSerie = tipoConteudoAtual === 'tv';
             const tipo = ehSerie ? 'tv' : 'movie';
@@ -1295,8 +1327,11 @@
             const row = document.getElementById('prateleira-' + indice);
             if (!row || prateleirasTipoAtual !== tipo) return;
             try {
-                const url = `${URL_BASE}/discover/${tipo}?api_key=${TMDB_KEY}&language=pt-BR&page=1&${prat.params}` + (tipo === 'tv' ? '&without_genres=10767,10763' : '');
-                const dados = await (await fetch(url)).json();
+                const url = prat.lista
+                    ? `${URL_BASE}/list/${prat.lista}?api_key=${TMDB_KEY}&language=pt-BR`
+                    : `${URL_BASE}/discover/${tipo}?api_key=${TMDB_KEY}&language=pt-BR&page=1&${prat.params}` + (tipo === 'tv' ? '&without_genres=10767,10763' : '');
+                const dadosBrutos = await (await fetch(url)).json();
+                const dados = prat.lista ? { results: (dadosBrutos.items || []).slice().sort((a, b) => String(b.release_date || '').localeCompare(String(a.release_date || ''))) } : dadosBrutos;
                 if (prateleirasTipoAtual !== tipo) return;
                 const idiomasBloqueados = ['hi', 'te', 'ta', 'ml', 'kn', 'bn'];
                 const itens = (dados.results || []).filter(f => f.poster_path && !idiomasBloqueados.includes(f.original_language)).slice(0, 15);

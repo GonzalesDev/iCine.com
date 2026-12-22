@@ -689,7 +689,11 @@
   function logado() { var l = document.getElementById('tela-login'); return !l || getComputedStyle(l).display === 'none'; }
   function atualizarGear() { gear.style.display = logado() ? 'flex' : 'none'; }
   atualizarGear();
-  setInterval(atualizarGear, 700);
+  // Sem polling: observa a tela de login sumir/aparecer (style muda no login/logout).
+  var telaLoginEl = document.getElementById('tela-login');
+  if (telaLoginEl && window.MutationObserver) {
+    new MutationObserver(atualizarGear).observe(telaLoginEl, { attributes: true, attributeFilter: ['style', 'class'] });
+  }
 
   // ---------- tela de configuração ----------
   var cfg = document.createElement('div');

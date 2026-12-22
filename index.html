@@ -927,15 +927,20 @@
         .chat-input-area button { background-color: var(--purple); color: white; border: none; width: 45px; height: 45px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; cursor: pointer; }
     </style>
     <!-- Visual novo: é o padrão. Para voltar ao antigo (emergência): abra o app com ?visual=antigo ; ?visual=novo religa. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link id="fonte-visual-novo" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link id="css-visual-novo" rel="stylesheet" href="novo-visual.css?v=34">
     <script>
         (function () {
             try {
                 const q = new URLSearchParams(location.search).get('visual');
                 if (q === 'antigo') localStorage.setItem('icine_visual', 'antigo');
                 if (q === 'novo') localStorage.removeItem('icine_visual');
-                if (localStorage.getItem('icine_visual') !== 'antigo') {
+                if (localStorage.getItem('icine_visual') === 'antigo') {
+                    document.getElementById('css-visual-novo').disabled = true;
+                    document.getElementById('fonte-visual-novo').disabled = true;
+                } else {
                     document.documentElement.classList.add('novo');
-                    document.write('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="novo-visual.css?v=34">');
                 }
             } catch (e) { document.documentElement.classList.add('novo'); }
         })();
@@ -1020,11 +1025,11 @@
 
         <div id="aba-explorar" class="aba">
             <div class="streaming-row">
-                <div class="streaming-pill active" data-nome="Netflix" onclick="mudarProvedorStreaming(8, this)"><img src="https://upload.wikimedia.org/wikipedia/commons/f/ff/Netflix-new-icon.png" alt="Netflix"></div>
-                <div class="streaming-pill" data-nome="Prime Video" onclick="mudarProvedorStreaming(119, this)"><img src="https://cdn2.steamgriddb.com/icon/cfa31d8130bef0e6643e5de9d0a0cac9/24/512x512.png" alt="Prime Video"></div>
-                <div class="streaming-pill" data-nome="Disney+" onclick="mudarProvedorStreaming(337, this)"><img src="https://i.pinimg.com/736x/2b/fc/f1/2bfcf1f53b5d6fc10998509152011368.jpg" alt="Disney+"></div>
-                <div class="streaming-pill" data-nome="Max" onclick="mudarProvedorStreaming(1899, this)"><img src="https://i.pinimg.com/736x/43/7e/cc/437ecce68dcf1cbb75c4fed516ddadda.jpg" alt="Max"></div>
-                <div class="streaming-pill" data-nome="Apple TV" onclick="mudarProvedorStreaming(2, this)"><img src="https://cdn.jim-nielsen.com/ios/512/apple-tv-2025-11-04.png?rf=1024" alt="Apple TV"></div>
+                <div class="streaming-pill active" data-nome="Netflix" onclick="mudarProvedorStreaming(8, this)"><img src="https://image.tmdb.org/t/p/w92/rK1KljqmbvO9HQa1PBFLILWah72.png" alt="Netflix"></div>
+                <div class="streaming-pill" data-nome="Prime Video" onclick="mudarProvedorStreaming(119, this)"><img src="https://image.tmdb.org/t/p/w92/gMZdpavHmxFNnLpMHwVxfqeux2g.png" alt="Prime Video"></div>
+                <div class="streaming-pill" data-nome="Disney+" onclick="mudarProvedorStreaming(337, this)"><img src="https://image.tmdb.org/t/p/w92/5eZ872CghnHFLB1j8grszbrx0dx.png" alt="Disney+"></div>
+                <div class="streaming-pill" data-nome="Max" onclick="mudarProvedorStreaming(1899, this)"><img src="https://image.tmdb.org/t/p/w92/skypuy7SXuugIQeYg0IglmzoKaS.png" alt="Max"></div>
+                <div class="streaming-pill" data-nome="Apple TV" onclick="mudarProvedorStreaming(2, this)"><img src="https://image.tmdb.org/t/p/w92/qdEGArH3lKfFnAtYXMkSYk5wxuG.png" alt="Apple TV"></div>
             </div>
 
             <h2 id="titulo-top10"><div class="h2-detail" style="background-color: var(--pink);"></div> 🔥 Top 10 Hoje - Netflix</h2>
@@ -1529,7 +1534,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.7';
+        const VERSAO_APP = '2026-12-22.8';
         (function atualizarSozinho() {
             async function conferir() {
                 try {
@@ -1569,7 +1574,7 @@
         // =========================================
         const TMDB_KEY = '583c7b5c219b1edbfc6a76210b4ade05'; 
         const URL_BASE = 'https://api.themoviedb.org/3';
-        const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
+        const IMG_BASE = 'https://image.tmdb.org/t/p/w342'; // grades; hero dos detalhes usa w500
         const SUPABASE_URL = 'https://kvwwbnwpnrzghgblgjpj.supabase.co'; 
         const SUPABASE_ANON_KEY = 'sb_publishable_t8yBlNHrYW82WH4LiEVNmQ_yVw5Jzlk';
 
@@ -1946,8 +1951,8 @@
                 <div class="top10-card">
                     <div class="top10-number">${numeroPosicao}</div>
                     <div class="movie-card">
-                        <img src="${filme.capa}" alt="${filme.titulo}">
-                        <div class="movie-card-overlay"><div class="sheet-topo"><img src="${filme.capa}" alt=""><div><b>${filme.titulo}</b><span>${filme.ano || ''}${filme.tipo === 'serie' ? ' · Série' : ''}</span></div></div>
+                        <img src="${escaparHTML(filme.capa)}" alt="${escaparHTML(filme.titulo)}" decoding="async">
+                        <div class="movie-card-overlay"><div class="sheet-topo"><img src="${escaparHTML(filme.capa)}" alt="" loading="lazy" decoding="async"><div><b>${escaparHTML(filme.titulo)}</b><span>${filme.ano || ''}${filme.tipo === 'serie' ? ' · Série' : ''}</span></div></div>
                             <button class="btn-action btn-info" data-id="${filme.id}" data-action="sinopse">${ICO.info}Ver sinopse</button>
                             <button class="btn-action btn-add" data-id="${filme.id}" data-action="organizar">${ICO.mais}Adicionar à lista</button>
                         </div>
@@ -1980,9 +1985,9 @@
             }
             return `
                 <div class="movie-card">
-                    <img src="${f.capa}" alt="${f.titulo}">
-                    <div class="movie-card-overlay"><div class="sheet-topo"><img src="${f.capa}" alt=""><div><b>${f.titulo}</b><span>${f.ano || ''}${f.tipo === 'serie' ? ' · Série' : ''}</span></div></div>${acoesHtml}</div>
-                    <div class="movie-info"><div class="movie-title">${f.titulo}</div><div class="movie-meta"><span>${f.ano}</span><div class="movie-rating">${renderScoreBadge(f)}</div></div></div>
+                    <img src="${escaparHTML(f.capa)}" alt="${escaparHTML(f.titulo)}" loading="lazy" decoding="async">
+                    <div class="movie-card-overlay"><div class="sheet-topo"><img src="${escaparHTML(f.capa)}" alt="" loading="lazy" decoding="async"><div><b>${escaparHTML(f.titulo)}</b><span>${f.ano || ''}${f.tipo === 'serie' ? ' · Série' : ''}</span></div></div>${acoesHtml}</div>
+                    <div class="movie-info"><div class="movie-title">${escaparHTML(f.titulo)}</div><div class="movie-meta"><span>${f.ano}</span><div class="movie-rating">${renderScoreBadge(f)}</div></div></div>
                 </div>`;
         }
 
@@ -2085,14 +2090,14 @@
                 const listaQueroRender = mostrarTodosQueroAssistir ? queroFiltrados : queroFiltrados.slice(0, LIMITE_CAPAS_LISTA);
                 const htmlQuero = listaQueroRender.map(f => `
                     <div class="movie-card">
-                        <img src="${f.capa}" alt="${f.titulo}">${_tagSerie(f)}
-                        <div class="movie-card-overlay"><div class="sheet-topo"><img src="${f.capa}" alt=""><div><b>${f.titulo}</b><span>${f.ano || ''}${f.tipo === 'serie' ? ' · Série' : ''}</span></div></div>
+                        <img src="${escaparHTML(f.capa)}" alt="${escaparHTML(f.titulo)}" loading="lazy" decoding="async">${_tagSerie(f)}
+                        <div class="movie-card-overlay"><div class="sheet-topo"><img src="${escaparHTML(f.capa)}" alt="" loading="lazy" decoding="async"><div><b>${escaparHTML(f.titulo)}</b><span>${f.ano || ''}${f.tipo === 'serie' ? ' · Série' : ''}</span></div></div>
                             <button class="btn-action btn-info" data-id="${chaveDaLinha(f)}" data-action="sinopse">${ICO.info}Ver sinopse</button>
                             <button class="btn-action btn-watched" data-id="${chaveDaLinha(f)}" data-action="mover-ja">${ICO.check}Marcar como assistido</button>
                             <button class="btn-action" style="background-color: var(--blue); color: white;" data-id="${chaveDaLinha(f)}" data-action="add-playlist">${ICO.playlist}Adicionar a uma playlist</button>
                             <button class="btn-action btn-delete" data-id="${chaveDaLinha(f)}" data-action="remover">${ICO.lixo}Remover</button>
                         </div>
-                        <div class="movie-info"><div class="movie-title">${f.titulo}</div><div class="movie-meta"><span>${f.ano}</span><div class="movie-rating">${renderScoreBadge(f)}</div></div></div>
+                        <div class="movie-info"><div class="movie-title">${escaparHTML(f.titulo)}</div><div class="movie-meta"><span>${f.ano}</span><div class="movie-rating">${renderScoreBadge(f)}</div></div></div>
                     </div>`).join('');
 
                 cWatch.innerHTML = htmlQuero;
@@ -2108,14 +2113,14 @@
                 const listaJaRender = mostrarTodosJaAssisti ? filmesFiltrados : filmesFiltrados.slice(0, LIMITE_CAPAS_LISTA);
                 const htmlJa = listaJaRender.map(f => `
                     <div class="movie-card">
-                        <img src="${f.capa}" alt="${f.titulo}">${_tagSerie(f)}
-                        <div class="movie-card-overlay"><div class="sheet-topo"><img src="${f.capa}" alt=""><div><b>${f.titulo}</b><span>${f.ano || ''}${f.tipo === 'serie' ? ' · Série' : ''}</span></div></div>
+                        <img src="${escaparHTML(f.capa)}" alt="${escaparHTML(f.titulo)}" loading="lazy" decoding="async">${_tagSerie(f)}
+                        <div class="movie-card-overlay"><div class="sheet-topo"><img src="${escaparHTML(f.capa)}" alt="" loading="lazy" decoding="async"><div><b>${escaparHTML(f.titulo)}</b><span>${f.ano || ''}${f.tipo === 'serie' ? ' · Série' : ''}</span></div></div>
                             <button class="btn-action btn-info" data-id="${chaveDaLinha(f)}" data-action="sinopse">${ICO.info}Ver sinopse</button>
                             <button class="btn-action btn-add" data-id="${chaveDaLinha(f)}" data-action="mover-quero">${ICO.volta}Voltar para Quero Assistir</button>
                             <button class="btn-action" style="background-color: var(--blue); color: white;" data-id="${chaveDaLinha(f)}" data-action="add-playlist">${ICO.playlist}Adicionar a uma playlist</button>
                             <button class="btn-action btn-delete" data-id="${chaveDaLinha(f)}" data-action="remover">${ICO.lixo}Remover</button>
                         </div>
-                        <div class="movie-info"><div class="movie-title">${f.titulo}</div><div class="movie-meta"><span>${f.ano}</span><div class="movie-rating">${renderScoreBadgeAssistido(f)}</div></div></div>
+                        <div class="movie-info"><div class="movie-title">${escaparHTML(f.titulo)}</div><div class="movie-meta"><span>${f.ano}</span><div class="movie-rating">${renderScoreBadgeAssistido(f)}</div></div></div>
                     </div>`).join('');
 
                 cJa.innerHTML = htmlJa;
@@ -2126,7 +2131,7 @@
             minhasPlaylists.forEach(p => {
                 const div = document.createElement('div');
                 div.className = 'playlist-card'; div.onclick = () => abrirVerPlaylist(p.id, false);
-                div.innerHTML = `<img src="${p.capa_url}" alt="${p.nome}"><div class="title">${p.nome}</div><div class="qtd-pl"><span class="ponto-pl ${p.publica ? '' : 'priv'}"></span>${(p.filmes || []).length} títulos · ${p.publica ? 'Pública' : 'Privada'}</div>`;
+                div.innerHTML = `<img src="${escaparHTML(p.capa_url)}" alt="${escaparHTML(p.nome)}" loading="lazy" decoding="async"><div class="title">${escaparHTML(p.nome)}</div><div class="qtd-pl"><span class="ponto-pl ${p.publica ? '' : 'priv'}"></span>${(p.filmes || []).length} títulos · ${p.publica ? 'Pública' : 'Privada'}</div>`;
                 pGrid.appendChild(div);
             });
             mapearBotoesGrid();
@@ -2212,7 +2217,7 @@
             else {
                 listaDiv.style.display = 'flex';
                 if (minhasPlaylists.length === 0) { listaDiv.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;text-align:center;">Não tens playlists criadas.</p>`; } 
-                else { listaDiv.innerHTML = minhasPlaylists.map(p => `<button class="btn-modal" style="background:#1f2937; color:white; border: 1px solid #374151; font-size:0.85rem;" onclick="adicionarFilmeNaPlaylist('${p.id}')">${p.nome}</button>`).join(''); }
+                else { listaDiv.innerHTML = minhasPlaylists.map(p => `<button class="btn-modal" style="background:#1f2937; color:white; border: 1px solid #374151; font-size:0.85rem;" onclick="adicionarFilmeNaPlaylist('${p.id}')">${escaparHTML(p.nome)}</button>`).join(''); }
             }
         });
 
@@ -2346,7 +2351,7 @@
             else {
                 btnQuero.style.display = 'none'; btnJa.style.display = 'none'; btnToggle.style.display = 'none'; listaDiv.style.display = 'flex';
                 if (minhasPlaylists.length === 0) { listaDiv.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;text-align:center;">Não tens playlists criadas.</p>`; } 
-                else { listaDiv.innerHTML = minhasPlaylists.map(p => `<button class="btn-modal" style="background:#1f2937; color:white; border: 1px solid #374151; font-size:0.85rem;" onclick="adicionarFilmeNaPlaylist('${p.id}')">${p.nome}</button>`).join(''); }
+                else { listaDiv.innerHTML = minhasPlaylists.map(p => `<button class="btn-modal" style="background:#1f2937; color:white; border: 1px solid #374151; font-size:0.85rem;" onclick="adicionarFilmeNaPlaylist('${p.id}')">${escaparHTML(p.nome)}</button>`).join(''); }
             }
             document.getElementById('btn-salvar-quero').onclick = () => salvarNoGrupo('quero');
             document.getElementById('btn-salvar-ja').onclick = () => salvarNoGrupo('ja');
@@ -2536,7 +2541,7 @@ async function abrirDetalhes(id) {
                 if (detalheAno) detalheAno.innerText = filme.ano || '';
                 if (detalheNota) detalheNota.innerHTML = renderScoreBadge(filme);
                 if (detalheSinopse) detalheSinopse.innerText = filme.sinopse || 'Sinopse indisponivel.';
-                if (detalheHero) detalheHero.style.backgroundImage = filme.capa ? `url('${filme.capa}')` : 'none';
+                if (detalheHero) detalheHero.style.backgroundImage = filme.capa ? `url('${filme.capa.replace('/w342/', '/w500/')}')` : 'none';
                 document.getElementById('detalhe-tipo').innerText = ehSerie ? 'Série' : 'Filme';
                 iniciarAvaliacoesDetalhes(ehSerie ? `tv:${filme.tmdbId}` : Number(id), filme, tokenDetalhe);
                 document.getElementById('detalhe-duracao').innerText = '';
@@ -2717,7 +2722,7 @@ async function abrirDetalhes(id) {
                         if (txtStreaming) txtStreaming.style.display = 'block';
                         if (containerStreaming) { 
                             containerStreaming.style.display = 'flex'; 
-                            containerStreaming.innerHTML = provedoresRegiao.flatrate.map(p => `<div style="display: flex; align-items: center; gap: 6px; background: #111827; padding: 4px 8px; border-radius: 20px; border: 1px solid #374151;"><img src="${IMG_BASE}${p.logo_path}" alt="${p.provider_name}" style="width: 22px; height: 22px; border-radius: 6px; object-fit: cover;"><span style="font-size: 0.75rem; font-weight: bold; color: white;">${p.provider_name}</span></div>`).join(''); 
+                            containerStreaming.innerHTML = provedoresRegiao.flatrate.map(p => `<div style="display: flex; align-items: center; gap: 6px; background: #111827; padding: 4px 8px; border-radius: 20px; border: 1px solid #374151;"><img src="https://image.tmdb.org/t/p/w92${p.logo_path}" alt="${p.provider_name}" style="width: 22px; height: 22px; border-radius: 6px; object-fit: cover;"><span style="font-size: 0.75rem; font-weight: bold; color: white;">${p.provider_name}</span></div>`).join(''); 
                         }
                     }
                 } catch (err) {
@@ -4023,13 +4028,13 @@ async function abrirDetalhes(id) {
                 return `
                 <div class="plf">
                     <div class="plf-capa" onclick="abrirVerPlaylistGlobal('${p.id}')">
-                        <img src="${p.capa_url}" alt="${p.nome}">
+                        <img src="${escaparHTML(p.capa_url)}" alt="${escaparHTML(p.nome)}" loading="lazy" decoding="async">
                         <span class="plf-qtd">${(p.filmes || []).length} filmes</span>
-                        <h3>${p.nome}</h3>
+                        <h3>${escaparHTML(p.nome)}</h3>
                     </div>
                     <div class="plf-rod">
                         ${avatarHTML(p.username_criador || 'cinefilo', fotosPerfis.get(p.user_id))}
-                        <div class="plf-nm">@${p.username_criador}<span>criou esta playlist</span></div>
+                        <div class="plf-nm">@${escaparHTML(p.username_criador)}<span>criou esta playlist</span></div>
                         <button type="button" class="plf-like${jaCurtiu ? ' on' : ''}" onclick="alternarLikePlaylist(event, '${p.id}')" aria-label="Curtir playlist"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z"/></svg><span>${likes}</span></button>
                     </div>
                 </div>`;
@@ -5397,7 +5402,7 @@ async function abrirDetalhes(id) {
             window.addEventListener('resize', () => aplicarBottom(parseFloat(dragItem.style.bottom) || BOTTOM_PADRAO));
         }
     </script>
-    <script src="avatares.js"></script>
-    <script src="player-novo.js?v=2026-12-22.7"></script>
+    <script src="avatares.js?v=2026-12-22.8"></script>
+    <script src="player-novo.js?v=2026-12-22.8"></script>
 </body>
 </html>

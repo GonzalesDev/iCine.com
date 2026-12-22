@@ -286,7 +286,7 @@
         /* ========================================= */
         /* === BLOCO: CSS LAYOUT PRINCIPAL & ABAS === */
         /* ========================================= */
-        main { padding: 1.5rem 1rem; max-width: 1200px; margin: 0 auto; overflow: hidden; }
+        main { padding: 1.5rem 1rem; max-width: 1200px; margin: 0 auto; overflow-x: clip; }
         .aba { display: none; animation: fadeIn 0.3s ease-out; }
         .aba.ativa { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
@@ -1259,7 +1259,7 @@ html.novo .busca-listas { border-color: rgba(139, 92, 246, 0.35); }
 /* Explorar: a luz roxa fica só no topo da página (streamings + Top 10) e some antes do catálogo.
    Vale só com a aba Explorar aberta; o resto do app continua com a luz do body. */
 html.novo body:has(#aba-explorar.ativa) {
-  background: radial-gradient(90% 520px at 50% 0%, rgba(139, 92, 246, 0.42), rgba(139, 92, 246, 0) 100%), var(--bg-color);
+  background: radial-gradient(90% 340px at 50% 0%, rgba(139, 92, 246, 0.42), rgba(139, 92, 246, 0) 100%), var(--bg-color);
   background-color: var(--bg-color);
   background-repeat: no-repeat;
 }
@@ -1332,3 +1332,17 @@ html.novo .divisor-bloco { border: none; border-top: 2px solid rgba(255,255,255,
 /* Top 10 e prateleiras: sem rolagem vertical interna cortando as capas */
 html.novo .top10-slider { overflow-y: hidden; padding-top: .4rem; padding-bottom: 1.2rem; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 html.novo .prateleira-row { overflow-y: hidden; overscroll-behavior-x: contain; }
+
+/* Explorar: barra de navegacao (segmentado + chips) */
+#aba-explorar { margin-top: -1.5rem; }
+.explorar-nav { position: sticky; top: 60px; z-index: 40; margin: 0 -1rem 1.1rem; padding: .7rem 1rem .8rem; background: rgba(10,10,16,.72); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid rgba(255,255,255,.07); }
+.segmentado { position: relative; display: flex; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.09); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.segmentado-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: linear-gradient(135deg, #a855f7, #7c3aed); box-shadow: 0 4px 16px rgba(139,92,246,.45), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .32s cubic-bezier(.32,.72,.24,1); }
+.segmentado-btn { position: relative; z-index: 1; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .6rem 1rem; border: none; border-radius: 999px; background: transparent; color: rgba(255,255,255,.62); font: inherit; font-size: .95rem; font-weight: 600; letter-spacing: .01em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .25s; }
+.segmentado-btn svg { width: 18px; height: 18px; flex: none; }
+.segmentado-btn.ativo { color: #fff; }
+.segmentado-btn:active { transform: scale(.98); }
+.chips-tipo { display: flex; gap: .5rem; margin-top: .75rem; }
+.chip-tipo { padding: .42rem 1.05rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.38); background: rgba(255,255,255,.04); color: #fff; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s, color .2s, border-color .2s, transform .15s; }
+.chip-tipo.ativo { background: #fff; color: #0a0a10; border-color: #fff; }
+.chip-tipo:active { transform: scale(.96); }

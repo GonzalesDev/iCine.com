@@ -625,7 +625,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.11';
+        const VERSAO_APP = '2026-12-22.12';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -991,6 +991,48 @@
             carregarTop10(provedorTop10Atual.id, provedorTop10Atual.nome);
         });
 
+        // Busca limpa: tira making-of/bastidores/trailer, duplicados (mesmo título+ano)
+        // e obscuros sem voto; ordena por relevância (título exato + votos + popularidade).
+        function normalizarTextoBusca(s) {
+            return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        }
+        function limparResultadosBusca(resultados, termo) {
+            const lixo = /(making[ -]?of|behind the scenes|bastidores|por tras|featurette|trailer oficial|teaser oficial|segredos de producao|entrevista com|red carpet)/;
+            const porChave = new Map();
+            (resultados || []).forEach(f => {
+                if (!f.poster_path || f.adult) return;
+                const titulo = f.title || f.name || '';
+                const original = f.original_title || f.original_name || '';
+                if (lixo.test(normalizarTextoBusca(titulo)) || lixo.test(normalizarTextoBusca(original))) return;
+                const ano = (f.release_date || f.first_air_date || '').slice(0, 4);
+                const chave = normalizarTextoBusca(titulo) + '|' + ano;
+                const existente = porChave.get(chave);
+                if (!existente || (f.vote_count || 0) > (existente.vote_count || 0)) porChave.set(chave, f);
+            });
+            const q = normalizarTextoBusca(termo);
+            return [...porChave.values()]
+                .map(f => {
+                    const t = normalizarTextoBusca(f.title || f.name);
+                    const o = normalizarTextoBusca(f.original_title || f.original_name);
+                    const votos = f.vote_count || 0;
+                    const exato = t === q || o === q;
+                    let score = Math.log10(votos + 1) * 40 + Math.min(f.popularity || 0, 100) / 10;
+                    if (exato) score += votos >= 100 ? 160 : 50;
+                    else if (t.startsWith(q) || o.startsWith(q)) score += 45;
+                    else if (t.includes(q) || o.includes(q)) score += 25;
+                    return { f, score, exato, votos };
+                })
+                .filter(x => x.exato || x.votos >= 5)
+                .sort((a, b) => b.score - a.score)
+                .map(x => x.f);
+        }
+        // Busca em 2 páginas do TMDB para ter material bom para ordenar (40 resultados).
+        async function buscarDuasPaginas(tipo, termo) {
+            const urls = [1, 2].map(pg => `${URL_BASE}/search/${tipo}?api_key=${TMDB_KEY}&language=pt-BR&include_adult=false&query=${encodeURIComponent(termo)}&page=${pg}`);
+            const paginas = await Promise.all(urls.map(u => fetch(u).then(r => r.json()).catch(() => ({ results: [] }))));
+            return paginas.flatMap(d => d.results || []);
+        }
+
         let contadorPedidoExplorar = 0; // descarta respostas antigas quando o usuário troca filtro/tipo rápido
 
         async function aplicarFiltros(resetarPagina = false) {
@@ -1005,7 +1047,16 @@
 
             let url = '';
             if (termoBusca !== '') {
-                url = `${URL_BASE}/search/movie?api_key=${TMDB_KEY}&language=pt-BR&query=${encodeURIComponent(termoBusca)}&page=${paginaAtual}`;
+                try {
+                    let resultados = limparResultadosBusca(await buscarDuasPaginas('movie', termoBusca), termoBusca);
+                    if (pedidoAtual !== contadorPedidoExplorar) return;
+                    if (generoId !== 'todos') resultados = resultados.filter(f => f.genre_ids && f.genre_ids.includes(parseInt(generoId)));
+                    filmesExplorarAcumulados = resultados.map(filme => ({ id: filme.id, titulo: filme.title, tituloOriginal: filme.original_title, ano: filme.release_date ? filme.release_date.split('-')[0] : 'N/A', notaTmdb: (filme.vote_average || 0).toFixed(1), notaImdb: 'N/A', notaRt: 'N/A', capa: `${IMG_BASE}${filme.poster_path}`, sinopse: filme.overview || 'Sinopse não disponibilizada.' }));
+                    filmesExplorarAcumulados.forEach(f => bancoDeFilmesLocal.set(f.id, f));
+                    renderizarGridExplorar(filmesExplorarAcumulados);
+                    document.getElementById('btn-carregar-mais').style.display = 'none';
+                } catch (erro) { console.error(erro); }
+                return;
             } else {
                 if (ordem === 'radar_curado') {
                     const { data: radarIds } = await supabaseClient.from('radar_curado').select('*').order('data_estreia', { ascending: true });
@@ -1059,7 +1110,16 @@
             const generoSerie = generoId !== 'todos' ? GENEROS_FILME_PARA_SERIE[generoId] : null;
             let url = '';
             if (termoBusca !== '') {
-                url = `${URL_BASE}/search/tv?api_key=${TMDB_KEY}&language=pt-BR&query=${encodeURIComponent(termoBusca)}&page=${paginaAtual}`;
+                try {
+                    let resultados = limparResultadosBusca(await buscarDuasPaginas('tv', termoBusca), termoBusca);
+                    if (pedidoAtual !== contadorPedidoExplorar) return;
+                    if (generoSerie) resultados = resultados.filter(s => s.genre_ids && s.genre_ids.includes(parseInt(generoSerie)));
+                    filmesExplorarAcumulados = resultados.map(serie => ({ id: `tv:${serie.id}`, tmdbId: serie.id, tipo: 'serie', titulo: serie.name, tituloOriginal: serie.original_name, ano: serie.first_air_date ? serie.first_air_date.split('-')[0] : 'N/A', notaTmdb: (serie.vote_average || 0).toFixed(1), notaImdb: 'N/A', notaRt: 'N/A', capa: `${IMG_BASE}${serie.poster_path}`, sinopse: serie.overview || 'Sinopse não disponibilizada.' }));
+                    filmesExplorarAcumulados.forEach(s => bancoDeFilmesLocal.set(s.id, s));
+                    renderizarGridExplorar(filmesExplorarAcumulados);
+                    document.getElementById('btn-carregar-mais').style.display = 'none';
+                } catch (erro) { console.error(erro); }
+                return;
             } else {
                 if (ordem === 'nota_desc') url = `${URL_BASE}/discover/tv?api_key=${TMDB_KEY}&language=pt-BR&vote_count.gte=500&sort_by=vote_average.desc&page=${paginaAtual}`;
                 else if (ordem === 'lancamentos') url = `${URL_BASE}/discover/tv?api_key=${TMDB_KEY}&language=pt-BR&vote_count.gte=20&sort_by=first_air_date.desc&first_air_date.lte=${dataHojeStr}&page=${paginaAtual}`;

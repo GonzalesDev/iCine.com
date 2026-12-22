@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-22.17">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-22.18">
 </head>
 <body>
 
@@ -116,7 +116,7 @@
 
         <div id="aba-explorar" class="aba">
             <div class="bloco-explorar-cabecalho">
-                <div class="bloco-explorar-titulo">🔥 Mais assistidos</div>
+                <div class="bloco-explorar-titulo">Mais assistidos</div>
                 <div class="bloco-explorar-sub">O Top 10 de hoje em cada streaming</div>
             </div>
             <div class="streaming-row">
@@ -127,17 +127,17 @@
                 <div class="streaming-pill" data-nome="Apple TV" onclick="mudarProvedorStreaming(2, this)"><img src="https://image.tmdb.org/t/p/w92/qdEGArH3lKfFnAtYXMkSYk5wxuG.png" alt="Apple TV"></div>
             </div>
 
-            <h2 id="titulo-top10"><div class="h2-detail" style="background-color: var(--pink);"></div> 🔥 Top 10 Hoje - Netflix</h2>
+            <h2 id="titulo-top10"><div class="h2-detail" style="background-color: var(--pink);"></div> Top 10 Hoje - Netflix</h2>
             <div class="top10-slider" id="top10-grid"></div>
 
             <div class="bloco-explorar-cabecalho">
-                <div class="bloco-explorar-titulo">✨ Recomendações pra você</div>
+                <div class="bloco-explorar-titulo">Recomendações pra você</div>
                 <div class="bloco-explorar-sub">Grupos pra descobrir algo novo — arrasta pro lado</div>
             </div>
             <div id="prateleiras-explorar"></div>
 
             <div class="bloco-explorar-cabecalho">
-                <div class="bloco-explorar-titulo">🗂️ Catálogo completo</div>
+                <div class="bloco-explorar-titulo">Catálogo completo</div>
                 <div class="bloco-explorar-sub">Já sabe o que quer? Busca pelo nome ou filtra</div>
             </div>
             <div class="tipo-conteudo-toggle" id="toggle-tipo-conteudo" role="group" aria-label="Tipo de conteúdo">
@@ -636,7 +636,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.17';
+        const VERSAO_APP = '2026-12-22.18';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -1204,7 +1204,7 @@
             const pedidoAtual = ++contadorPedidoTop10;
             const ehSerie = tipoConteudoAtual === 'tv';
             const grid = document.getElementById('top10-grid');
-            document.getElementById('titulo-top10').innerHTML = `<div class="h2-detail" style="background-color: var(--pink);"></div> 🔥 Top 10 ${ehSerie ? 'Séries ' : ''}Hoje - ${providerNome}`;
+            document.getElementById('titulo-top10').innerHTML = `<div class="h2-detail" style="background-color: var(--pink);"></div> Top 10 ${ehSerie ? 'Séries ' : ''}Hoje - ${providerNome}`;
             grid.innerHTML = '<p class="empty-msg" style="padding-left:0;">Carregando o feed diário... ⏳</p>';
 
             try {
@@ -1258,26 +1258,26 @@
 
         // ---- Prateleiras temáticas do Explorar (grupos que arrastam pro lado) ----
         const PRATELEIRAS_FILMES = [
-            { titulo: '🏆 Aclamados pela crítica', params: 'sort_by=vote_average.desc&vote_count.gte=3000' },
-            { titulo: '😱 Terror pra não dormir', params: 'with_genres=27&sort_by=vote_average.desc&vote_count.gte=400' },
-            { titulo: '🕵️ Suspense que prende', params: 'with_genres=53&sort_by=vote_average.desc&vote_count.gte=800' },
-            { titulo: '😂 Pra rir sem pensar', params: 'with_genres=35&sort_by=popularity.desc&vote_count.gte=300' },
-            { titulo: '🚀 Ficção científica', params: 'with_genres=878&sort_by=vote_average.desc&vote_count.gte=800' },
-            { titulo: '🇧🇷 Cinema brasileiro', params: 'with_origin_country=BR&sort_by=popularity.desc&vote_count.gte=30' },
-            { titulo: '🎬 Clássicos eternos', params: 'primary_release_date.lte=1999-12-31&sort_by=vote_average.desc&vote_count.gte=1500' },
-            { titulo: '❤️ Romance', params: 'with_genres=10749&sort_by=popularity.desc&vote_count.gte=300' },
-            { titulo: '👨‍👩‍👧 Pra família toda', params: 'with_genres=10751,16&sort_by=popularity.desc&vote_count.gte=300' },
-            { titulo: '🆕 Chegaram agora', params: 'sort_by=popularity.desc&vote_count.gte=50&primary_release_date.gte=' + new Date(Date.now() - 90*864e5).toISOString().slice(0,10) }
+            { titulo: 'Aclamados pela crítica', params: 'sort_by=vote_average.desc&vote_count.gte=3000' },
+            { titulo: 'Terror pra não dormir', params: 'with_genres=27&sort_by=vote_average.desc&vote_count.gte=400' },
+            { titulo: 'Suspense que prende', params: 'with_genres=53&sort_by=vote_average.desc&vote_count.gte=800' },
+            { titulo: 'Pra rir sem pensar', params: 'with_genres=35&sort_by=popularity.desc&vote_count.gte=300' },
+            { titulo: 'Ficção científica', params: 'with_genres=878&sort_by=vote_average.desc&vote_count.gte=800' },
+            { titulo: 'Cinema brasileiro', params: 'with_origin_country=BR&sort_by=popularity.desc&vote_count.gte=30' },
+            { titulo: 'Clássicos eternos', params: 'primary_release_date.lte=1999-12-31&sort_by=vote_average.desc&vote_count.gte=1500' },
+            { titulo: 'Romance', params: 'with_genres=10749&sort_by=popularity.desc&vote_count.gte=300' },
+            { titulo: 'Pra família toda', params: 'with_genres=10751,16&sort_by=popularity.desc&vote_count.gte=300' },
+            { titulo: 'Chegaram agora', params: 'sort_by=popularity.desc&vote_count.gte=50&primary_release_date.gte=' + new Date(Date.now() - 90*864e5).toISOString().slice(0,10) }
         ];
         const PRATELEIRAS_SERIES = [
-            { titulo: '🏆 Séries aclamadas', params: 'sort_by=vote_average.desc&vote_count.gte=1000' },
-            { titulo: '🔥 Todo mundo assistindo', params: 'sort_by=popularity.desc&vote_count.gte=100' },
-            { titulo: '🕵️ Mistério e suspense', params: 'with_genres=9648&sort_by=vote_average.desc&vote_count.gte=200' },
-            { titulo: '😂 Comédia', params: 'with_genres=35&sort_by=popularity.desc&vote_count.gte=100' },
-            { titulo: '🚀 Ficção e fantasia', params: 'with_genres=10765&sort_by=vote_average.desc&vote_count.gte=200' },
-            { titulo: '🇧🇷 Séries brasileiras', params: 'with_origin_country=BR&sort_by=popularity.desc&vote_count.gte=10' },
-            { titulo: '🎌 Animes e animações', params: 'with_genres=16&with_original_language=ja&sort_by=popularity.desc&vote_count.gte=100' },
-            { titulo: '🎬 Clássicos da TV', params: 'first_air_date.lte=2005-12-31&sort_by=vote_average.desc&vote_count.gte=500' }
+            { titulo: 'Séries aclamadas', params: 'sort_by=vote_average.desc&vote_count.gte=1000' },
+            { titulo: 'Todo mundo assistindo', params: 'sort_by=popularity.desc&vote_count.gte=100' },
+            { titulo: 'Mistério e suspense', params: 'with_genres=9648&sort_by=vote_average.desc&vote_count.gte=200' },
+            { titulo: 'Comédia', params: 'with_genres=35&sort_by=popularity.desc&vote_count.gte=100' },
+            { titulo: 'Ficção e fantasia', params: 'with_genres=10765&sort_by=vote_average.desc&vote_count.gte=200' },
+            { titulo: 'Séries brasileiras', params: 'with_origin_country=BR&sort_by=popularity.desc&vote_count.gte=10' },
+            { titulo: 'Animes e animações', params: 'with_genres=16&with_original_language=ja&sort_by=popularity.desc&vote_count.gte=100' },
+            { titulo: 'Clássicos da TV', params: 'first_air_date.lte=2005-12-31&sort_by=vote_average.desc&vote_count.gte=500' }
         ];
         let prateleirasTipoAtual = null;
         function montarPrateleiras() {

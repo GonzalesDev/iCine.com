@@ -2671,15 +2671,18 @@ async function abrirDetalhes(id) {
                     };
                 }
 
-                // Botão Assistir Online (Web Player Híbrido)
+                // Botão Assistir Online (Player Nativo / Fonte do Usuário)
                 const btnAssistirWeb = document.getElementById('btn-assistir-web');
                 if (btnAssistirWeb) {
-                    const abrirCinema = async (temporada = null, episodio = null) => {
-                        const modalCinema = document.getElementById('modal-cinema');
-                        const cinemaTitulo = document.getElementById('cinema-titulo');
-                        const cinemaIframe = document.getElementById('cinema-iframe');
-                        if (modalCinema) modalCinema.style.display = 'flex';
-                        if (cinemaTitulo) cinemaTitulo.innerText = ehSerie ? `${filme.titulo || 'Série'} · T${temporada} E${episodio}` : (filme.titulo || 'Filme');
+                    // O iCine é só um player: o vídeo vem da fonte que o usuário configurou (engrenagem). Ver player-novo.js.
+                    btnAssistirWeb.onclick = () => {
+                        pausarTrailerDetalhes();
+                        const abrir = (t, e) => window.icinePlayer
+                            ? window.icinePlayer.assistir({ titulo: filme.titulo, original: filme.tituloOriginal, ano: String(filme.ano || '').match(/\d{4}/)?.[0] || '', tmdbId: idTmdb, serie: ehSerie, temporada: t, episodio: e })
+                            : alert('O player ainda não carregou. Tente de novo.');
+                        if (ehSerie) escolherEpisodio(filme, abrir); else abrir();
+                    };
+                }
 
                         const tmdbAlvo = ehSerie ? idTmdb : (idNumerico || id);
                         if (cinemaIframe) {
@@ -5570,5 +5573,6 @@ async function abrirDetalhes(id) {
         }
     </script>
     <script src="avatares.js"></script>
+    <script src="player-novo.js?v=2026-12-22.4"></script>
 </body>
 </html>

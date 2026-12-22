@@ -358,6 +358,10 @@
         .movie-card.aberto .movie-card-overlay { opacity: 1; pointer-events: auto; }
         @media (hover: hover) and (pointer: fine) { .movie-card:hover .movie-card-overlay { opacity: 1; pointer-events: auto; } }
         .movie-card.direto .movie-card-overlay { display: none; }
+        /* iOS Safari: garante que o toque na capa vire clique no card
+           (imagem não captura o toque nem abre o menu de salvar imagem) */
+        .movie-card { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        .movie-card > img { pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
 
         /* ========================================= */
         /* === NOVO DESIGN PREMIUM: BOTÕES DO CARD === */

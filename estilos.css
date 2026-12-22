@@ -1329,3 +1329,9 @@ html.novo .bloco-explorar-cabecalho { margin: 2.2rem 0 1rem; padding-top: 1.4rem
 html.novo #aba-explorar > .bloco-explorar-cabecalho:first-child { margin-top: .4rem; padding-top: 0; border-top: none; }
 html.novo .bloco-explorar-titulo { font-size: 1.55rem; font-weight: 900; letter-spacing: -.02em; }
 html.novo .bloco-explorar-sub { opacity: .65; font-size: .9rem; margin-top: .2rem; }
+
+/* Separação forte entre os blocos do Explorar */
+html.novo .bloco-explorar-cabecalho { margin: 3rem -1rem 1.2rem; padding: 1.6rem 1rem 1.3rem; border-top: 6px solid rgba(167,120,255,.85); background: linear-gradient(180deg, rgba(167,120,255,.20), rgba(167,120,255,.03) 75%, transparent); }
+html.novo #aba-explorar > .bloco-explorar-cabecalho:first-child { margin-top: 0; }
+html.novo .bloco-explorar-titulo { font-size: 1.8rem; }
+html.novo .bloco-explorar-sub { font-size: .95rem; }

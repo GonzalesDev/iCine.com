@@ -357,6 +357,7 @@
         .movie-card-overlay { position: absolute; inset: 0; background: rgba(3, 7, 18, 0.92); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.5rem; opacity: 0; transition: opacity 0.2s ease-in-out; padding: 0.75rem; pointer-events: none; }
         .movie-card.aberto .movie-card-overlay { opacity: 1; pointer-events: auto; }
         @media (hover: hover) and (pointer: fine) { .movie-card:hover .movie-card-overlay { opacity: 1; pointer-events: auto; } }
+        .movie-card.direto .movie-card-overlay { display: none; }
 
         /* ========================================= */
         /* === NOVO DESIGN PREMIUM: BOTÕES DO CARD === */
@@ -1985,8 +1986,21 @@
             document.querySelectorAll('.movie-card').forEach(card => {
                 const novoCard = card.cloneNode(true);
                 card.parentNode.replaceChild(novoCard, card);
+                // Explorar/Top 10: clicar na capa abre os detalhes direto, sem o card
+                // intermediário "Ver sinopse / Adicionar à lista" (adicionar continua
+                // no botão Organizar dentro dos detalhes). Nas listas o card fica,
+                // porque tem ações que só existem ali (remover, marcar assistido...).
+                const acoesDoCard = [...novoCard.querySelectorAll('[data-action]')].map(b => b.getAttribute('data-action'));
+                const abreDireto = acoesDoCard.length > 0 && acoesDoCard.every(a => a === 'sinopse' || a === 'organizar');
+                if (abreDireto) novoCard.classList.add('direto');
                 novoCard.addEventListener('click', (e) => {
                     if (e.target.tagName === 'BUTTON' || e.target.closest('a')) return;
+                    if (abreDireto) {
+                        const btn = novoCard.querySelector('[data-action="sinopse"]');
+                        const idBruto = btn.getAttribute('data-id');
+                        abrirDetalhes(idBruto.startsWith('tv:') ? idBruto : parseInt(idBruto));
+                        return;
+                    }
                     if (novoCard.classList.contains('aberto')) novoCard.classList.remove('aberto');
                     else { document.querySelectorAll('.movie-card').forEach(c => c.classList.remove('aberto')); novoCard.classList.add('aberto'); }
                 });

@@ -1325,8 +1325,6 @@ html.novo .prateleira-titulo { margin-top: .45rem; font-size: .82rem; font-weigh
 html.novo .prateleira-meta { font-size: .75rem; opacity: .65; margin-top: .15rem; }
 
 
-/* Cabeçalhos dos 3 blocos do Explorar (limpo, no estilo do app) */
-html.novo .bloco-explorar-cabecalho { margin: 2.6rem 0 1.1rem; padding-top: 1.7rem; border-top: 1px solid rgba(255,255,255,.12); }
-html.novo #aba-explorar > .bloco-explorar-cabecalho:first-child { margin-top: 1.2rem; padding-top: 0; border-top: none; }
-html.novo .bloco-explorar-titulo { font-size: 1.4rem; font-weight: 800; letter-spacing: -.01em; }
-html.novo .bloco-explorar-sub { opacity: .6; font-size: .88rem; margin-top: .25rem; }
+
+/* Divisória entre os blocos do Explorar */
+html.novo .divisor-bloco { border: none; border-top: 2px solid rgba(255,255,255,.55); margin: 3rem 0 2.2rem; }

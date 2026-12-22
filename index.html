@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-22.18">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-22.19">
 </head>
 <body>
 
@@ -115,10 +115,6 @@
         </div>
 
         <div id="aba-explorar" class="aba">
-            <div class="bloco-explorar-cabecalho">
-                <div class="bloco-explorar-titulo">Mais assistidos</div>
-                <div class="bloco-explorar-sub">O Top 10 de hoje em cada streaming</div>
-            </div>
             <div class="streaming-row">
                 <div class="streaming-pill active" data-nome="Netflix" onclick="mudarProvedorStreaming(8, this)"><img src="https://image.tmdb.org/t/p/w92/rK1KljqmbvO9HQa1PBFLILWah72.png" alt="Netflix"></div>
                 <div class="streaming-pill" data-nome="Prime Video" onclick="mudarProvedorStreaming(119, this)"><img src="https://image.tmdb.org/t/p/w92/gMZdpavHmxFNnLpMHwVxfqeux2g.png" alt="Prime Video"></div>
@@ -129,17 +125,10 @@
 
             <h2 id="titulo-top10"><div class="h2-detail" style="background-color: var(--pink);"></div> Top 10 Hoje - Netflix</h2>
             <div class="top10-slider" id="top10-grid"></div>
-
-            <div class="bloco-explorar-cabecalho">
-                <div class="bloco-explorar-titulo">Recomendações pra você</div>
-                <div class="bloco-explorar-sub">Grupos pra descobrir algo novo — arrasta pro lado</div>
-            </div>
+            <hr class="divisor-bloco">
             <div id="prateleiras-explorar"></div>
-
-            <div class="bloco-explorar-cabecalho">
-                <div class="bloco-explorar-titulo">Catálogo completo</div>
-                <div class="bloco-explorar-sub">Já sabe o que quer? Busca pelo nome ou filtra</div>
-            </div>
+            <hr class="divisor-bloco">
+            <h2><div class="h2-detail"></div> Explorar Catálogo Geral</h2>
             <div class="tipo-conteudo-toggle" id="toggle-tipo-conteudo" role="group" aria-label="Tipo de conteúdo">
                 <button type="button" class="tipo-conteudo-btn ativo" data-tipo="movie" aria-pressed="true">🎬 Filmes</button>
                 <button type="button" class="tipo-conteudo-btn" data-tipo="tv" aria-pressed="false">📺 Séries</button>
@@ -636,7 +625,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.18';
+        const VERSAO_APP = '2026-12-22.19';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {

@@ -1552,7 +1552,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.4';
+        const VERSAO_APP = '2026-12-22.5';
         (function atualizarSozinho() {
             async function conferir() {
                 try {
@@ -2681,37 +2681,6 @@ async function abrirDetalhes(id) {
                             ? window.icinePlayer.assistir({ titulo: filme.titulo, original: filme.tituloOriginal, ano: String(filme.ano || '').match(/\d{4}/)?.[0] || '', tmdbId: idTmdb, serie: ehSerie, temporada: t, episodio: e })
                             : alert('O player ainda não carregou. Tente de novo.');
                         if (ehSerie) escolherEpisodio(filme, abrir); else abrir();
-                    };
-                }
-
-                        const tmdbAlvo = ehSerie ? idTmdb : (idNumerico || id);
-                        if (cinemaIframe) {
-                            cinemaIframe.setAttribute('data-tmdb-id', tmdbAlvo);
-                            cinemaIframe.setAttribute('data-imdb-id', '');
-                            cinemaIframe.setAttribute('data-tipo', ehSerie ? 'tv' : 'movie');
-                            cinemaIframe.setAttribute('data-temporada', temporada || '');
-                            cinemaIframe.setAttribute('data-episodio', episodio || '');
-                        }
-
-                        try {
-                            const urlExt = ehSerie
-                                ? `${URL_BASE}/tv/${idTmdb}/external_ids?api_key=${TMDB_KEY}`
-                                : `${URL_BASE}/movie/${tmdbAlvo}?api_key=${TMDB_KEY}`;
-                            const dadosExt = await fetch(urlExt).then(r => r.json());
-                            if (dadosExt && dadosExt.imdb_id && cinemaIframe) {
-                                cinemaIframe.setAttribute('data-imdb-id', dadosExt.imdb_id);
-                            }
-                        } catch (e) { console.warn('Sem IMDb ID:', e); }
-
-                        const btnPadrao = document.querySelector('.btn-server[data-srv="dub1"]');
-                        trocarServidorCinema('dub1', btnPadrao);
-                        buscarStreamDiretoNativo();
-                    };
-
-                    btnAssistirWeb.onclick = () => {
-                        pausarTrailerDetalhes();
-                        if (ehSerie) escolherEpisodio(filme, (t, e) => abrirCinema(t, e));
-                        else abrirCinema();
                     };
                 }
 
@@ -5573,6 +5542,6 @@ async function abrirDetalhes(id) {
         }
     </script>
     <script src="avatares.js"></script>
-    <script src="player-novo.js?v=2026-12-22.4"></script>
+    <script src="player-novo.js?v=2026-12-22.5"></script>
 </body>
 </html>

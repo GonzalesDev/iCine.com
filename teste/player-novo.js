@@ -53,6 +53,17 @@
       return 'Sua fonte usa o endereço http:// e o iCine abre em https://. O navegador bloqueia essa mistura. Peça ao seu provedor um endereço https:// da lista.';
     return 'Não consegui acessar a sua fonte. Pode ser endereço errado, servidor fora do ar ou bloqueio de CORS (o servidor não permite ser lido por este site).';
   }
+  function ehHttpInseguro(url) {
+    return /^http:\/\//i.test(String(url || '')) && location.protocol === 'https:';
+  }
+  function tentarUpgradeHttps(url) {
+    return String(url || '')
+      .replace(/^http:\/\/([^\/:]+):80(?=\/|$)/i, 'https://$1')
+      .replace(/^http:\/\//i, 'https://');
+  }
+  function hostSeguro(url) {
+    try { return new URL(url).host; } catch (e) { return ''; }
+  }
 
   // ---------- leitura da fonte (M3U / Xtream) ----------
   function classificarM3U(e) {
@@ -592,8 +603,8 @@
     '.icp-folha p,.icp-folha small{color:#94a3b8;font-size:.85rem;line-height:1.5}',
     '.icp-folha label{display:block;font-size:.8rem;color:#94a3b8;margin-top:10px}',
     '.icp-campo{width:100%;box-sizing:border-box;background:#0b0b12;border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:12px;margin-top:5px;font-size:16px}',
-    '.icp-linha{display:flex;gap:8px;margin-top:14px}',
-    '.icp-b{flex:1;border:none;border-radius:11px;padding:12px;font-weight:700;font-size:.95rem;cursor:pointer;background:#272732;color:#fff}',
+    '.icp-linha{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}',
+    '.icp-b{flex:1;min-width:105px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;border:none;border-radius:11px;padding:12px;font-weight:700;font-size:.95rem;cursor:pointer;background:#272732;color:#fff}',
     '.icp-b.roxo{background:#8b5cf6}',
     '.icp-b.perigo{background:transparent;color:#f87171;border:1px solid rgba(248,113,113,.4)}',
     '.icp-msg{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:.85rem;line-height:1.45}',
@@ -611,7 +622,7 @@
     '#icp-estado .tx{max-width:420px;line-height:1.5;font-size:.95rem;color:#e2e8f0}',
     '.icp-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#a678ff;animation:icpg 0.9s linear infinite}',
     '@keyframes icpg{to{transform:rotate(360deg)}}',
-    '#icp-menu{position:absolute;right:12px;top:calc(64px + env(safe-area-inset-top));background:#14141c;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px;min-width:190px;max-height:60vh;overflow-y:auto;display:none;z-index:3}',
+    '#icp-menu{position:absolute;right:12px;top:calc(64px + env(safe-area-inset-top));background:#14141c;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px;min-width:210px;max-height:60vh;overflow-y:auto;display:none;z-index:3}',
     '#icp-menu.aberto{display:block}',
     '#icp-menu h4{margin:8px 10px 4px;font-size:.72rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em}',
     '#icp-menu button{display:block;width:100%;text-align:left;background:none;border:none;color:#fff;padding:10px;border-radius:9px;font-size:.9rem;cursor:pointer}',
@@ -732,7 +743,7 @@
   document.body.appendChild(pl);
   var video = pl.querySelector('#icp-video'), topo = pl.querySelector('#icp-topo'), estado = pl.querySelector('#icp-estado'), menu = pl.querySelector('#icp-menu');
   var btnCast = pl.querySelector('#icp-cast'), btnFaixas = pl.querySelector('#icp-faixas');
-  var hls = null, urlAtual = '', fila = [], idxFila = 0, sessao = 0, timerTopo = null;
+  var hls = null, urlAtual = '', fila = [], idxFila = 0, idxUltimoOk = -1, tempoUltimoOk = 0, sessao = 0, tentativaId = 0, timerTopo = null, timerTentativa = null;
 
   var podeCast = !!(video.remote && video.remote.prompt) || !!video.webkitShowPlaybackTargetPicker;
   btnCast.style.display = podeCast ? '' : 'none';
@@ -743,20 +754,24 @@
   video.addEventListener('play', mostrarTopo);
 
   function status(texto, carregandoIcone) { estado.className = ''; estado.style.display = 'flex'; estado.innerHTML = (carregandoIcone ? '<div class="icp-spin"></div>' : '') + '<div class="tx">' + esc(texto) + '</div>'; }
-  function falha(texto, acoes) {
+  function falha(texto, acoes, extras) {
     estado.className = 'erro'; estado.style.display = 'flex';
-    estado.innerHTML = '<div class="tx">' + esc(texto) + '</div><div class="icp-linha" style="width:100%;max-width:320px">' + (acoes || '') + '<button class="icp-b" id="icp-e-fechar">Fechar</button></div>';
+    estado.innerHTML = '<div class="tx">' + esc(texto) + '</div><div class="icp-linha" style="width:100%;max-width:380px">' + (acoes || '') + '<button class="icp-b" id="icp-e-fechar">Fechar</button></div>';
     estado.querySelector('#icp-e-fechar').onclick = fechar;
     var c = estado.querySelector('#icp-e-cfg'); if (c) c.onclick = function () { fechar(); abrirCfg(); };
+    var v = estado.querySelector('#icp-e-voltar'); if (v && extras && extras.voltar) v.onclick = extras.voltar;
+    if (fila.length > 1) montarMenu();
     topo.classList.remove('oculto');
   }
   function limparVideo() {
+    clearTimeout(timerTentativa); timerTentativa = null;
+    video.onerror = null; video.onplaying = null; video.oncanplay = null; video.onloadedmetadata = null;
     if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
     try { video.pause(); } catch (e) {} video.removeAttribute('src'); try { video.load(); } catch (e) {}
     btnFaixas.style.display = 'none'; menu.classList.remove('aberto');
   }
   function fechar() {
-    sessao++; limparVideo(); fila = []; pl.classList.remove('aberto'); estado.style.display = 'none';
+    sessao++; tentativaId++; limparVideo(); fila = []; idxUltimoOk = -1; tempoUltimoOk = 0; pl.classList.remove('aberto'); estado.style.display = 'none';
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
     try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
     document.body.style.overflow = '';
@@ -800,6 +815,7 @@
       h += '<h4>Versão / Fonte</h4>';
       fila.forEach(function (it, i) {
         var label = it.rotulo || it.nome || ('Opção ' + (i + 1));
+        if (ehHttpInseguro(it.url)) label += ' · http';
         h += '<button data-src="' + i + '" class="' + (i === idxFila ? 'sel' : '') + '">' + esc(label) + '</button>';
       });
     }
@@ -815,8 +831,9 @@
         var novoIdx = +b.dataset.src;
         menu.classList.remove('aberto');
         if (novoIdx === idxFila) return;
-        var tempo = video.currentTime || 0;
-        tocar(fila, novoIdx, sessao, tempo);
+        var tempo = (idxUltimoOk === idxFila && video.currentTime > 0) ? video.currentTime : tempoUltimoOk;
+        if (idxUltimoOk === idxFila && video.currentTime > 0) tempoUltimoOk = video.currentTime;
+        tocar(fila, novoIdx, sessao, tempo, false, true);
       };
     });
     menu.querySelectorAll('[data-au]').forEach(function (b) { b.onclick = function () { hls.audioTrack = +b.dataset.au; montarMenu(); }; });
@@ -833,56 +850,134 @@
   btnFaixas.onclick = function () { montarMenu(); menu.classList.toggle('aberto'); };
   if (video.textTracks && video.textTracks.addEventListener) video.textTracks.addEventListener('addtrack', montarMenu);
 
-  // reprodução com tentativa de outras versões
-  function tocar(lista, i, minhaSessao, tempoInicial, teveBloqueioHttp) {
+  // reprodução com upgrade http->https, tentativa de outras versões e retorno à opção anterior
+  function tocar(lista, i, minhaSessao, tempoInicial, teveBloqueioHttp, escolhaManual) {
     if (minhaSessao !== sessao) return;
     if (i >= lista.length) {
+      limparVideo();
+      var primeiraHttp = null;
+      for (var k = 0; k < lista.length; k++) {
+        if (ehHttpInseguro(lista[k].url)) { primeiraHttp = lista[k].url; break; }
+      }
+      var acoesFim = primeiraHttp ? '<a class="icp-b" href="' + esc(primeiraHttp) + '" target="_blank" rel="noopener noreferrer">Abrir fora</a>' : '';
       if (teveBloqueioHttp) {
-        falha('O vídeo da sua fonte usa http:// e o iCine abre em https://. O navegador bloqueia essa mistura. Peça ao provedor um endereço https://.');
+        falha('As opções em http:// não responderam em https://. O navegador bloqueia vídeo http:// dentro do iCine (https://).', acoesFim);
       } else {
-        falha('Achei o título na sua fonte, mas ele não tocou. O link pode ter expirado, o servidor estar fora do ar ou o formato (ex.: MKV) não ser aceito neste aparelho.');
+        falha('Achei o título na sua fonte, mas ele não tocou. O link pode ter expirado, o servidor estar fora do ar ou o formato (ex.: MKV) não ser aceito neste aparelho.', acoesFim);
       }
       return;
     }
-    var url = lista[i].url; urlAtual = url; idxFila = i;
-    if (/^http:\/\//i.test(url) && location.protocol === 'https:') {
-      tocar(lista, i + 1, minhaSessao, tempoInicial, true);
-      return;
+
+    var item = lista[i];
+    var urlOriginal = item.url;
+    var url = urlOriginal;
+    var tentouUpgrade = false;
+    if (ehHttpInseguro(urlOriginal)) {
+      url = tentarUpgradeHttps(urlOriginal);
+      tentouUpgrade = true;
     }
-    var rot = lista[i].rotulo ? (' (' + lista[i].rotulo + ')') : '';
-    status((i === 0 ? 'Carregando' : 'Tentando outra versão') + rot + '…', true);
+    urlAtual = url;
+    idxFila = i;
+    var minhaTentativa = ++tentativaId;
+    var rot = item.rotulo || ('Opção ' + (i + 1));
+    status((i === 0 || escolhaManual ? 'Carregando' : 'Tentando outra versão') + ' (' + rot + (tentouUpgrade ? ' · tentando https' : '') + ')…', true);
     limparVideo();
+    if (lista.length > 1) montarMenu();
+
     var passou = false, pulouTempo = false;
-    var proximo = function () { if (minhaSessao !== sessao || passou) return; passou = true; tocar(lista, i + 1, minhaSessao, tempoInicial, teveBloqueioHttp); };
+    var falharOuAvancar = function () {
+      if (minhaSessao !== sessao || minhaTentativa !== tentativaId || passou) return;
+      passou = true;
+      clearTimeout(timerTentativa); timerTentativa = null;
+      if (escolhaManual) {
+        limparVideo();
+        var acoes = '', extras = {};
+        if (idxUltimoOk >= 0 && idxUltimoOk !== i && lista[idxUltimoOk]) {
+          var rotAnt = lista[idxUltimoOk].rotulo || 'anterior';
+          acoes += '<button class="icp-b roxo" id="icp-e-voltar">Voltar para ' + esc(rotAnt) + '</button>';
+          extras.voltar = function () { tocar(lista, idxUltimoOk, sessao, tempoUltimoOk, false, true); };
+        }
+        if (tentouUpgrade && /^https?:\/\//i.test(urlOriginal)) {
+          acoes += '<a class="icp-b" href="' + esc(urlOriginal) + '" target="_blank" rel="noopener noreferrer">Abrir fora</a>';
+        }
+        var dom = hostSeguro(urlOriginal);
+        var msg = tentouUpgrade
+          ? 'A opção “' + rot + '”' + (dom ? ' (' + dom + ')' : '') + ' veio em http:// e não respondeu em https://. O navegador bloqueia vídeo http:// dentro do iCine (https://).'
+          : 'A opção “' + rot + '”' + (dom ? ' (' + dom + ')' : '') + ' não tocou. O link pode estar fora do ar, expirado ou num formato não aceito neste aparelho.';
+        falha(msg, acoes, extras);
+        return;
+      }
+      tocar(lista, i + 1, minhaSessao, tempoInicial, teveBloqueioHttp || tentouUpgrade, false);
+    };
     var aplicarTempo = function () {
-      if (pulouTempo || !tempoInicial || tempoInicial < 2) return;
+      if (pulouTempo || !tempoInicial || tempoInicial < 2 || video.readyState < 1) return;
       pulouTempo = true;
       try { video.currentTime = tempoInicial; } catch (e) {}
     };
-    var comeco = function () { if (minhaSessao !== sessao) return; passou = true; estado.style.display = 'none'; mostrarTopo(); montarMenu(); };
-    video.onerror = function () { if (minhaSessao !== sessao) return; if (!passou) proximo(); else if (video.error) falha('A reprodução parou por um erro (a fonte pode ter caído). Tente de novo.'); };
+    var comeco = function () {
+      if (minhaSessao !== sessao || minhaTentativa !== tentativaId) return;
+      passou = true;
+      clearTimeout(timerTentativa); timerTentativa = null;
+      idxUltimoOk = i;
+      estado.style.display = 'none';
+      mostrarTopo();
+      montarMenu();
+    };
+    video.onerror = function () {
+      if (minhaSessao !== sessao || minhaTentativa !== tentativaId) return;
+      if (!passou) falharOuAvancar();
+      else if (video.error) falha('A reprodução parou por um erro (a fonte pode ter caído). Tente de novo.');
+    };
     video.onloadedmetadata = aplicarTempo;
     video.onplaying = comeco;
-    video.oncanplay = function () { aplicarTempo(); video.play().catch(function () {}); };
+    video.oncanplay = function () {
+      if (minhaSessao !== sessao || minhaTentativa !== tentativaId) return;
+      aplicarTempo();
+      video.play().catch(function () {});
+    };
     var ehHls = /\.m3u8($|\?)/i.test(url);
     var nativo = video.canPlayType('application/vnd.apple.mpegurl');
     if (ehHls && !nativo) {
       carregarHls().then(function (Hls) {
-        if (minhaSessao !== sessao) return;
-        if (!Hls.isSupported()) { proximo(); return; }
+        if (minhaSessao !== sessao || minhaTentativa !== tentativaId) return;
+        if (!Hls.isSupported()) { falharOuAvancar(); return; }
         hls = new Hls({ enableWebVTT: true, enableCEA708Captions: true });
-        hls.on(Hls.Events.ERROR, function (ev, d) { if (d && d.fatal && !passou) proximo(); else if (d && d.fatal) falha('A reprodução parou por um erro (a fonte pode ter caído). Tente de novo.'); });
-        hls.on(Hls.Events.MANIFEST_PARSED, function () { aplicarTempo(); video.play().catch(function () {}); });
-        hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, montarMenu); hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, montarMenu);
-        hls.loadSource(url); hls.attachMedia(video);
-      }).catch(function () { falha('Não consegui carregar o motor de vídeo (hls.js). Confira sua internet.'); });
-    } else { video.src = url; video.play().catch(function () {}); }
-    setTimeout(function () { if (!passou && minhaSessao === sessao && !video.error) proximo(); }, 25000); // fonte que não responde
+        hls.on(Hls.Events.ERROR, function (ev, d) {
+          if (minhaSessao !== sessao || minhaTentativa !== tentativaId) return;
+          if (d && d.fatal && !passou) falharOuAvancar();
+          else if (d && d.fatal) falha('A reprodução parou por um erro (a fonte pode ter caído). Tente de novo.');
+        });
+        hls.on(Hls.Events.MANIFEST_PARSED, function () {
+          if (minhaSessao !== sessao || minhaTentativa !== tentativaId) return;
+          aplicarTempo();
+          video.play().catch(function () {});
+        });
+        hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, montarMenu);
+        hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, montarMenu);
+        hls.loadSource(url);
+        hls.attachMedia(video);
+      }).catch(function () {
+        if (minhaSessao !== sessao || minhaTentativa !== tentativaId) return;
+        falha('Não consegui carregar o motor de vídeo (hls.js). Confira sua internet.');
+      });
+    } else {
+      video.src = url;
+      video.play().catch(function () {});
+    }
+    var limiteMs = tentouUpgrade ? 10000 : 25000;
+    timerTentativa = setTimeout(function () {
+      if (!passou && minhaSessao === sessao && minhaTentativa === tentativaId && !video.error) falharOuAvancar();
+    }, limiteMs);
   }
 
   function abrirPlayer(titulo) {
-    sessao++; pl.querySelector('#icp-titulo').textContent = titulo; pl.classList.add('aberto'); document.body.style.overflow = 'hidden';
-    limparVideo(); topo.classList.remove('oculto'); return sessao;
+    sessao++; tentativaId++; fila = []; idxUltimoOk = -1; tempoUltimoOk = 0;
+    pl.querySelector('#icp-titulo').textContent = titulo;
+    pl.classList.add('aberto');
+    document.body.style.overflow = 'hidden';
+    limparVideo();
+    topo.classList.remove('oculto');
+    return sessao;
   }
 
   // ---------- ponto de entrada ----------
@@ -913,7 +1008,7 @@
           '<button class="icp-b" id="icp-e-cfg">Ver minha fonte</button>');
         return;
       }
-      fila = lista; tocar(lista, 0, s, 0, false);
+      fila = lista; tocar(lista, 0, s, 0, false, false);
     }).catch(function (e) {
       if (s !== sessao) return;
       falha(e && e.amigavel ? e.message : explicarFalha(e, fonte.url || fonte.servidor), '<button class="icp-b" id="icp-e-cfg">Ver minha fonte</button>');

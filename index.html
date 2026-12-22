@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-22.11">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-22.13">
 </head>
 <body>
 
@@ -625,7 +625,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.12';
+        const VERSAO_APP = '2026-12-22.13';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -633,11 +633,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-22.10').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-22.13').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-22.10').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-22.13').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -738,6 +738,38 @@
         // =========================================
         // === BLOCO: JS AUTENTICAÇÃO (LOGIN) ===
         // =========================================
+        // Avisos com a cara do iCine (substituem alert/confirm do navegador).
+        let _avisoTimer = null;
+        function mostrarAviso(texto) {
+            let el = document.getElementById('icine-aviso');
+            if (!el) { el = document.createElement('div'); el.id = 'icine-aviso'; el.className = 'icine-aviso'; document.body.appendChild(el); }
+            el.textContent = texto;
+            requestAnimationFrame(() => el.classList.add('visivel'));
+            clearTimeout(_avisoTimer);
+            _avisoTimer = setTimeout(() => el.classList.remove('visivel'), 3200);
+        }
+        function confirmarAcao(titulo, texto, rotuloBotao) {
+            return new Promise((resolve) => {
+                let fundo = document.getElementById('icine-confirmar');
+                if (!fundo) {
+                    fundo = document.createElement('div');
+                    fundo.id = 'icine-confirmar'; fundo.className = 'icine-confirmar-fundo';
+                    fundo.innerHTML = '<div class="icine-confirmar-caixa"><div class="icine-confirmar-titulo"></div><div class="icine-confirmar-texto"></div><div class="icine-confirmar-botoes"><button type="button" class="icine-btn-cancelar">Cancelar</button><button type="button" class="icine-btn-confirmar"></button></div></div>';
+                    document.body.appendChild(fundo);
+                }
+                fundo.querySelector('.icine-confirmar-titulo').textContent = titulo;
+                fundo.querySelector('.icine-confirmar-texto').textContent = texto || '';
+                fundo.querySelector('.icine-btn-confirmar').textContent = rotuloBotao || 'Confirmar';
+                fundo.style.display = 'flex';
+                const fechar = (valor) => { fundo.style.display = 'none'; resolve(valor); };
+                fundo.querySelector('.icine-btn-cancelar').onclick = () => fechar(false);
+                fundo.querySelector('.icine-btn-confirmar').onclick = () => fechar(true);
+                fundo.onclick = (e) => { if (e.target === fundo) fechar(false); };
+            });
+        }
+        window.mostrarAviso = mostrarAviso;
+        window.confirmarAcao = confirmarAcao;
+
         let abaDoLinkUsada = false;
         let explorarCarregado = false;
         async function checarSessao() {
@@ -1162,7 +1194,7 @@
             const ehSerie = tipoConteudoAtual === 'tv';
             const grid = document.getElementById('top10-grid');
             document.getElementById('titulo-top10').innerHTML = `<div class="h2-detail" style="background-color: var(--pink);"></div> 🔥 Top 10 ${ehSerie ? 'Séries ' : ''}Hoje - ${providerNome}`;
-            grid.innerHTML = '<p class="empty-msg" style="padding-left:0;">A sintonizar o feed diário... ⏳</p>';
+            grid.innerHTML = '<p class="empty-msg" style="padding-left:0;">Carregando o feed diário... ⏳</p>';
 
             try {
                 let url = `${URL_BASE}/discover/${ehSerie ? 'tv' : 'movie'}?api_key=${TMDB_KEY}&language=pt-BR&sort_by=popularity.desc&watch_region=BR&with_watch_providers=${providerId}&page=1`;
@@ -1380,10 +1412,10 @@
             const filme = filmeSelecionadoTemporario;
             const { tipo, tmdbId } = partesDaChave(filme.id);
             const jaExiste = [...listaQueroAssistir, ...listaJaAssisti].some(f => String(chaveDaLinha(f)) === String(filme.id));
-            if (jaExiste) { alert(tipo === 'serie' ? 'Esta série já está na sua lista!' : 'Este filme já está na sua lista!'); fecharModalSeguro('modal-escolha'); return; }
+            if (jaExiste) { mostrarAviso(tipo === 'serie' ? 'Esta série já está na sua lista!' : 'Este filme já está na sua lista!'); fecharModalSeguro('modal-escolha'); return; }
             const novoFilme = { user_id: usuarioAtual.id, tmdb_id: tmdbId, tipo: tipo, titulo: filme.titulo, ano: filme.ano, nota: filme.notaTmdb, capa: filme.capa, sinopse: filme.sinopse, grupo: grupo };
             const { error } = await supabaseClient.from('meus_filmes').insert([novoFilme]);
-            if (error) { console.error('Erro ao salvar:', error); alert('Não foi possível salvar. Tente novamente.'); return; }
+            if (error) { console.error('Erro ao salvar:', error); mostrarAviso('Não foi possível salvar. Tente novamente.'); return; }
             carregarFilmesDaNuvem(); fecharModalSeguro('modal-escolha');
             if (grupo === 'ja') setTimeout(() => abrirAvaliacao(filme.id, true), 300); // espera o "voltar" do modal anterior
         }
@@ -1416,7 +1448,7 @@
         document.getElementById('btn-salvar-playlist').addEventListener('click', async () => {
             const nome = document.getElementById('input-nome-playlist').value.trim(); const fileInput = document.getElementById('input-capa-playlist'); const isPublica = document.getElementById('input-publica-playlist').checked; const msg = document.getElementById('msg-criar-playlist');
             if (!nome) return msg.innerText = "Dê um nome à sua playlist!"; if (!fileInput.files || fileInput.files.length === 0) return msg.innerText = "Escolha uma imagem de capa da sua galeria.";
-            msg.innerText = "A enviar capa e a criar playlist... ⏳"; const file = fileInput.files[0]; const fileExt = file.name.split('.').pop(); const fileName = `${usuarioAtual.id}_${Math.random()}.${fileExt}`;
+            msg.innerText = "Enviando capa e criando playlist... ⏳"; const file = fileInput.files[0]; const fileExt = file.name.split('.').pop(); const fileName = `${usuarioAtual.id}_${Math.random()}.${fileExt}`;
             try {
                 const { error: uploadError } = await supabaseClient.storage.from('capas').upload(fileName, file); if (uploadError) throw uploadError;
                 const { data: urlData } = supabaseClient.storage.from('capas').getPublicUrl(fileName); const publicUrl = urlData.publicUrl;
@@ -1431,7 +1463,7 @@
         document.getElementById('btn-cancelar-edicao-playlist').addEventListener('click', () => { fecharModalSeguro('modal-editar-playlist'); });
         document.getElementById('btn-salvar-edicao-playlist').addEventListener('click', async () => {
             const nome = document.getElementById('edit-nome-playlist').value.trim(); const fileInput = document.getElementById('edit-capa-playlist'); const isPublica = document.getElementById('edit-publica-playlist').checked; const msg = document.getElementById('msg-editar-playlist');
-            if (!nome) return msg.innerText = "Dê um nome à sua playlist!"; msg.innerText = "A guardar alterações... ⏳"; let updateData = { nome: nome, publica: isPublica };
+            if (!nome) return msg.innerText = "Dê um nome à sua playlist!"; msg.innerText = "Salvando alterações... ⏳"; let updateData = { nome: nome, publica: isPublica };
             try {
                 if (fileInput.files && fileInput.files.length > 0) {
                     const file = fileInput.files[0]; const fileExt = file.name.split('.').pop(); const fileName = `${usuarioAtual.id}_${Math.random()}.${fileExt}`;
@@ -1440,12 +1472,12 @@
                 }
                 const { error: dbError } = await supabaseClient.from('playlists').update(updateData).eq('id', playlistSendoEditadaId); if (dbError) throw dbError;
                 await carregarPlaylistsDaNuvem(); fecharModalSeguro('modal-editar-playlist'); abrirVerPlaylist(playlistSendoEditadaId, false); 
-            } catch (err) { msg.innerText = "Erro ao guardar as alterações."; }
+            } catch (err) { msg.innerText = "Erro ao salvar as alterações."; }
         });
         document.getElementById('btn-apagar-playlist').addEventListener('click', async () => {
-            if(confirm('Tem a certeza que quer apagar esta playlist?')) {
+            if (await confirmarAcao('Apagar esta playlist?', 'Ela e os títulos dela somem para todo mundo.', 'Apagar')) {
                 const { error } = await supabaseClient.from('playlists').delete().eq('id', playlistSendoEditadaId);
-                if (!error) { await carregarPlaylistsDaNuvem(); fecharModalSeguro('modal-editar-playlist'); fecharModalSeguro('modal-ver-playlist'); } else { alert('Erro ao apagar playlist.'); }
+                if (!error) { await carregarPlaylistsDaNuvem(); fecharModalSeguro('modal-editar-playlist'); fecharModalSeguro('modal-ver-playlist'); } else { mostrarAviso('Não foi possível apagar a playlist.'); }
             }
         });
 
@@ -1463,22 +1495,22 @@
             if (!filmeSelecionadoTemporario) return;
             const playlist = minhasPlaylists.find(p => String(p.id) === String(playlistId)); if (!playlist) return;
             const jaExiste = (playlist.filmes || []).some(f => String(normalizarChave(f.id || f.tmdb_id)) === String(normalizarChave(filmeSelecionadoTemporario.id)));
-            if (jaExiste) { alert('Este título já está nesta playlist!'); return; }
+            if (jaExiste) { mostrarAviso('Este título já está nesta playlist!'); return; }
             const filmeLimpo = { id: filmeSelecionadoTemporario.id, titulo: filmeSelecionadoTemporario.titulo, ano: filmeSelecionadoTemporario.ano, notaTmdb: filmeSelecionadoTemporario.notaTmdb, notaImdb: filmeSelecionadoTemporario.notaImdb, capa: filmeSelecionadoTemporario.capa, sinopse: filmeSelecionadoTemporario.sinopse };
             // Séries guardam tipo e tmdbId no JSON da playlist (filmes antigos continuam sem esses campos)
             const partes = partesDaChave(filmeSelecionadoTemporario.id);
             if (partes.tipo === 'serie') { filmeLimpo.tipo = 'serie'; filmeLimpo.tmdbId = partes.tmdbId; }
             const novosFilmes = [...(playlist.filmes || []), filmeLimpo];
             const { error } = await supabaseClient.from('playlists').update({ filmes: novosFilmes }).eq('id', playlist.id);
-            if (!error) { alert('🎬 Adicionado à playlist com sucesso!'); carregarPlaylistsDaNuvem(); fecharModalSeguro('modal-escolha'); } else { alert('Erro ao guardar na playlist.'); }
+            if (!error) { mostrarAviso('🎬 Adicionado à playlist com sucesso!'); carregarPlaylistsDaNuvem(); fecharModalSeguro('modal-escolha'); } else { mostrarAviso('Erro ao guardar na playlist.'); }
         }
 
         async function removerFilmeDaPlaylist(filmeId) {
             if (!playlistAbertaAtualId) return; const playlist = minhasPlaylists.find(p => String(p.id) === String(playlistAbertaAtualId)); if (!playlist) return;
-            if (confirm('Deseja remover este filme da sua playlist?')) {
+            if (await confirmarAcao('Remover da playlist?', 'Ele sai desta playlist, mas continua nas suas listas.', 'Remover')) {
                 const novosFilmes = (playlist.filmes || []).filter(f => String(normalizarChave(f.id || f.tmdb_id)) !== String(normalizarChave(filmeId)));
                 const { error } = await supabaseClient.from('playlists').update({ filmes: novosFilmes }).eq('id', playlist.id);
-                if (!error) { playlist.filmes = novosFilmes; abrirVerPlaylist(playlist.id, false); } else { alert('Erro ao remover o filme.'); }
+                if (!error) { playlist.filmes = novosFilmes; abrirVerPlaylist(playlist.id, false); } else { mostrarAviso('Erro ao remover o filme.'); }
             }
         }
 
@@ -1571,7 +1603,7 @@
             btn.disabled = true; btn.textContent = 'Adicionando…';
             const novosFilmes = [...(playlist.filmes || []), item];
             const { error } = await supabaseClient.from('playlists').update({ filmes: novosFilmes }).eq('id', playlist.id);
-            if (error) { console.error('Erro ao adicionar na playlist:', error); alert('Não foi possível adicionar. Tente de novo.'); btn.disabled = false; btn.textContent = '+ Adicionar'; return; }
+            if (error) { console.error('Erro ao adicionar na playlist:', error); mostrarAviso('Não foi possível adicionar. Tente de novo.'); btn.disabled = false; btn.textContent = '+ Adicionar'; return; }
             playlist.filmes = novosFilmes;
             abrirVerPlaylist(playlist.id, false); // redesenha a lista da playlist embaixo e marca o item como adicionado
         });
@@ -1856,7 +1888,7 @@ async function abrirDetalhes(id) {
                     btnAssistir.style.opacity = '1';
 
                     const abrirStremio = async (temporada = null, episodio = null) => {
-                        btnAssistir.innerText = "A carregar... ⏳";
+                        btnAssistir.innerText = "Carregando... ⏳";
                         let imdbId = null;
 
                         try {
@@ -1912,7 +1944,7 @@ async function abrirDetalhes(id) {
                         const abrir = async (t, e) => {
                             const player = await carregarPlayer().catch(() => null);
                             if (player) player.assistir({ titulo: filme.titulo, original: filme.tituloOriginal, ano: String(filme.ano || '').match(/\d{4}/)?.[0] || '', tmdbId: idTmdb, serie: ehSerie, temporada: t, episodio: e });
-                            else alert('O player ainda não carregou. Tente de novo.');
+                            else mostrarAviso('O player ainda não carregou. Tente de novo.');
                         };
                         if (ehSerie) escolherEpisodio(filme, abrir); else abrir();
                     };
@@ -1925,11 +1957,11 @@ async function abrirDetalhes(id) {
                     btnRadar.onclick = async () => {
                         const dataInput = prompt("Digite a data de estreia oficial no Brasil (AAAA-MM-DD):", "2026-12-25"); if (!dataInput) return;
                         const { error } = await supabaseClient.from('radar_curado').insert([{ tmdb_id: id, data_estreia: dataInput }]);
-                        if (!error) { alert("📌 Perfeito! Filme fixado nos Próximos Lançamentos."); if(document.getElementById('select-ordem').value === 'radar_curado') aplicarFiltros(true); } 
+                        if (!error) { mostrarAviso("📌 Perfeito! Filme fixado nos Próximos Lançamentos."); if(document.getElementById('select-ordem').value === 'radar_curado') aplicarFiltros(true); } 
                         else {
                             if (error.code === '23505') {
-                                if(confirm("Este filme já está listado. Deseja atualizar a data de estreia?")) { await supabaseClient.from('radar_curado').update({ data_estreia: dataInput }).eq('tmdb_id', id); alert("🗓️ Data atualizada!"); if(document.getElementById('select-ordem').value === 'radar_curado') aplicarFiltros(true); }
-                            } else { alert("Erro ao salvar: " + error.message); }
+                                if (await confirmarAcao("Atualizar a data de estreia?", "Este filme já está no radar.", "Atualizar")) { await supabaseClient.from('radar_curado').update({ data_estreia: dataInput }).eq('tmdb_id', id); mostrarAviso("🗓️ Data atualizada!"); if(document.getElementById('select-ordem').value === 'radar_curado') aplicarFiltros(true); }
+                            } else { mostrarAviso("Erro ao salvar: " + error.message); }
                         }
                     };
                 }
@@ -1997,7 +2029,7 @@ async function abrirDetalhes(id) {
             const selT = document.getElementById('select-temporada'); const selE = document.getElementById('select-episodio');
             const status = document.getElementById('episodio-status'); const btnOk = document.getElementById('btn-confirmar-episodio');
             document.getElementById('episodio-serie-titulo').innerText = serie.titulo || '';
-            selT.innerHTML = '<option>A carregar...</option>'; selE.innerHTML = ''; status.innerText = ''; btnOk.disabled = true;
+            selT.innerHTML = '<option>Carregando...</option>'; selE.innerHTML = ''; status.innerText = ''; btnOk.disabled = true;
             abrirModalSeguro('modal-episodio');
             try {
                 const resp = await fetch(`${URL_BASE}/tv/${serie.tmdbId}?api_key=${TMDB_KEY}&language=pt-BR`);
@@ -2065,7 +2097,7 @@ async function abrirDetalhes(id) {
             const container = document.getElementById('feed-shorts');
             if (container.innerHTML.trim() !== '' && listaCenasTotal.length > 0) return; 
 
-            container.innerHTML = '<p class="empty-msg" style="margin-top: 50vh;">A sintonizar o feed... ⏳</p>';
+            container.innerHTML = '<p class="empty-msg" style="margin-top: 50vh;">Carregando o feed... ⏳</p>';
 
             listaCenasTotal = [];
             contadorCenasExibidas = 0;
@@ -2175,7 +2207,7 @@ async function abrirDetalhes(id) {
                                         <span class="short-year" id="ano-${cena.id}">N/A</span> • 
                                         <span class="short-rating" id="nota-${cena.id}">⭐ 0.0</span>
                                     </div>
-                                    <div class="short-card-genres" id="generos-${cena.id}">A sintonizar...</div>
+                                    <div class="short-card-genres" id="generos-${cena.id}">Carregando...</div>
                                 </div>
                             </div>
                         </div>
@@ -2320,7 +2352,7 @@ async function abrirDetalhes(id) {
         function enviarCena(event, tmdbId) {
             if (event) { event.preventDefault(); event.stopPropagation(); }
             const filme = bancoDeFilmesLocal.get(parseInt(tmdbId));
-            if (!filme) { alert('Aguarde o filme carregar e tente de novo.'); return; }
+            if (!filme) { mostrarAviso('Aguarde o filme carregar e tente de novo.'); return; }
             filmeParaRecomendar = filme;
             const img = document.getElementById('img-filme-recomendacao'), titulo = document.getElementById('titulo-filme-recomendacao');
             if (img) img.src = filme.capa || '';
@@ -2337,7 +2369,7 @@ async function abrirDetalhes(id) {
 
         async function curtirCena(event, cenaId, btnElement) {
             if (event) { event.preventDefault(); event.stopPropagation(); }
-            if (!usuarioAtual) { alert("Precisas de entrar na tua conta para curtir cenas!"); return; }
+            if (!usuarioAtual) { mostrarAviso("Entre na sua conta para curtir cenas!"); return; }
 
             const spanCount = btnElement.nextElementSibling;
             let countAtual = parseInt(spanCount.innerText) || 0;
@@ -2379,7 +2411,7 @@ async function abrirDetalhes(id) {
             cenaComentarioAbertaId = cenaId;
             abrirModalSeguro('modal-comentarios');
             const lista = document.getElementById('lista-comentarios');
-            lista.innerHTML = '<p class="empty-msg" style="margin-top:20px;">A sintonizar os comentários... ⏳</p>';
+            lista.innerHTML = '<p class="empty-msg" style="margin-top:20px;">Carregando os comentários... ⏳</p>';
 
             try {
                 const { data, error } = await supabaseClient.from('cenas_shorts').select('comentarios').eq('id', cenaId).single();
@@ -2427,7 +2459,7 @@ async function abrirDetalhes(id) {
             if(!texto) return;
 
             if(!meuPerfil || !meuPerfil.username) {
-                alert("Crie seu @username antes de comentar.");
+                mostrarAviso("Crie seu @username antes de comentar.");
                 fecharModalSeguro('modal-comentarios');
                 mudarAba('amigos');
                 return;
@@ -2536,7 +2568,7 @@ async function abrirDetalhes(id) {
 
         document.getElementById('btn-salvar-username').addEventListener('click', async () => {
             const raw = document.getElementById('input-username').value.trim().toLowerCase(); const username = raw.replace(/[^a-z0-9_]/g, ''); const msg = document.getElementById('username-msg');
-            if (username.length < 3) return msg.innerText = 'O username deve ter pelo menos 3 caracteres.'; msg.innerText = 'A guardar...';
+            if (username.length < 3) return msg.innerText = 'O username deve ter pelo menos 3 caracteres.'; msg.innerText = 'Salvando...';
             const { error } = await supabaseClient.from('perfis').insert([{ user_id: usuarioAtual.id, username }]);
             if (error) msg.innerText = error.code === '23505' ? 'Username já está em uso. Tenta outro!' : 'Erro ao guardar. Tenta novamente.';
             else { meuPerfil = { user_id: usuarioAtual.id, username }; msg.innerText = ''; atualizarAvatarHeader(); carregarAmigos(); }
@@ -2868,7 +2900,7 @@ async function abrirDetalhes(id) {
             if (p?.ehMeu) Object.assign(p.perfil, dados);
             if (meuPerfil) Object.assign(meuPerfil, dados);
             const { error } = await supabaseClient.from('perfis').update(dados).eq('user_id', usuarioAtual.id);
-            if (error) { console.error('Erro ao salvar o perfil:', error); alert('Não foi possível salvar agora. Tente de novo em instantes.'); }
+            if (error) { console.error('Erro ao salvar o perfil:', error); mostrarAviso('Não foi possível salvar agora. Tente de novo em instantes.'); }
             return !error;
         }
 
@@ -2941,7 +2973,7 @@ async function abrirDetalhes(id) {
                 }
             } catch (err) {
                 console.error('Erro ao trocar a capa:', err);
-                alert('Não foi possível trocar a capa. Tente outra imagem.');
+                mostrarAviso('Não foi possível trocar a capa. Tente outra imagem.');
             } finally { document.getElementById('pf-banner')?.classList.remove('enviando'); }
         });
 
@@ -2957,7 +2989,7 @@ async function abrirDetalhes(id) {
         async function usarAvatarPronto(indice) {
             const a = catalogoAvatares()[indice]; if (!a || !usuarioAtual || !meuPerfil) return;
             const { error } = await supabaseClient.from('perfis').update({ foto_url: a.arquivo }).eq('user_id', usuarioAtual.id);
-            if (error) return alert('Não foi possível salvar a foto. Tente de novo.');
+            if (error) return mostrarAviso('Não foi possível salvar a foto. Tente de novo.');
             meuPerfil.foto_url = a.arquivo; fotosPerfis.set(usuarioAtual.id, a.arquivo); atualizarAvatarHeader();
             if (perfilAberto?.ehMeu) { perfilAberto.perfil = { ...perfilAberto.perfil, foto_url: a.arquivo }; renderizarPerfil(); }
             fecharModalSeguro('modal-avatares');
@@ -3356,7 +3388,7 @@ async function abrirDetalhes(id) {
             } catch (e) {
                 console.error('Erro ao ativar avisos:', e);
                 const motivo = e && (e.message || e.code) ? ` (${e.message || e.code})` : '';
-                alert(`Não foi possível ativar os avisos neste aparelho${motivo}. Tente de novo.`);
+                mostrarAviso(`Não foi possível ativar os avisos neste aparelho${motivo}. Tente de novo.`);
             } finally { btn.disabled = false; atualizarCardPush(); }
         }
 
@@ -3442,7 +3474,7 @@ async function abrirDetalhes(id) {
                 if (perfilAberto?.ehMeu) { perfilAberto.perfil = { ...perfilAberto.perfil, foto_url: fotoUrl }; const f = document.querySelector('#pf-tela .pf-foto'); if (f) f.innerHTML = avatarConteudo(meuPerfil.username, fotoUrl); }
             } catch (err) {
                 console.error('Erro ao trocar foto de perfil:', err);
-                alert('Não foi possível enviar a foto. Tente outra imagem.');
+                mostrarAviso('Não foi possível enviar a foto. Tente outra imagem.');
             } finally { document.getElementById('pf-anel')?.classList.remove('enviando'); }
         });
 
@@ -3577,9 +3609,9 @@ async function abrirDetalhes(id) {
         }
 
         async function excluirAvaliacao(id) {
-            if (!confirm('Excluir esta avaliação? As curtidas dela também serão apagadas.')) return;
+            if (!(await confirmarAcao('Excluir esta avaliação?', 'As curtidas dela também serão apagadas.', 'Excluir'))) return;
             const { error } = await supabaseClient.from('avaliacoes').delete().eq('id', id).eq('user_id', usuarioAtual.id);
-            if (error) { console.error('Erro ao excluir avaliação:', error); alert('Não foi possível excluir. Tente novamente.'); return; }
+            if (error) { console.error('Erro ao excluir avaliação:', error); mostrarAviso('Não foi possível excluir. Tente novamente.'); return; }
             carregarAvaliacoes();
             recarregarAvaliacoesDetalhes();
             carregarMinhasNotas();
@@ -3769,7 +3801,7 @@ async function abrirDetalhes(id) {
                 user_id: usuarioAtual.id, tmdb_id: tmdbId, tipo, titulo: c.titulo, ano: (String(c.ano || '').match(/\d{4}/) || [null])[0],
                 capa: c.capa || null, sinopse: c.sinopse || null, nota: notaAvaliacao, comentario: comentario || null
             }, { onConflict: 'user_id,tmdb_id,tipo' });
-            if (error) { console.error('Erro ao publicar avaliação:', error); btn.disabled = false; btn.innerText = btn.dataset.rotulo || 'Publicar no Feed'; alert('Não foi possível publicar. Tente novamente.'); return; }
+            if (error) { console.error('Erro ao publicar avaliação:', error); btn.disabled = false; btn.innerText = btn.dataset.rotulo || 'Publicar no Feed'; mostrarAviso('Não foi possível publicar. Tente novamente.'); return; }
             fecharModalSeguro('modal-avaliar');
             if (document.getElementById('aba-comunidade').classList.contains('ativa') && feedAtual === 'avaliacoes') carregarAvaliacoes();
             recarregarAvaliacoesDetalhes();
@@ -4449,7 +4481,7 @@ async function abrirDetalhes(id) {
             if (!destinatarioId) return msgStatus.innerText = "Por favor, selecione um amigo.";
             if (!filmeParaRecomendar) return;
 
-            msgStatus.innerText = "A enviar... ✈️";
+            msgStatus.innerText = "Enviando... ✈️";
 
             const { tipo, tmdbId } = partesDaChave(filmeParaRecomendar.id);
             const novaRec = {
@@ -4557,7 +4589,7 @@ async function abrirDetalhes(id) {
                     botao.style.backgroundColor = "transparent";
                 }, 4000);
             }).catch(err => {
-                alert("Erro ao copiar. Tente selecionar o link manualmente: " + link);
+                mostrarAviso("Erro ao copiar. Tente selecionar o link manualmente: " + link);
             });
         }
         // ==========================================

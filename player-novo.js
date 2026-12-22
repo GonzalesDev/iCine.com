@@ -753,8 +753,9 @@
       telaCfg({ t: 'info', m: 'Lista de domínios sem https limpa. Eles serão testados novamente na próxima reprodução.' });
     };
     var rem = folha.querySelector('#icp-remover');
-    if (rem) rem.onclick = function () {
-      if (!confirm('Remover a fonte deste aparelho?')) return;
+    if (rem) rem.onclick = async function () {
+      const ok = window.confirmarAcao ? await window.confirmarAcao('Remover a fonte?', 'Ela sai deste aparelho. Você pode conectar de novo quando quiser.', 'Remover') : confirm('Remover a fonte deste aparelho?');
+      if (!ok) return;
       fonte = null; catalogo = null; carregando = null; saimoCache = novoCacheSaimo('');
       gravarFonte(null);
       telaCfg({ t: 'info', m: 'Fonte removida.' });

@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-22.13">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-22.14">
 </head>
 <body>
 
@@ -126,9 +126,11 @@
             <h2 id="titulo-top10"><div class="h2-detail" style="background-color: var(--pink);"></div> 🔥 Top 10 Hoje - Netflix</h2>
             <div class="top10-slider" id="top10-grid"></div>
 
+            <div id="prateleiras-explorar"></div>
+
             <br><hr style="border: 1px solid #1f2937; margin-bottom: 1.5rem;">
 
-            <h2><div class="h2-detail"></div> Explorar Catálogo Geral</h2>
+            <h2><div class="h2-detail"></div> Catálogo completo</h2>
             <div class="tipo-conteudo-toggle" id="toggle-tipo-conteudo" role="group" aria-label="Tipo de conteúdo">
                 <button type="button" class="tipo-conteudo-btn ativo" data-tipo="movie" aria-pressed="true">🎬 Filmes</button>
                 <button type="button" class="tipo-conteudo-btn" data-tipo="tv" aria-pressed="false">📺 Séries</button>
@@ -625,7 +627,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.13';
+        const VERSAO_APP = '2026-12-22.14';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -945,7 +947,7 @@
                 feedContainer.innerHTML = ''; 
             }
 
-            if (abaId === 'explorar' && !explorarCarregado) { explorarCarregado = true; aplicarFiltros(true); carregarTop10(8, "Netflix"); }
+            if (abaId === 'explorar' && !explorarCarregado) { explorarCarregado = true; aplicarFiltros(true); carregarTop10(8, "Netflix"); montarPrateleiras(); }
             if (abaId === 'inicio') renderizarMinhasListas();
             if (abaId === 'comunidade') carregarFeedAtual();
             if (abaId === 'roleta') { chatFab.style.display = 'none'; roleta.aoAbrir(); }
@@ -1020,7 +1022,7 @@
             });
             ajustarFiltrosPorTipo();
             aplicarFiltros(true);
-            carregarTop10(provedorTop10Atual.id, provedorTop10Atual.nome);
+            carregarTop10(provedorTop10Atual.id, provedorTop10Atual.nome); montarPrateleiras();
         });
 
         // Busca limpa: tira making-of/bastidores/trailer, duplicados (mesmo título+ano)
@@ -1243,6 +1245,72 @@
             document.querySelectorAll('.streaming-pill').forEach(p => p.classList.remove('active'));
             elemento.classList.add('active');
             carregarTop10(id, elemento.getAttribute('data-nome'));
+        }
+
+        // ---- Prateleiras temáticas do Explorar (grupos que arrastam pro lado) ----
+        const PRATELEIRAS_FILMES = [
+            { titulo: '🏆 Aclamados pela crítica', params: 'sort_by=vote_average.desc&vote_count.gte=3000' },
+            { titulo: '😱 Terror pra não dormir', params: 'with_genres=27&sort_by=vote_average.desc&vote_count.gte=400' },
+            { titulo: '🕵️ Suspense que prende', params: 'with_genres=53&sort_by=vote_average.desc&vote_count.gte=800' },
+            { titulo: '😂 Pra rir sem pensar', params: 'with_genres=35&sort_by=popularity.desc&vote_count.gte=300' },
+            { titulo: '🚀 Ficção científica', params: 'with_genres=878&sort_by=vote_average.desc&vote_count.gte=800' },
+            { titulo: '🇧🇷 Cinema brasileiro', params: 'with_origin_country=BR&sort_by=popularity.desc&vote_count.gte=30' },
+            { titulo: '🎬 Clássicos eternos', params: 'primary_release_date.lte=1999-12-31&sort_by=vote_average.desc&vote_count.gte=1500' },
+            { titulo: '❤️ Romance', params: 'with_genres=10749&sort_by=popularity.desc&vote_count.gte=300' },
+            { titulo: '👨‍👩‍👧 Pra família toda', params: 'with_genres=10751,16&sort_by=popularity.desc&vote_count.gte=300' },
+            { titulo: '🆕 Chegaram agora', params: 'sort_by=popularity.desc&vote_count.gte=50&primary_release_date.gte=' + new Date(Date.now() - 90*864e5).toISOString().slice(0,10) }
+        ];
+        const PRATELEIRAS_SERIES = [
+            { titulo: '🏆 Séries aclamadas', params: 'sort_by=vote_average.desc&vote_count.gte=1000' },
+            { titulo: '🔥 Todo mundo assistindo', params: 'sort_by=popularity.desc&vote_count.gte=100' },
+            { titulo: '🕵️ Mistério e suspense', params: 'with_genres=9648&sort_by=vote_average.desc&vote_count.gte=200' },
+            { titulo: '😂 Comédia', params: 'with_genres=35&sort_by=popularity.desc&vote_count.gte=100' },
+            { titulo: '🚀 Ficção e fantasia', params: 'with_genres=10765&sort_by=vote_average.desc&vote_count.gte=200' },
+            { titulo: '🇧🇷 Séries brasileiras', params: 'with_origin_country=BR&sort_by=popularity.desc&vote_count.gte=10' },
+            { titulo: '🎌 Animes e animações', params: 'with_genres=16&with_original_language=ja&sort_by=popularity.desc&vote_count.gte=100' },
+            { titulo: '🎬 Clássicos da TV', params: 'first_air_date.lte=2005-12-31&sort_by=vote_average.desc&vote_count.gte=500' }
+        ];
+        let prateleirasTipoAtual = null;
+        function montarPrateleiras() {
+            const ehSerie = tipoConteudoAtual === 'tv';
+            const tipo = ehSerie ? 'tv' : 'movie';
+            if (prateleirasTipoAtual === tipo) return;
+            prateleirasTipoAtual = tipo;
+            const caixa = document.getElementById('prateleiras-explorar');
+            if (!caixa) return;
+            const lista = ehSerie ? PRATELEIRAS_SERIES : PRATELEIRAS_FILMES;
+            caixa.innerHTML = lista.map((prat, i) => `
+                <section class="prateleira" data-indice="${i}">
+                    <h2><div class="h2-detail"></div> ${prat.titulo}</h2>
+                    <div class="prateleira-row" id="prateleira-${i}"><p class="empty-msg" style="padding-left:0;">Carregando... ⏳</p></div>
+                </section>`).join('');
+            const observador = new IntersectionObserver((entradas) => {
+                entradas.forEach(en => {
+                    if (!en.isIntersecting) return;
+                    observador.unobserve(en.target);
+                    carregarPrateleira(lista[Number(en.target.dataset.indice)], Number(en.target.dataset.indice), tipo);
+                });
+            }, { rootMargin: '400px' });
+            caixa.querySelectorAll('.prateleira').forEach(sec => observador.observe(sec));
+        }
+        async function carregarPrateleira(prat, indice, tipo) {
+            const row = document.getElementById('prateleira-' + indice);
+            if (!row || prateleirasTipoAtual !== tipo) return;
+            try {
+                const url = `${URL_BASE}/discover/${tipo}?api_key=${TMDB_KEY}&language=pt-BR&page=1&${prat.params}` + (tipo === 'tv' ? '&without_genres=10767,10763' : '');
+                const dados = await (await fetch(url)).json();
+                if (prateleirasTipoAtual !== tipo) return;
+                const idiomasBloqueados = ['hi', 'te', 'ta', 'ml', 'kn', 'bn'];
+                const itens = (dados.results || []).filter(f => f.poster_path && !idiomasBloqueados.includes(f.original_language)).slice(0, 15);
+                if (!itens.length) { row.closest('.prateleira').remove(); return; }
+                row.innerHTML = itens.map(f => {
+                    const limpo = tipo === 'tv'
+                        ? { id: `tv:${f.id}`, tmdbId: f.id, tipo: 'serie', titulo: f.name, ano: f.first_air_date ? f.first_air_date.split('-')[0] : 'N/A', notaTmdb: f.vote_average ? f.vote_average.toFixed(1) : '0.0', capa: `${IMG_BASE}${f.poster_path}`, sinopse: f.overview || 'Sem sinopse.' }
+                        : { id: f.id, titulo: f.title, ano: f.release_date ? f.release_date.split('-')[0] : 'N/A', notaTmdb: f.vote_average ? f.vote_average.toFixed(1) : '0.0', capa: `${IMG_BASE}${f.poster_path}`, sinopse: f.overview || 'Sem sinopse.' };
+                    bancoDeFilmesLocal.set(limpo.id, limpo);
+                    return `<div class="prateleira-card"><div class="movie-card direto" data-id="${limpo.id}"><img src="${escaparHTML(limpo.capa)}" alt="${escaparHTML(limpo.titulo)}" loading="lazy" decoding="async"></div><div class="prateleira-titulo">${escaparHTML(limpo.titulo)}</div><div class="prateleira-meta">⭐ ${limpo.notaTmdb} · ${limpo.ano}</div></div>`;
+                }).join('');
+            } catch (e) { row.innerHTML = '<p class="empty-msg" style="padding-left:0;">Não carregou. Role e volte.</p>'; }
         }
 
         // =========================================

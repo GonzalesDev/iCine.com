@@ -1313,3 +1313,20 @@ html.novo .icine-confirmar-texto { opacity: .72; font-size: .9rem; line-height: 
 html.novo .icine-confirmar-botoes { display: flex; gap: .7rem; }
 html.novo .icine-btn-cancelar { flex: 1; background: rgba(255,255,255,.08); color: #fff; border: none; border-radius: 999px; padding: .85rem; font-weight: 700; font-size: 1rem; cursor: pointer; }
 html.novo .icine-btn-confirmar { flex: 1; background: #fb7185; color: #fff; border: none; border-radius: 999px; padding: .85rem; font-weight: 700; font-size: 1rem; cursor: pointer; }
+
+/* Prateleiras temáticas do Explorar */
+html.novo .prateleira { margin-top: 1.6rem; }
+html.novo .prateleira-row { display: flex; gap: .8rem; overflow-x: auto; padding: .2rem .1rem .6rem; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+html.novo .prateleira-row::-webkit-scrollbar { display: none; }
+html.novo .prateleira-card { flex: 0 0 118px; scroll-snap-align: start; }
+html.novo .prateleira-card .movie-card { width: 118px; }
+html.novo .prateleira-card .movie-card img { width: 118px; height: 177px; object-fit: cover; border-radius: 14px; display: block; }
+html.novo .prateleira-titulo { margin-top: .45rem; font-size: .82rem; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html.novo .prateleira-meta { font-size: .75rem; opacity: .65; margin-top: .15rem; }
+
+
+/* Cabeçalhos dos 3 blocos do Explorar (limpo, no estilo do app) */
+html.novo .bloco-explorar-cabecalho { margin: 2.6rem 0 1.1rem; padding-top: 1.7rem; border-top: 1px solid rgba(255,255,255,.12); }
+html.novo #aba-explorar > .bloco-explorar-cabecalho:first-child { margin-top: 1.2rem; padding-top: 0; border-top: none; }
+html.novo .bloco-explorar-titulo { font-size: 1.4rem; font-weight: 800; letter-spacing: -.01em; }
+html.novo .bloco-explorar-sub { opacity: .6; font-size: .88rem; margin-top: .25rem; }

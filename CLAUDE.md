@@ -5,20 +5,24 @@ e a pasta `testes/` (mock do Supabase e exemplos de teste). Este arquivo registr
 como trabalhamos e as decisões tomadas desde então.
 
 ## Como as mudanças chegam ao app
-- O app roda no **Replit**, ligado a este repositório (`GonzalesDev/iCine.com`, privado). O repositório
-  `GonzalesDev/iCine` é uma cópia antiga e parcial: não usar.
-- Fluxo: editar → testar localmente (`python -m http.server 5000`) → commit + push em `main`.
+- O app é publicado pelo **GitHub Pages**: `https://gonzalesdev.github.io/iCine.com/` (Settings → Pages → branch `main`, pasta raiz; `.nojekyll`).
+  Cada push no `main` publica sozinho em 1–2 min. **O Replit não é mais usado** (não há mais "Pull → Run → Republicar").
+- O repositório `GonzalesDev/iCine.com` é **PÚBLICO** (necessário para o Pages grátis). **Nunca colocar chave/segredo no código ou nos documentos.**
+  O repositório `GonzalesDev/iCine` é uma cópia antiga e parcial: não usar.
+- Fluxo: editar → testar localmente (`python3 -m http.server 5000`) → commit + push em `main`.
   **Permissão permanente (18/10):** ao terminar uma atualização, enviar direto para o `main` (juntando com o `main` antes, sem forçar), sem perguntar.
-  O usuário acumula várias mudanças e faz **Pull → Run → Republicar** no Replit de uma vez.
-- Commits "Published your App" são marcadores de publicação do Replit (não mudam arquivos).
+  O usuário também edita pelo site do GitHub (commits "Update index.html" do `GonzalesDev`): **sempre `git pull` antes de mexer** e, depois de qualquer edição manual,
+  rodar `node --check` no JS do `index.html` e `player-novo.js` e conferir `head -1 index.html`.
+- Trabalho experimental vai em branch própria (ex.: `player-novo`, `backup-2026-12-21` é cópia congelada: nunca alterar) e só entra no `main` depois de o usuário aprovar.
+  Não existe mais pasta `teste/` (foi apagada em 22/12); para testar uma branch use um repositório separado ou Playwright local.
 - SQL do Supabase fica em `migrations/`; avisar o usuário quando houver SQL a rodar **antes** de publicar.
 - O usuário fala português (Brasil) e não é desenvolvedor: explicar passos de forma simples.
 - Testar no tamanho de celular (375×812) e de computador (ex.: 1366×768): o app é usado nos dois.
 
 ## Preferências do usuário
 - Visual **minimalista**: poucas informações, ações com ícones, nada "poluído".
-- Segurança foi **adiada** por decisão do usuário (a chave do Groq está no front-end). Não insistir;
-  só mencionar se uma mudança aumentar o risco.
+- Segurança: o repositório é público, então o Groq NÃO fica mais no front-end (ver "Chat da IA via Supabase"). Chaves públicas por design
+  (TMDB, `anon` do Supabase, VAPID pública) continuam no `index.html`. Não insistir além disso; só mencionar se uma mudança aumentar o risco.
 - Para mudanças maiores, ele gosta de ver um protótipo ou plano antes ("vamos planejar antes de fazer").
 
 ## O que já foi feito (outubro/2026)
@@ -204,7 +208,7 @@ como trabalhamos e as decisões tomadas desde então.
 
 ## ONDE PARAMOS (resumo para começar uma conversa nova) — 18/10/2026
 - **Estado:** todo o visual novo (Listas, Explorar, Cenas, Roleta, Feed, janelas, login, Amigos, chat da IA) está no GitHub (`main`).
-  O usuário publica no Replit com Pull → Run → Republicar. **SQL pendente:** `migrations/2026-10-18_perfil_publico.sql` e
+  O usuário publica só com push no `main` (GitHub Pages). **SQL pendente:** `migrations/2026-10-18_perfil_publico.sql` e
   `migrations/2026-10-19_perfil_personalizado.sql` (rodar os dois, nessa ordem, antes de publicar). Toda mudança no app exige subir `VERSAO_APP` (index.html) e
   `version.json` (mesmo valor) e o `?v=` do link do `novo-visual.css`; assim o app instalado se atualiza sozinho.
 - **Visual novo:** `novo-visual.css` (prefixo `html.novo`) + trechos no `index.html`. Saída de emergência: `?visual=antigo`.
@@ -216,7 +220,7 @@ como trabalhamos e as decisões tomadas desde então.
 
 ## Fatos técnicos e armadilhas (para não redescobrir)
 - **Arquitetura:** app de um arquivo só (`index.html`, JS puro) + `novo-visual.css`; Supabase (auth, tabelas, RLS, Edge Function `enviar-push`) e TMDB.
-  Publicação = Replit (site estático servindo a pasta raiz). Não há build.
+  Publicação = GitHub Pages (site estático servindo a pasta raiz do `main`). Não há build.
 - **Acesso ao Supabase:** o Claude NÃO tem acesso ao painel do Supabase nem ao Replit. SQL fica em `migrations/` e o usuário roda no SQL Editor;
   segredos (VAPID privada, WEBHOOK_SECRET) ficam só nos Secrets do Supabase — nunca no repositório nem no chat.
 - **Atualização do app instalado:** `VERSAO_APP` + `version.json` (sempre o mesmo valor) e `novo-visual.css?v=N`. Esquecer = app instalado não atualiza.
@@ -235,3 +239,15 @@ como trabalhamos e as decisões tomadas desde então.
 - O chat NÃO chama mais o Groq direto: chama a Edge Function `chat-ia` (`supabase/functions/chat-ia/`), que guarda `GROQ_API_KEY` nos Secrets do Supabase.
   O repositório é **público** (GitHub Pages grátis): nunca colocar chave nenhuma no código. A chave antiga foi exposta e deve ser trocada.
 - Publicação atual: GitHub Pages (`https://gonzalesdev.github.io/iCine.com/`), cada push no `main` publica em 1–2 min (o Replit não é mais usado).
+
+## Player "Assistir Online" com fonte do usuário (22/12) — `player-novo.js`, carregado no fim do `index.html` (`?v=` = `VERSAO_APP`)
+- O iCine é só um **player**: **nenhuma lista, servidor, embed ou addon de vídeo pode ser embutido no código** (regra do usuário). O vídeo vem da fonte que a
+  própria pessoa conecta: **link M3U** ou **servidor Xtream**, configurada uma vez na **engrenagem ⚙️** ao lado do "Sair" (só aparece depois do login),
+  salva só no aparelho (`localStorage.icine_fontes_v1`). Não adicionar provedores de catálogos sem licença (ex.: "Saimo"); alternativas aceitáveis: JSON próprio, Jellyfin/Plex.
+- `btn-assistir-web` (em `abrirDetalhes`) chama `window.icinePlayer.assistir({ titulo, original, ano, tmdbId, serie, temporada, episodio })`; série usa o seletor
+  de temporada/episódio já existente (`escolherEpisodio`). O player procura o título na fonte, escolhe a melhor versão (dublado/qualidade) e toca direto, em tela cheia,
+  com legenda/áudio, transmitir (AirPlay/Remote Playback) e mensagens de erro claras (CORS, http em site https, senha, título não encontrado).
+- Foram removidos do `index.html` (22/12): `#modal-cinema`, o "motor de streaming" (superflix, warezcdn, embedder, vidsrc, multiembed) e o `hls.js@latest` (o hls.js é carregado sob demanda pelo `player-novo.js`).
+  **Ainda existe** o botão "Assistir com Stremio" (`#modal-stremio`, addons por deep-link): mantido por decisão do usuário.
+- Limites: muitas fontes IPTV não liberam CORS e o Pages é https (fonte `http://` é bloqueada); o remédio seria uma função do próprio Supabase lendo só a lista (nunca proxy de terceiros).
+- Teste: servidor falso M3U/Xtream com CORS + Playwright (`testes/`); AirPlay/Chromecast e iPhone real só o usuário consegue testar.

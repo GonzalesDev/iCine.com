@@ -1300,8 +1300,8 @@
 
                 <!-- Botões Principais -->
                 <div class="hero-buttons">
-                    <button id="btn-assistir-agora" class="btn-assistir btn-stremio">🎬 Assistir com Stremio (Dublado)</button>
-                    <button id="btn-assistir-web" class="btn-assistir btn-online">🍿 Assistir Online (Dub / Leg)</button>
+                    <button id="btn-assistir-agora" class="btn-assistir btn-stremio">🎬 Assistir com Stremio</button>
+                    <button id="btn-assistir-web" class="btn-assistir btn-online">🍿 Assistir Online</button>
                 </div>
 
                 <!-- Ações secundárias: ícone em cima, texto embaixo -->
@@ -1524,7 +1524,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.6';
+        const VERSAO_APP = '2026-12-22.7';
         (function atualizarSozinho() {
             async function conferir() {
                 try {
@@ -2591,7 +2591,7 @@ async function abrirDetalhes(id) {
                 // Botão Stremio
                 const btnAssistir = document.getElementById('btn-assistir-agora');
                 if (btnAssistir) {
-                    btnAssistir.innerText = "🎬 Assistir com Stremio (Dublado)";
+                    btnAssistir.innerText = "🎬 Assistir com Stremio";
                     btnAssistir.disabled = false;
                     btnAssistir.style.opacity = '1';
 
@@ -2607,7 +2607,7 @@ async function abrirDetalhes(id) {
                         } catch(e) { console.error("Erro ao buscar IMDb:", e); }
 
                         if (imdbId) {
-                            btnAssistir.innerText = "🎬 Assistir com Stremio (Dublado)";
+                            btnAssistir.innerText = "🎬 Assistir com Stremio";
                             const modalStremio = document.getElementById('modal-stremio');
                             if (modalStremio) modalStremio.style.display = 'flex';
 
@@ -5380,6 +5380,6 @@ async function abrirDetalhes(id) {
         }
     </script>
     <script src="avatares.js"></script>
-    <script src="player-novo.js?v=2026-12-22.6"></script>
+    <script src="player-novo.js?v=2026-12-22.7"></script>
 </body>
 </html>

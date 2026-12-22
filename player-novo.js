@@ -642,7 +642,9 @@
   // ---------- visual ----------
   var css = document.createElement('style');
   css.textContent = [
-    '#icp-gear{background:none;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:.3rem .55rem;font-size:.95rem;cursor:pointer;margin-right:8px;color:#fff;line-height:1}',
+    '#icp-gear{width:38px;height:38px;flex:0 0 38px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e2e8f0;cursor:pointer}',
+    '#icp-gear svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
+    '#icp-gear:active{transform:scale(.92)}',
     '#icp-cfg{position:fixed;inset:0;z-index:3950;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}',
     '#icp-cfg.aberto{display:flex}',
     '.icp-folha{background:#14141c;color:#f1f5f9;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box}',
@@ -679,11 +681,13 @@
 
   // ---------- engrenagem (só depois do login) ----------
   var gear = document.createElement('button');
-  gear.id = 'icp-gear'; gear.type = 'button'; gear.title = 'Fonte de vídeo'; gear.setAttribute('aria-label', 'Fonte de vídeo'); gear.textContent = '⚙️';
+  gear.id = 'icp-gear'; gear.type = 'button'; gear.title = 'Fonte de vídeo'; gear.setAttribute('aria-label', 'Fonte de vídeo'); gear.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>';
+  var btnPerfil = document.getElementById('btn-amigos'); // foto de perfil no cabeçalho
   var btnSair = document.getElementById('btn-sair-acao');
-  if (btnSair && btnSair.parentNode) btnSair.parentNode.insertBefore(gear, btnSair);
+  if (btnPerfil && btnPerfil.parentNode) btnPerfil.parentNode.insertBefore(gear, btnPerfil.nextSibling);
+  else if (btnSair && btnSair.parentNode) btnSair.parentNode.insertBefore(gear, btnSair);
   function logado() { var l = document.getElementById('tela-login'); return !l || getComputedStyle(l).display === 'none'; }
-  function atualizarGear() { gear.style.display = logado() ? '' : 'none'; }
+  function atualizarGear() { gear.style.display = logado() ? 'flex' : 'none'; }
   atualizarGear();
   setInterval(atualizarGear, 700);
 

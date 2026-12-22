@@ -15,7 +15,6 @@
     <link rel="apple-touch-icon" href="icon-192.png">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
 
         .btn-assistir {
@@ -1330,34 +1329,7 @@
         </div>
     </div>
 
-<!-- NOVO MODAL: Tela de Cinema Embutida (Web Player Híbrido) -->
-    <div id="modal-cinema" class="modal" style="z-index: 3800; background: #000; padding: 0; align-items: center;">
-        <div style="width: 100%; height: 100%; display: flex; flex-direction: column;">
-            <!-- Barra Superior do Cinema -->
-            <div style="background: #111827; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #374151;">
-                <h3 id="cinema-titulo" style="color: white; margin: 0; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72%;">A Carregar...</h3>
-                <button onclick="fecharCinema()" style="background: var(--red); color: white; border: none; padding: 6px 14px; border-radius: 8px; font-weight: bold; cursor: pointer;">Sair ✕</button>
-            </div>
-            <!-- Seleção de Servidores -->
-            <div id="cinema-barra-servidores" style="background: #14141c; padding: 10px 15px; display: flex; gap: 8px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid rgba(255,255,255,0.08); scrollbar-width: none;">
-                <span style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; margin-right: 4px;">Fonte:</span>
-                <button id="btn-srv-direto" class="btn-server" onclick="trocarServidorCinema('direto', this)" style="display: none; background: #10b981; color: white; border: none; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">⚡ Player Nativo (Sem Anúncios)</button>
-                <button class="btn-server" data-srv="dub1" onclick="trocarServidorCinema('dub1', this)" style="background: var(--purple); color: white; border: none; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">🇧🇷 Principal (Dub/Leg)</button>
-                <button class="btn-server" data-srv="dub2" onclick="trocarServidorCinema('dub2', this)" style="background: #272732; color: white; border: none; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">🇧🇷 Alternativo (Dub/Leg)</button>
-                <button class="btn-server" data-srv="dub3" onclick="trocarServidorCinema('dub3', this)" style="background: #272732; color: white; border: none; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">🇧🇷 Backup PT-BR</button>
-                <button class="btn-server" data-srv="leg1" onclick="trocarServidorCinema('leg1', this)" style="background: #272732; color: white; border: none; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">🇺🇸 Legendado 1</button>
-                <button class="btn-server" data-srv="leg2" onclick="trocarServidorCinema('leg2', this)" style="background: #272732; color: white; border: none; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">🇺🇸 Legendado 2</button>
-            </div>
-            <!-- Área de Reprodução (Player Nativo HLS + Iframe) -->
-            <div style="flex: 1; position: relative; background: #000; display: flex; justify-content: center; align-items: center; overflow: hidden;">
-                <p id="cinema-loading" style="color: var(--text-muted); font-size: 0.9rem; position: absolute; z-index: 1;">A sintonizar servidor... ⏳</p>
-                <video id="cinema-video-nativo" controls playsinline style="display: none; width: 100%; height: 100%; position: relative; z-index: 3; background: #000; accent-color: #8b5cf6;"></video>
-                <iframe id="cinema-iframe" src="" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="origin" style="width: 100%; height: 100%; border: none; position: relative; z-index: 2;"></iframe>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal: escolher temporada e episódio (séries) -->
+<!-- Modal: escolher temporada e episódio (séries) -->
     <div id="modal-episodio" class="modal" style="z-index: 3400; display:none;">
         <div class="modal-content">
             <h3>📺 Escolher Episódio</h3>
@@ -1552,7 +1524,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.5';
+        const VERSAO_APP = '2026-12-22.6';
         (function atualizarSozinho() {
             async function conferir() {
                 try {
@@ -2823,140 +2795,6 @@ async function abrirDetalhes(id) {
             fecharModalSeguro('modal-episodio');
             setTimeout(() => cb(temporada, episodio), 150);
         });
-
-// =========================================
-        // === MOTOR DE STREAMING WEB (HÍBRIDO: HLS NATIVO + EMBEDS PT-BR) ===
-        // =========================================
-        let instanciaHlsCinema = null;
-        let urlStreamDiretoAtual = null;
-
-        function limparPlayerNativo() {
-            const video = document.getElementById('cinema-video-nativo');
-            if (instanciaHlsCinema) { instanciaHlsCinema.destroy(); instanciaHlsCinema = null; }
-            if (video) { video.pause(); video.removeAttribute('src'); video.load(); video.style.display = 'none'; }
-        }
-
-        function fecharCinema() {
-            document.getElementById('modal-cinema').style.display = 'none';
-            const iframe = document.getElementById('cinema-iframe');
-            if (iframe) iframe.src = '';
-            limparPlayerNativo();
-        }
-
-        // Procura links diretos (.m3u8 / .mp4) em APIs de streams compatíveis para liberar o Player Nativo sem anúncios
-        async function buscarStreamDiretoNativo() {
-            const btnDireto = document.getElementById('btn-srv-direto');
-            if (btnDireto) btnDireto.style.display = 'none';
-            urlStreamDiretoAtual = null;
-
-            const iframe = document.getElementById('cinema-iframe');
-            const imdbId = iframe ? iframe.getAttribute('data-imdb-id') : '';
-            if (!imdbId) return;
-
-            const ehEpisodio = iframe.getAttribute('data-tipo') === 'tv';
-            const temp = iframe.getAttribute('data-temporada');
-            const ep = iframe.getAttribute('data-episodio');
-            const tipoRota = ehEpisodio ? 'series' : 'movie';
-            const idRota = ehEpisodio ? `${imdbId}:${temp}:${ep}` : imdbId;
-
-            const endpoints = [
-                `https://94c8cb9f702d-brazuca-torrents.baby-beamup.club/stream/${tipoRota}/${encodeURIComponent(idRota)}.json`,
-                `https://froststream.cloutteam.com/stream/${tipoRota}/${encodeURIComponent(idRota)}.json`
-            ];
-
-            for (const url of endpoints) {
-                try {
-                    const r = await fetch(url);
-                    if (!r.ok) continue;
-                    const d = await r.json();
-                    const direto = (d.streams || []).find(s => s.url && /^https?:\/\//i.test(s.url) && /\.(m3u8|mp4)(\?|$)/i.test(s.url));
-                    if (direto) {
-                        urlStreamDiretoAtual = direto.url;
-                        if (btnDireto) btnDireto.style.display = 'inline-block';
-                        return;
-                    }
-                } catch (e) {}
-            }
-        }
-
-        function tocarNoPlayerNativo(url) {
-            const iframe = document.getElementById('cinema-iframe');
-            const video = document.getElementById('cinema-video-nativo');
-            if (iframe) { iframe.src = ''; iframe.style.display = 'none'; }
-            if (!video) return;
-
-            limparPlayerNativo();
-            video.style.display = 'block';
-
-            if (url.includes('.m3u8') && window.Hls && Hls.isSupported()) {
-                instanciaHlsCinema = new Hls();
-                instanciaHlsCinema.loadSource(url);
-                instanciaHlsCinema.attachMedia(video);
-                instanciaHlsCinema.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-            } else {
-                video.src = url;
-                video.play().catch(() => {});
-            }
-        }
-
-        function trocarServidorCinema(servidorKey, clickedBtn = null) {
-            const iframe = document.getElementById('cinema-iframe');
-            const tmdbId = iframe.getAttribute('data-tmdb-id');
-            const imdbId = iframe.getAttribute('data-imdb-id') || tmdbId;
-            if (!tmdbId) return;
-
-            document.querySelectorAll('.btn-server').forEach(btn => {
-                btn.style.background = btn.id === 'btn-srv-direto' ? '#065f46' : '#272732';
-            });
-            if (clickedBtn) {
-                clickedBtn.style.background = clickedBtn.id === 'btn-srv-direto' ? '#10b981' : 'var(--purple)';
-            }
-
-            if (servidorKey === 'direto' && urlStreamDiretoAtual) {
-                tocarNoPlayerNativo(urlStreamDiretoAtual);
-                return;
-            }
-
-            limparPlayerNativo();
-            iframe.style.display = 'block';
-
-            const ehEpisodio = iframe.getAttribute('data-tipo') === 'tv';
-            const s = iframe.getAttribute('data-temporada');
-            const e = iframe.getAttribute('data-episodio');
-
-            let urlVideo = '';
-            switch (String(servidorKey)) {
-                case 'dub1': // SuperFlix (PT-BR Dublado / Legendado)
-                    urlVideo = ehEpisodio
-                        ? `https://superflixapi.dev/serie/${tmdbId}/${s}/${e}`
-                        : `https://superflixapi.dev/filme/${tmdbId}`;
-                    break;
-                case 'dub2': // WarezCDN (PT-BR Dublado / Legendado)
-                    urlVideo = ehEpisodio
-                        ? `https://embed.warezcdn.com/serie/${imdbId}/${s}/${e}`
-                        : `https://embed.warezcdn.com/filme/${imdbId}`;
-                    break;
-                case 'dub3': // Embedder (Dual Áudio / PT-BR)
-                    urlVideo = ehEpisodio
-                        ? `https://embedder.net/e/series?imdb=${imdbId}&sea=${s}&epi=${e}`
-                        : `https://embedder.net/e/movie?imdb=${imdbId}`;
-                    break;
-                case 'leg1':
-                case '2': // VidSrc (Legendado)
-                    urlVideo = ehEpisodio
-                        ? `https://vidsrc.me/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${e}`
-                        : `https://vidsrc.me/embed/movie?tmdb=${tmdbId}`;
-                    break;
-                case 'leg2':
-                case '3': // MultiEmbed (Legendado)
-                    urlVideo = ehEpisodio
-                        ? `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${s}&e=${e}`
-                        : `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1`;
-                    break;
-            }
-
-            iframe.src = urlVideo;
-        }
 
         // =========================================
         // === BLOCO: JS CENAS (NATIVO HTML5) ===
@@ -5542,6 +5380,6 @@ async function abrirDetalhes(id) {
         }
     </script>
     <script src="avatares.js"></script>
-    <script src="player-novo.js?v=2026-12-22.5"></script>
+    <script src="player-novo.js?v=2026-12-22.6"></script>
 </body>
 </html>

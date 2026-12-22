@@ -1524,7 +1524,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = 'teste-2026-12-23.1';
+        const VERSAO_APP = 'teste-2026-12-23.2';
         (function atualizarSozinho() {
             async function conferir() {
                 try {
@@ -2650,7 +2650,7 @@ async function abrirDetalhes(id) {
                     btnAssistirWeb.onclick = () => {
                         pausarTrailerDetalhes();
                         const abrir = (t, e) => window.icinePlayer
-                            ? window.icinePlayer.assistir({ titulo: filme.titulo, original: filme.tituloOriginal, ano: String(filme.ano || '').match(/\d{4}/)?.[0] || '', serie: ehSerie, temporada: t, episodio: e })
+                            ? window.icinePlayer.assistir({ titulo: filme.titulo, original: filme.tituloOriginal, ano: String(filme.ano || '').match(/\d{4}/)?.[0] || '', tmdbId: idTmdb, serie: ehSerie, temporada: t, episodio: e })
                             : alert('O player ainda não carregou. Tente de novo.');
                         if (ehSerie) escolherEpisodio(filme, abrir); else abrir();
                     };

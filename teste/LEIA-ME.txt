@@ -1,3 +1,0 @@
-Versão de TESTE do player (branch player-novo). Endereço: /iCine.com/teste/
-É uma cópia dos arquivos da branch player-novo. Não faz parte do app oficial.
-Ao aprovar: juntar player-novo na main e APAGAR esta pasta teste/.

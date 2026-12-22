@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-22.25">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-22.26">
 </head>
 <body>
 
@@ -634,7 +634,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.25';
+        const VERSAO_APP = '2026-12-22.26';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -1262,24 +1262,29 @@
             { titulo: 'Em alta', params: 'sort_by=popularity.desc&vote_count.gte=100' },
             { titulo: 'Vencedores do Oscar de Melhor Filme', lista: 28 },
             { titulo: 'Maiores notas de todos os tempos', lista: 634 },
-            { titulo: 'Melhores filmes do ano', params: 'primary_release_year=' + _anoAtual + '&sort_by=vote_average.desc&vote_count.gte=150' },
+            { titulo: 'Filmes de alta tensão', params: 'with_genres=53&sort_by=popularity.desc&vote_count.gte=500' },
+            { titulo: 'Pra gelar a espinha', params: 'with_genres=27&sort_by=vote_average.desc&vote_count.gte=800' },
+            { titulo: 'Filmes que são pura adrenalina', params: 'with_genres=28&sort_by=popularity.desc&vote_count.gte=800' },
+            { titulo: 'Campeões de bilheteria', params: 'sort_by=revenue.desc&vote_count.gte=500' },
+            { titulo: 'Autores aclamados', params: 'sort_by=vote_average.desc&vote_count.gte=3000' },
+            { titulo: 'Comédias românticas', params: 'with_genres=35,10749&sort_by=vote_average.desc&vote_count.gte=500' },
+            { titulo: 'Dramas policiais', params: 'with_genres=80,18&sort_by=vote_average.desc&vote_count.gte=800' },
+            { titulo: 'Filmes de outro mundo', params: 'with_genres=878&sort_by=vote_average.desc&vote_count.gte=1000' },
+            { titulo: 'Para espíritos aventureiros', params: 'with_genres=12&sort_by=popularity.desc&vote_count.gte=800' },
+            { titulo: 'Para assistir em família', params: 'with_genres=10751&certification_country=BR&certification.lte=12&sort_by=popularity.desc&vote_count.gte=300' },
             { titulo: 'Cinema brasileiro em destaque', params: 'with_origin_country=BR&sort_by=vote_average.desc&vote_count.gte=80' },
             { titulo: 'Joias escondidas', params: 'sort_by=vote_average.desc&vote_count.gte=300&vote_count.lte=2500&vote_average.gte=7.8' },
-            { titulo: 'Filmes curtos para hoje à noite', params: 'with_runtime.lte=100&sort_by=vote_average.desc&vote_count.gte=800' },
-            { titulo: 'Para assistir em família', params: 'with_genres=10751&certification_country=BR&certification.lte=12&sort_by=popularity.desc&vote_count.gte=300' },
             { titulo: 'Baseados em fatos reais', params: 'with_keywords=9672&without_genres=99&sort_by=vote_average.desc&vote_count.gte=500' },
-            { titulo: 'Terror mais bem avaliado do ano', params: 'with_genres=27&primary_release_year=' + _anoAtual + '&sort_by=vote_average.desc&vote_count.gte=80' },
-            { titulo: 'Animação para todas as idades', params: 'with_genres=16&sort_by=vote_average.desc&vote_count.gte=800' },
-            { titulo: 'Clássicos essenciais', params: 'primary_release_date.lte=1979-12-31&sort_by=vote_average.desc&vote_count.gte=1500' },
-            { titulo: 'Documentários em destaque', params: 'with_genres=99&sort_by=vote_average.desc&vote_count.gte=200' }
+            { titulo: 'Filmes curtos para hoje à noite', params: 'with_runtime.lte=100&sort_by=vote_average.desc&vote_count.gte=800' }
         ];
         const PRATELEIRAS_SERIES = [
             { titulo: 'Lançamentos', params: 'sort_by=popularity.desc&vote_count.gte=20&first_air_date.gte=' + _data90 },
             { titulo: 'Em alta', params: 'sort_by=popularity.desc&vote_count.gte=100' },
             { titulo: 'Maiores notas de todos os tempos', params: 'sort_by=vote_average.desc&vote_count.gte=1500' },
+            { titulo: 'Séries de alta tensão', params: 'with_genres=9648&sort_by=popularity.desc&vote_count.gte=200' },
+            { titulo: 'Dramas policiais', params: 'with_genres=80&sort_by=vote_average.desc&vote_count.gte=300' },
             { titulo: 'Minisséries para maratonar', params: 'with_type=2&sort_by=vote_average.desc&vote_count.gte=200' },
             { titulo: 'Séries brasileiras em destaque', params: 'with_origin_country=BR&sort_by=popularity.desc&vote_count.gte=10' },
-            { titulo: 'Crime e suspense em destaque', params: 'with_genres=80,9648&sort_by=vote_average.desc&vote_count.gte=300' },
             { titulo: 'Comédias de episódios curtos', params: 'with_genres=35&with_runtime.lte=30&sort_by=popularity.desc&vote_count.gte=100' },
             { titulo: 'Joias escondidas', params: 'sort_by=vote_average.desc&vote_count.gte=200&vote_count.lte=1500&vote_average.gte=8' }
         ];
@@ -1321,14 +1326,19 @@
             const row = document.getElementById('prateleira-' + indice);
             if (!row || prateleirasTipoAtual !== tipo) return;
             try {
-                const url = prat.lista
-                    ? `${URL_BASE}/list/${prat.lista}?api_key=${TMDB_KEY}&language=pt-BR`
-                    : `${URL_BASE}/discover/${tipo}?api_key=${TMDB_KEY}&language=pt-BR&page=1&${prat.params}` + (tipo === 'tv' ? '&without_genres=10767,10763' : '');
-                const dadosBrutos = await (await fetch(url)).json();
-                const dados = prat.lista ? { results: (dadosBrutos.items || []).slice().sort((a, b) => String(b.release_date || '').localeCompare(String(a.release_date || ''))) } : dadosBrutos;
+                let dados;
+                if (prat.lista) {
+                    const dadosBrutos = await (await fetch(`${URL_BASE}/list/${prat.lista}?api_key=${TMDB_KEY}&language=pt-BR`)).json();
+                    dados = { results: (dadosBrutos.items || []).slice().sort((a, b) => String(b.release_date || '').localeCompare(String(a.release_date || ''))) };
+                } else {
+                    const base = `${URL_BASE}/discover/${tipo}?api_key=${TMDB_KEY}&language=pt-BR&${prat.params}` + (tipo === 'tv' ? '&without_genres=10767,10763' : '');
+                    const [pg1, pg2] = await Promise.all([1, 2].map(pg => fetch(`${base}&page=${pg}`).then(r => r.json()).catch(() => ({ results: [] }))));
+                    const vistos = new Set();
+                    dados = { results: [...(pg1.results || []), ...(pg2.results || [])].filter(f => !vistos.has(f.id) && vistos.add(f.id)) };
+                }
                 if (prateleirasTipoAtual !== tipo) return;
                 const idiomasBloqueados = ['hi', 'te', 'ta', 'ml', 'kn', 'bn'];
-                const itens = (dados.results || []).filter(f => f.poster_path && !idiomasBloqueados.includes(f.original_language)).slice(0, 15);
+                const itens = (dados.results || []).filter(f => f.poster_path && !idiomasBloqueados.includes(f.original_language)).slice(0, 30);
                 if (!itens.length) { row.closest('.prateleira').remove(); return; }
                 row.innerHTML = itens.map(f => {
                     const limpo = tipo === 'tv'

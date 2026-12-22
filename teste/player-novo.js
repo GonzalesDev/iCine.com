@@ -1,8 +1,8 @@
-/* iCine Player — a fonte de vídeo é SEMPRE do próprio usuário (link M3U ou servidor Xtream).
+/* iCine Player — a fonte de vídeo é SEMPRE do próprio usuário (link M3U, servidor Xtream ou catálogo Saimo).
    O iCine não traz nenhuma lista, servidor ou embed no código. A fonte fica salva só neste
    aparelho (localStorage) e é configurada uma vez, na engrenagem do topo.
 
-   Uso pelo app:  window.icinePlayer.assistir({ titulo, original, ano, serie, temporada, episodio })  */
+   Uso pelo app:  window.icinePlayer.assistir({ titulo, original, ano, tmdbId, serie, temporada, episodio })  */
 (function () {
   'use strict';
 
@@ -21,8 +21,19 @@
     try { if (f) localStorage.setItem(LS_KEY, JSON.stringify(f)); else localStorage.removeItem(LS_KEY); } catch (e) {}
   }
   var fonte = lerFonte();
-  var catalogo = null;        // {itens:[...], de: assinatura da fonte}
-  var carregando = null;      // promessa em andamento
+  var catalogo = null;        // {itens:[...], de: assinatura da fonte} (M3U / Xtream)
+  var carregando = null;      // promessa em andamento (M3U / Xtream)
+
+  // Cache em memória só para o formato Saimo (fatiado por letra)
+  var saimoCache = novoCacheSaimo('');
+  function novoCacheSaimo(sig) {
+    return { de: sig, indice: null, indiceP: null, filmesLetra: {}, seriesLetra: {}, pedacos: {}, busca: null, fichas: null, extras: {} };
+  }
+  function garantirCacheSaimo(f) {
+    var sig = assinatura(f);
+    if (saimoCache.de !== sig) saimoCache = novoCacheSaimo(sig);
+    return saimoCache;
+  }
 
   // ---------- utilidades ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -43,7 +54,7 @@
     return 'Não consegui acessar a sua fonte. Pode ser endereço errado, servidor fora do ar ou bloqueio de CORS (o servidor não permite ser lido por este site).';
   }
 
-  // ---------- leitura da fonte ----------
+  // ---------- leitura da fonte (M3U / Xtream) ----------
   function classificarM3U(e) {
     var nome = e.nome, grupo = e.grupo || '';
     var ep = nome.match(/^(.*?)[\s._-]*[Ss](\d{1,2})\s*[Ee](\d{1,3})\b/) || nome.match(/^(.*?)[\s._-]+(\d{1,2})x(\d{1,3})\b/);
@@ -110,7 +121,423 @@
     return carregando.p;
   }
 
-  // ---------- busca do título ----------
+  // ---------- leitura da fonte (Formato Saimo) ----------
+  function normalizarBaseSaimo(url) {
+    return String(url || '').trim().replace(/\/indice\.txt(\?.*)?$/i, '').replace(/\/+$/, '') + '/';
+  }
+  function letraDoTitulo(t) {
+    var limpo = String(t || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    if (!limpo) return '#';
+    var c = limpo.charAt(0);
+    return (c >= 'A' && c <= 'Z') ? c : '#';
+  }
+  function letrasCandidatas(titulos) {
+    var saida = [];
+    function add(t) {
+      if (!t) return;
+      var l = letraDoTitulo(t);
+      if (saida.indexOf(l) === -1) saida.push(l);
+      var semArt = String(t).trim().replace(/^(o|a|os|as|um|uma|the|an)\s+/i, '');
+      if (semArt && semArt !== t) {
+        var l2 = letraDoTitulo(semArt);
+        if (saida.indexOf(l2) === -1) saida.push(l2);
+      }
+    }
+    titulos.forEach(add);
+    return saida;
+  }
+  function buscarTextoSaimo(url, opcional) {
+    return fetch(url).then(function (r) {
+      if (opcional && (r.status === 404 || r.status === 403)) return null;
+      if (r.status === 401 || r.status === 403) throw erroFonte('O catálogo recusou o acesso (erro ' + r.status + ').');
+      if (!r.ok) throw erroFonte('Não encontrei o arquivo esperado no catálogo (erro ' + r.status + '). Confira o endereço.');
+      return r.text();
+    });
+  }
+  function parseIndiceSaimo(texto) {
+    var limpo = String(texto || '').replace(/^\uFEFF/, '');
+    if (/^\s*<(!doctype|html)\b/i.test(limpo)) {
+      throw erroFonte('O endereço respondeu com uma página HTML em vez de indice.txt. Confira se é o link da pasta de filmes e séries.');
+    }
+    var linhas = limpo.split(/\r?\n/);
+    var bases = {}, letras = {}, totalFilmes = 0, totalSeries = 0, temBase = false, temLetra = false;
+    linhas.forEach(function (raw) {
+      var l = raw.replace(/\r$/, '');
+      if (!l.trim()) return;
+      // Exceção do formato: no indice.txt a letra # começa com "#\t"
+      if (l.charAt(0) === '#' && l.charAt(1) !== '\t') return;
+      var mb = l.match(/^base:\s*(\d+)\s+(\S+)/i);
+      if (mb) {
+        bases[mb[1]] = mb[2].replace(/\/+$/, '') + '/';
+        temBase = true;
+        return;
+      }
+      var cols = l.split('\t');
+      if (cols.length >= 3) {
+        var letra = cols[0].trim().toUpperCase();
+        var nf = parseInt(cols[1], 10);
+        var ns = parseInt(cols[2], 10);
+        if ((/^[A-Z]$/.test(letra) || letra === '#') && !isNaN(nf) && !isNaN(ns)) {
+          letras[letra] = { filmes: nf, series: ns };
+          totalFilmes += nf;
+          totalSeries += ns;
+          temLetra = true;
+        }
+      }
+    });
+    if (!temBase && !temLetra) {
+      throw erroFonte('O endereço respondeu, mas o arquivo indice.txt não está no Formato Saimo.');
+    }
+    return { bases: bases, letras: letras, totalFilmes: totalFilmes, totalSeries: totalSeries };
+  }
+  function resolverUrlSaimo(ref, bases) {
+    var r = String(ref || '').trim();
+    if (!r) return null;
+    if (/^https?:\/\//i.test(r)) return r;
+    var m = r.match(/^(\d+):(.+)$/);
+    if (!m) return null;
+    var base = bases[m[1]];
+    if (!base) return null;
+    var resto = m[2].trim().replace(/^\/+/, '');
+    if (!resto) return null;
+    var idxQ = resto.search(/[?#]/);
+    var caminho = idxQ > -1 ? resto.slice(0, idxQ) : resto;
+    var sufixo = idxQ > -1 ? resto.slice(idxQ) : '';
+    var ultimo = caminho.split('/').pop() || '';
+    if (ultimo.indexOf('.') === -1) caminho += '.mp4';
+    return base + caminho + sufixo;
+  }
+  function rotuloVersaoSaimo(v) {
+    if (v === 'dub') return 'Dublado';
+    if (v === 'leg') return 'Legendado';
+    return v ? v.toUpperCase() : 'Fonte';
+  }
+  function expandirFontesSaimo(fontesStr, bases, versao) {
+    var baseRot = rotuloVersaoSaimo(versao);
+    var urls = String(fontesStr || '').split(',').map(function (s) { return resolverUrlSaimo(s, bases); }).filter(Boolean);
+    return urls.map(function (u, idx) {
+      return { url: u, versao: versao || '', rotulo: idx === 0 ? baseRot : (baseRot + ' (opção ' + (idx + 1) + ')') };
+    });
+  }
+  function ordenarFontesSaimo(lista) {
+    var pesoVersao = function (v) { return v === 'dub' ? 0 : (v === 'leg' ? 1 : 2); };
+    var emHttps = location.protocol === 'https:';
+    return lista.map(function (it, idx) { return { it: it, idx: idx }; }).sort(function (a, b) {
+      var pa = pesoVersao(a.it.versao), pb = pesoVersao(b.it.versao);
+      if (pa !== pb) return pa - pb;
+      if (emHttps) {
+        var ha = /^https:\/\//i.test(a.it.url) ? 0 : 1;
+        var hb = /^https:\/\//i.test(b.it.url) ? 0 : 1;
+        if (ha !== hb) return ha - hb;
+      }
+      return a.idx - b.idx;
+    }).map(function (x) { return x.it; });
+  }
+  function parseFilmesLetraSaimo(texto, bases) {
+    var linhas = String(texto || '').replace(/^\uFEFF/, '').split(/\r?\n/), saida = [];
+    linhas.forEach(function (l) {
+      l = l.replace(/\r$/, '');
+      if (!l.trim() || l.trim().charAt(0) === '#') return;
+      var cols = l.split('\t');
+      var titulo = (cols[0] || '').trim();
+      if (!titulo || cols.length < 2) return;
+      var fontes = [];
+      for (var i = 1; i < cols.length; i++) {
+        var c = cols[i].trim();
+        var eq = c.indexOf('=');
+        if (eq < 1) continue;
+        var ver = c.slice(0, eq).trim().toLowerCase();
+        var listaF = expandirFontesSaimo(c.slice(eq + 1), bases, ver);
+        fontes = fontes.concat(listaF);
+      }
+      if (!fontes.length) return;
+      var mAno = titulo.match(/\(((?:19|20)\d{2})\)/);
+      saida.push({ nome: titulo, norm: normalizar(titulo), ano: mAno ? mAno[1] : '', fontes: ordenarFontesSaimo(fontes) });
+    });
+    return saida;
+  }
+  function parseSeriesLetraSaimo(texto) {
+    var linhas = String(texto || '').replace(/^\uFEFF/, '').split(/\r?\n/), saida = [];
+    linhas.forEach(function (l) {
+      l = l.replace(/\r$/, '');
+      if (!l.trim() || l.trim().charAt(0) === '#') return;
+      var cols = l.split('\t');
+      var titulo = (cols[0] || '').trim();
+      var ano = (cols[1] || '').trim();
+      var pedaco = (cols[2] || '').trim();
+      if (!titulo || pedaco === '') return;
+      saida.push({ nome: titulo, norm: normalizar(titulo), ano: ano, pedaco: pedaco });
+    });
+    return saida;
+  }
+  function parsePedacoSerieSaimo(texto, bases) {
+    var linhas = String(texto || '').replace(/^\uFEFF/, '').split(/\r?\n/), blocos = [], atual = null;
+    linhas.forEach(function (l) {
+      l = l.replace(/\r$/, '');
+      if (!l.trim() || l.trim().charAt(0) === '#') return;
+      if (l.charAt(0) === '@') {
+        var cols = l.slice(1).split('\t');
+        var titulo = (cols[0] || '').trim();
+        atual = { nome: titulo, norm: normalizar(titulo), ano: (cols[1] || '').trim(), tmdbId: (cols[2] || '').trim(), eps: [] };
+        blocos.push(atual);
+        return;
+      }
+      if (!atual) return;
+      var c = l.split('\t');
+      if (c.length < 4) return;
+      var t = parseInt(c[0], 10), e = parseInt(c[1], 10);
+      if (isNaN(t) || isNaN(e)) return;
+      var ver = (c[2] || '').trim().toLowerCase();
+      var fontes = expandirFontesSaimo(c[3], bases, ver);
+      if (fontes.length) atual.eps.push({ t: t, e: e, versao: ver, fontes: fontes });
+    });
+    return blocos;
+  }
+
+  function carregarIndiceSaimo(f) {
+    var cache = garantirCacheSaimo(f);
+    if (cache.indice) return Promise.resolve(cache.indice);
+    if (cache.indiceP) return cache.indiceP;
+    var baseUrl = normalizarBaseSaimo(f.url);
+    cache.indiceP = buscarTextoSaimo(baseUrl + 'indice.txt', false).then(function (txt) {
+      var idx = parseIndiceSaimo(txt);
+      cache.indice = idx;
+      cache.indiceP = null;
+      return idx;
+    }, function (e) {
+      cache.indiceP = null;
+      throw (e && e.amigavel ? e : erroFonte(explicarFalha(e, baseUrl + 'indice.txt')));
+    });
+    return cache.indiceP;
+  }
+  function carregarFilmesLetraSaimo(f, letra, bases) {
+    var cache = garantirCacheSaimo(f);
+    if (cache.filmesLetra[letra]) return Promise.resolve(cache.filmesLetra[letra]);
+    var url = normalizarBaseSaimo(f.url) + 'filmes-' + encodeURIComponent(letra) + '.txt';
+    return buscarTextoSaimo(url, true).then(function (txt) {
+      var lista = txt ? parseFilmesLetraSaimo(txt, bases) : [];
+      cache.filmesLetra[letra] = lista;
+      return lista;
+    }).catch(function () { return []; });
+  }
+  function carregarSeriesLetraSaimo(f, letra) {
+    var cache = garantirCacheSaimo(f);
+    if (cache.seriesLetra[letra]) return Promise.resolve(cache.seriesLetra[letra]);
+    var url = normalizarBaseSaimo(f.url) + 'series-' + encodeURIComponent(letra) + '.txt';
+    return buscarTextoSaimo(url, true).then(function (txt) {
+      var lista = txt ? parseSeriesLetraSaimo(txt) : [];
+      cache.seriesLetra[letra] = lista;
+      return lista;
+    }).catch(function () { return []; });
+  }
+  function carregarPedacoSaimo(f, letra, pedaco, bases) {
+    var cache = garantirCacheSaimo(f);
+    var chave = letra + '-' + pedaco;
+    if (cache.pedacos[chave]) return Promise.resolve(cache.pedacos[chave]);
+    var url = normalizarBaseSaimo(f.url) + 'series-' + encodeURIComponent(letra) + '-' + encodeURIComponent(pedaco) + '.txt';
+    return buscarTextoSaimo(url, true).then(function (txt) {
+      var blocos = txt ? parsePedacoSerieSaimo(txt, bases) : [];
+      cache.pedacos[chave] = blocos;
+      return blocos;
+    }).catch(function () { return []; });
+  }
+  function carregarBuscaSaimo(f) {
+    var cache = garantirCacheSaimo(f);
+    if (cache.busca !== null) return Promise.resolve(cache.busca);
+    return buscarTextoSaimo(normalizarBaseSaimo(f.url) + 'busca.txt', true).then(function (txt) {
+      var itens = [];
+      if (txt) {
+        txt.replace(/^\uFEFF/, '').split(/\r?\n/).forEach(function (l) {
+          l = l.replace(/\r$/, '');
+          if (!l.trim() || l.trim().charAt(0) === '#') return;
+          var c = l.split('\t');
+          if (c.length < 3) return;
+          itens.push({ nome: c[0].trim(), norm: normalizar(c[0]), tipo: c[1].trim().toLowerCase(), letra: c[2].trim().toUpperCase(), ano: (c[3] || '').trim() });
+        });
+      }
+      cache.busca = itens;
+      return itens;
+    }).catch(function () { cache.busca = []; return []; });
+  }
+  function carregarFichasSaimo(f) {
+    var cache = garantirCacheSaimo(f);
+    if (cache.fichas !== null) return Promise.resolve(cache.fichas);
+    return buscarTextoSaimo(normalizarBaseSaimo(f.url) + 'fichas.txt', true).then(function (txt) {
+      var mapa = {};
+      if (txt) {
+        txt.replace(/^\uFEFF/, '').split(/\r?\n/).forEach(function (l) {
+          l = l.replace(/\r$/, '');
+          if (!l.trim() || l.trim().charAt(0) === '#' || /^capa:/i.test(l)) return;
+          var c = l.split('\t');
+          if (c.length < 3) return;
+          var tipo = c[0].trim().toLowerCase(), titulo = c[1].trim(), id = c[2].trim();
+          if ((tipo === 'f' || tipo === 's') && titulo && id) mapa[tipo + ':' + id] = titulo;
+        });
+      }
+      cache.fichas = mapa;
+      return mapa;
+    }).catch(function () { cache.fichas = {}; return {}; });
+  }
+  function carregarExtraSaimo(f, caminho, bases) {
+    var cache = garantirCacheSaimo(f);
+    if (cache.extras[caminho] !== undefined) return Promise.resolve(cache.extras[caminho]);
+    return buscarTextoSaimo(normalizarBaseSaimo(f.url) + caminho, true).then(function (txt) {
+      var blocos = txt ? parsePedacoSerieSaimo(txt, bases) : [];
+      cache.extras[caminho] = blocos;
+      return blocos;
+    }).catch(function () { cache.extras[caminho] = []; return []; });
+  }
+
+  function pontuarSaimoItem(item, ano) {
+    var p = 0;
+    if (ano && item.ano) p += (Math.abs(+item.ano - +ano) <= 1 ? 5 : -10);
+    return p;
+  }
+  function escolherFilmesSaimo(lista, alvos, ano, tituloExato) {
+    var encontrados = lista.filter(function (it) {
+      if (tituloExato && it.nome === tituloExato) return true;
+      return alvos.indexOf(it.norm) > -1;
+    }).map(function (it) {
+      var p = pontuarSaimoItem(it, ano);
+      if (tituloExato && it.nome === tituloExato) p += 20;
+      return { it: it, p: p };
+    }).filter(function (c) { return c.p > -5; }).sort(function (a, b) { return b.p - a.p; });
+
+    var fontes = [], vistas = {};
+    encontrados.forEach(function (c) {
+      c.it.fontes.forEach(function (fn) {
+        if (vistas[fn.url]) return;
+        vistas[fn.url] = true;
+        fontes.push({ nome: c.it.nome, url: fn.url, versao: fn.versao, rotulo: fn.rotulo });
+      });
+    });
+    return ordenarFontesSaimo(fontes);
+  }
+  function buscarFilmeSaimo(f, p, alvos) {
+    return carregarIndiceSaimo(f).then(function (idx) {
+      var letras = letrasCandidatas([p.titulo, p.original]).filter(function (l) { return idx.letras[l] && idx.letras[l].filmes > 0; });
+      return Promise.all(letras.map(function (l) { return carregarFilmesLetraSaimo(f, l, idx.bases); })).then(function (listas) {
+        var todos = [].concat.apply([], listas);
+        var res = escolherFilmesSaimo(todos, alvos, p.ano, null);
+        if (res.length) return res;
+
+        // Fallback 1: busca.txt para achar filmes em outra letra
+        return carregarBuscaSaimo(f).then(function (busca) {
+          var letrasExtra = [];
+          busca.forEach(function (b) {
+            if (b.tipo !== 'f') return;
+            if (alvos.indexOf(b.norm) > -1 && letras.indexOf(b.letra) === -1 && letrasExtra.indexOf(b.letra) === -1) {
+              letrasExtra.push(b.letra);
+            }
+          });
+          if (!letrasExtra.length) return [];
+          return Promise.all(letrasExtra.map(function (l) { return carregarFilmesLetraSaimo(f, l, idx.bases); })).then(function (ls) {
+            return escolherFilmesSaimo([].concat.apply([], ls), alvos, p.ano, null);
+          });
+        }).then(function (resBusca) {
+          if (resBusca.length || !p.tmdbId) return resBusca;
+          // Fallback 2: fichas.txt por TMDB ID (quando disponível)
+          return carregarFichasSaimo(f).then(function (fichas) {
+            var tituloExato = fichas['f:' + p.tmdbId];
+            if (!tituloExato) return [];
+            var l = letraDoTitulo(tituloExato);
+            return carregarFilmesLetraSaimo(f, l, idx.bases).then(function (lista) {
+              return escolherFilmesSaimo(lista, alvos, p.ano, tituloExato);
+            });
+          });
+        });
+      });
+    });
+  }
+
+  function extrairFontesEpisodioBlocos(blocos, serieAlvo, t, e) {
+    var candidatas = blocos.filter(function (b) {
+      if (serieAlvo.tmdbId && b.tmdbId && String(b.tmdbId) === String(serieAlvo.tmdbId)) return true;
+      if (serieAlvo.nomeExato && b.nome === serieAlvo.nomeExato && (!serieAlvo.ano || !b.ano || b.ano === serieAlvo.ano)) return true;
+      return serieAlvo.alvos.indexOf(b.norm) > -1 && (!serieAlvo.ano || !b.ano || Math.abs(+b.ano - +serieAlvo.ano) <= 1);
+    });
+    var fontes = [], vistas = {};
+    candidatas.forEach(function (b) {
+      b.eps.forEach(function (ep) {
+        if (ep.t !== t || ep.e !== e) return;
+        ep.fontes.forEach(function (fn) {
+          if (vistas[fn.url]) return;
+          vistas[fn.url] = true;
+          fontes.push({ nome: b.nome + ' T' + t + 'E' + e, url: fn.url, versao: fn.versao, rotulo: fn.rotulo });
+        });
+      });
+    });
+    return ordenarFontesSaimo(fontes);
+  }
+  function buscarEpisodioSaimo(f, p, alvos) {
+    var t = +p.temporada, e = +p.episodio;
+    return carregarIndiceSaimo(f).then(function (idx) {
+      function procurarNasLetras(letras, tituloExato) {
+        var validas = letras.filter(function (l) { return idx.letras[l] && idx.letras[l].series > 0; });
+        if (!validas.length) return Promise.resolve([]);
+        return Promise.all(validas.map(function (l) {
+          return carregarSeriesLetraSaimo(f, l).then(function (lista) {
+            return lista.map(function (s) { s.letra = l; return s; });
+          });
+        })).then(function (listas) {
+          var todas = [].concat.apply([], listas);
+          var candidatas = todas.filter(function (s) {
+            if (tituloExato && s.nome === tituloExato) return true;
+            return alvos.indexOf(s.norm) > -1;
+          }).map(function (s) {
+            var pt = pontuarSaimoItem(s, p.ano);
+            if (tituloExato && s.nome === tituloExato) pt += 20;
+            return { s: s, p: pt };
+          }).filter(function (c) { return c.p > -5; }).sort(function (a, b) { return b.p - a.p; }).slice(0, 3);
+
+          if (!candidatas.length) return [];
+          return Promise.all(candidatas.map(function (c) {
+            return carregarPedacoSaimo(f, c.s.letra, c.s.pedaco, idx.bases).then(function (blocos) {
+              return extrairFontesEpisodioBlocos(blocos, { nomeExato: c.s.nome, ano: c.s.ano || p.ano, alvos: alvos, tmdbId: p.tmdbId }, t, e);
+            });
+          })).then(function (resListas) {
+            var juntas = [].concat.apply([], resListas), unicas = [], vistas = {};
+            juntas.forEach(function (it) { if (!vistas[it.url]) { vistas[it.url] = true; unicas.push(it); } });
+            return ordenarFontesSaimo(unicas);
+          });
+        });
+      }
+
+      var letrasIniciais = letrasCandidatas([p.titulo, p.original]);
+      return procurarNasLetras(letrasIniciais, null).then(function (res) {
+        if (res.length) return res;
+        // Fallback 1: busca.txt
+        return carregarBuscaSaimo(f).then(function (busca) {
+          var extras = [];
+          busca.forEach(function (b) {
+            if (b.tipo !== 's') return;
+            if (alvos.indexOf(b.norm) > -1 && letrasIniciais.indexOf(b.letra) === -1 && extras.indexOf(b.letra) === -1) extras.push(b.letra);
+          });
+          return procurarNasLetras(extras, null);
+        });
+      }).then(function (resBusca) {
+        if (resBusca.length || !p.tmdbId) return resBusca;
+        // Fallback 2: fichas.txt por TMDB ID
+        return carregarFichasSaimo(f).then(function (fichas) {
+          var tituloExato = fichas['s:' + p.tmdbId];
+          if (!tituloExato) return [];
+          return procurarNasLetras([letraDoTitulo(tituloExato)], tituloExato);
+        });
+      }).then(function (resFichas) {
+        if (resFichas.length) return resFichas;
+        // Fallback 3: animes e doramas em arquivo próprio (redeflix/links-*.txt)
+        return Promise.all([
+          carregarExtraSaimo(f, 'redeflix/links-animes.txt', idx.bases),
+          carregarExtraSaimo(f, 'redeflix/links-doramas.txt', idx.bases)
+        ]).then(function (extras) {
+          var blocos = extras[0].concat(extras[1]);
+          return extrairFontesEpisodioBlocos(blocos, { nomeExato: null, ano: p.ano, alvos: alvos, tmdbId: p.tmdbId }, t, e);
+        });
+      });
+    });
+  }
+
+  // ---------- busca do título (M3U / Xtream) ----------
   function pontuar(it, ano) {
     var n = (it.nome + ' ' + (it.grupo || '')).toLowerCase(), p = 0;
     if (/dublad|dual|\bdub\b|pt-?br|nacional/.test(n)) p += 4;
@@ -212,34 +639,75 @@
   function fecharCfg() { cfg.classList.remove('aberto'); }
 
   function abrirCfg() { cfg.classList.add('aberto'); telaCfg(); }
+  function nomeTipoFonte(t) {
+    if (t === 'm3u') return 'lista M3U';
+    if (t === 'xtream') return 'servidor Xtream';
+    return 'catálogo Saimo';
+  }
   function telaCfg(msg) {
     var f = fonte;
     folha.innerHTML =
       '<h3>Fonte de vídeo</h3>' +
       '<p>O iCine é um player: ele não traz nenhuma lista. Conecte a sua fonte uma vez e o botão “Assistir Online” passa a tocar direto. Ela fica salva só neste aparelho.</p>' +
-      '<label>Tipo</label><select class="icp-campo" id="icp-tipo"><option value="m3u">Link M3U (.m3u / .m3u8)</option><option value="xtream">Servidor Xtream</option></select>' +
+      '<label>Tipo</label><select class="icp-campo" id="icp-tipo">' +
+        '<option value="m3u">Link M3U (.m3u / .m3u8)</option>' +
+        '<option value="xtream">Servidor Xtream</option>' +
+        '<option value="saimo">Catálogo Saimo (filmes e séries)</option>' +
+      '</select>' +
       '<div id="icp-m3u"><label>Link da lista</label><input class="icp-campo" id="icp-url" placeholder="https://exemplo.com/lista.m3u" inputmode="url" autocapitalize="off" autocorrect="off"></div>' +
       '<div id="icp-xt" style="display:none"><label>Endereço do servidor</label><input class="icp-campo" id="icp-srv" placeholder="https://servidor.exemplo.com:porta" inputmode="url" autocapitalize="off" autocorrect="off">' +
       '<label>Usuário</label><input class="icp-campo" id="icp-usr" autocapitalize="off" autocorrect="off"><label>Senha</label><input class="icp-campo" id="icp-pwd" type="password"></div>' +
-      (msg ? '<div class="icp-msg ' + msg.t + '">' + esc(msg.m) + '</div>' : (f ? '<div class="icp-msg info">Fonte atual: ' + (f.tipo === 'm3u' ? 'lista M3U' : 'servidor Xtream') + '.</div>' : '')) +
+      '<div id="icp-saimo" style="display:none"><label>Endereço da lista de filmes e séries</label><input class="icp-campo" id="icp-saimo-url" placeholder="https://seu-site/filmes/" inputmode="url" autocapitalize="off" autocorrect="off">' +
+      '<small style="display:block;margin-top:6px">Endereço da pasta que contém o arquivo indice.txt.</small></div>' +
+      (msg ? '<div class="icp-msg ' + msg.t + '">' + esc(msg.m) + '</div>' : (f ? '<div class="icp-msg info">Fonte atual: ' + nomeTipoFonte(f.tipo) + '.</div>' : '')) +
       '<div class="icp-linha"><button class="icp-b roxo" id="icp-salvar">Salvar e testar</button><button class="icp-b" id="icp-fechar-cfg">Fechar</button></div>' +
       (f ? '<div class="icp-linha"><button class="icp-b perigo" id="icp-remover">Remover fonte</button></div>' : '');
     var tipo = folha.querySelector('#icp-tipo');
-    function mostrar() { folha.querySelector('#icp-m3u').style.display = tipo.value === 'm3u' ? '' : 'none'; folha.querySelector('#icp-xt').style.display = tipo.value === 'xtream' ? '' : 'none'; }
-    if (f) { tipo.value = f.tipo; folha.querySelector('#icp-url').value = f.url || ''; folha.querySelector('#icp-srv').value = f.servidor || ''; folha.querySelector('#icp-usr').value = f.usuario || ''; folha.querySelector('#icp-pwd').value = f.senha || ''; }
+    function mostrar() {
+      folha.querySelector('#icp-m3u').style.display = tipo.value === 'm3u' ? '' : 'none';
+      folha.querySelector('#icp-xt').style.display = tipo.value === 'xtream' ? '' : 'none';
+      folha.querySelector('#icp-saimo').style.display = tipo.value === 'saimo' ? '' : 'none';
+    }
+    if (f) {
+      tipo.value = f.tipo;
+      folha.querySelector('#icp-url').value = f.tipo === 'm3u' ? (f.url || '') : '';
+      folha.querySelector('#icp-saimo-url').value = f.tipo === 'saimo' ? (f.url || '') : '';
+      folha.querySelector('#icp-srv').value = f.servidor || '';
+      folha.querySelector('#icp-usr').value = f.usuario || '';
+      folha.querySelector('#icp-pwd').value = f.senha || '';
+    }
     mostrar(); tipo.onchange = mostrar;
     folha.querySelector('#icp-fechar-cfg').onclick = fecharCfg;
     var rem = folha.querySelector('#icp-remover');
-    if (rem) rem.onclick = function () { if (!confirm('Remover a fonte deste aparelho?')) return; fonte = null; catalogo = null; gravarFonte(null); telaCfg({ t: 'info', m: 'Fonte removida.' }); };
+    if (rem) rem.onclick = function () {
+      if (!confirm('Remover a fonte deste aparelho?')) return;
+      fonte = null; catalogo = null; carregando = null; saimoCache = novoCacheSaimo('');
+      gravarFonte(null);
+      telaCfg({ t: 'info', m: 'Fonte removida.' });
+    };
     folha.querySelector('#icp-salvar').onclick = function () {
       var nova = { tipo: tipo.value };
       if (nova.tipo === 'm3u') nova.url = folha.querySelector('#icp-url').value.trim();
+      else if (nova.tipo === 'saimo') nova.url = folha.querySelector('#icp-saimo-url').value.trim();
       else { nova.servidor = folha.querySelector('#icp-srv').value.trim().replace(/\/+$/, ''); nova.usuario = folha.querySelector('#icp-usr').value.trim(); nova.senha = folha.querySelector('#icp-pwd').value; }
       var end = nova.url || nova.servidor;
       if (!end || !/^https?:\/\//i.test(end)) { telaCfg({ t: 'erro', m: 'Digite o endereço completo, começando com https:// (ou http://).' }); return; }
       if (nova.tipo === 'xtream' && (!nova.usuario || !nova.senha)) { telaCfg({ t: 'erro', m: 'Preencha usuário e senha do servidor.' }); return; }
+      if (nova.tipo === 'saimo') nova.url = normalizarBaseSaimo(nova.url);
+
       var btn = folha.querySelector('#icp-salvar'); btn.disabled = true; btn.textContent = 'Testando…';
-      catalogo = null; carregando = null;
+      catalogo = null; carregando = null; saimoCache = novoCacheSaimo('');
+
+      if (nova.tipo === 'saimo') {
+        carregarIndiceSaimo(nova).then(function (idx) {
+          var filmes = idx.totalFilmes, series = idx.totalSeries;
+          if (!filmes && !series) { telaCfg({ t: 'erro', m: 'O indice.txt respondeu, mas não encontrei filmes nem séries listados nele.' }); return; }
+          fonte = nova; gravarFonte(nova);
+          telaCfg({ t: 'ok', m: 'Fonte conectada: ' + filmes.toLocaleString('pt-BR') + (filmes === 1 ? ' filme' : ' filmes') + ' e ' + series.toLocaleString('pt-BR') + (series === 1 ? ' série' : ' séries') + ' encontrados. Pronto — é só usar o “Assistir Online”.' });
+        }).catch(function (e) { telaCfg({ t: 'erro', m: e.message }); });
+        return;
+      }
+
       carregarCatalogo(nova).then(function (itens) {
         var filmes = itens.filter(function (i) { return i.tipo === 'movie'; }).length;
         var series = itens.filter(function (i) { return i.tipo === 'serie'; }).length + new Set(itens.filter(function (i) { return i.tipo === 'ep'; }).map(function (i) { return i.serieNorm; })).size;
@@ -257,7 +725,7 @@
     '<video id="icp-video" controls playsinline webkit-playsinline preload="auto"></video>' +
     '<div id="icp-topo"><button class="icp-ic" id="icp-voltar" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' +
     '<div id="icp-titulo"></div>' +
-    '<button class="icp-ic" id="icp-faixas" aria-label="Legenda e áudio" style="display:none">CC</button>' +
+    '<button class="icp-ic" id="icp-faixas" aria-label="Opções de vídeo, legenda e áudio" style="display:none">CC</button>' +
     '<button class="icp-ic" id="icp-cast" aria-label="Transmitir para a TV" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2h-6"/><path d="M3 12a8 8 0 018 8M3 16a4 4 0 014 4"/><circle cx="3.5" cy="19.5" r=".8"/></svg></button>' +
     '<button class="icp-ic" id="icp-tela" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>' +
     '<div id="icp-menu"></div><div id="icp-estado"></div>';
@@ -288,7 +756,7 @@
     btnFaixas.style.display = 'none'; menu.classList.remove('aberto');
   }
   function fechar() {
-    sessao++; limparVideo(); pl.classList.remove('aberto'); estado.style.display = 'none';
+    sessao++; limparVideo(); fila = []; pl.classList.remove('aberto'); estado.style.display = 'none';
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
     try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
     document.body.style.overflow = '';
@@ -319,18 +787,38 @@
     perguntar();
   };
 
-  // legenda e áudio
+  // versões/fontes, áudio e legenda
   function montarMenu() {
     var h = '', tt = [].slice.call(video.textTracks || []).filter(function (t) { return t.kind === 'subtitles' || t.kind === 'captions'; });
     var hl = hls && hls.subtitleTracks && hls.subtitleTracks.length ? hls.subtitleTracks : null;
     var au = hls && hls.audioTracks && hls.audioTracks.length > 1 ? hls.audioTracks : null;
-    if (!tt.length && !hl && !au) { btnFaixas.style.display = 'none'; return; }
+    var temFontes = fila.length > 1;
+    if (!tt.length && !hl && !au && !temFontes) { btnFaixas.style.display = 'none'; return; }
     btnFaixas.style.display = '';
+    btnFaixas.textContent = (tt.length || hl || au) ? 'CC' : ((fila[idxFila] && fila[idxFila].rotulo) ? fila[idxFila].rotulo.split(' ')[0] : 'Fonte');
+    if (temFontes) {
+      h += '<h4>Versão / Fonte</h4>';
+      fila.forEach(function (it, i) {
+        var label = it.rotulo || it.nome || ('Opção ' + (i + 1));
+        h += '<button data-src="' + i + '" class="' + (i === idxFila ? 'sel' : '') + '">' + esc(label) + '</button>';
+      });
+    }
     if (au) { h += '<h4>Áudio</h4>'; au.forEach(function (a, i) { h += '<button data-au="' + i + '" class="' + (hls.audioTrack === i ? 'sel' : '') + '">' + esc(a.name || a.lang || 'Faixa ' + (i + 1)) + '</button>'; }); }
-    h += '<h4>Legenda</h4><button data-leg="-1">Desligada</button>';
-    if (hl) hl.forEach(function (s, i) { h += '<button data-leg="h' + i + '" class="' + (hls.subtitleTrack === i ? 'sel' : '') + '">' + esc(s.name || s.lang || 'Legenda ' + (i + 1)) + '</button>'; });
-    else tt.forEach(function (t, i) { h += '<button data-leg="t' + i + '" class="' + (t.mode === 'showing' ? 'sel' : '') + '">' + esc(t.label || t.language || 'Legenda ' + (i + 1)) + '</button>'; });
+    if (hl || tt.length) {
+      h += '<h4>Legenda</h4><button data-leg="-1">Desligada</button>';
+      if (hl) hl.forEach(function (s, i) { h += '<button data-leg="h' + i + '" class="' + (hls.subtitleTrack === i ? 'sel' : '') + '">' + esc(s.name || s.lang || 'Legenda ' + (i + 1)) + '</button>'; });
+      else tt.forEach(function (t, i) { h += '<button data-leg="t' + i + '" class="' + (t.mode === 'showing' ? 'sel' : '') + '">' + esc(t.label || t.language || 'Legenda ' + (i + 1)) + '</button>'; });
+    }
     menu.innerHTML = h;
+    menu.querySelectorAll('[data-src]').forEach(function (b) {
+      b.onclick = function () {
+        var novoIdx = +b.dataset.src;
+        menu.classList.remove('aberto');
+        if (novoIdx === idxFila) return;
+        var tempo = video.currentTime || 0;
+        tocar(fila, novoIdx, sessao, tempo);
+      };
+    });
     menu.querySelectorAll('[data-au]').forEach(function (b) { b.onclick = function () { hls.audioTrack = +b.dataset.au; montarMenu(); }; });
     menu.querySelectorAll('[data-leg]').forEach(function (b) {
       b.onclick = function () {
@@ -346,18 +834,36 @@
   if (video.textTracks && video.textTracks.addEventListener) video.textTracks.addEventListener('addtrack', montarMenu);
 
   // reprodução com tentativa de outras versões
-  function tocar(lista, i, minhaSessao) {
+  function tocar(lista, i, minhaSessao, tempoInicial, teveBloqueioHttp) {
     if (minhaSessao !== sessao) return;
-    if (i >= lista.length) { falha('Achei o título na sua fonte, mas ele não tocou. O link pode ter expirado, o servidor estar fora do ar ou o formato (ex.: MKV) não ser aceito neste aparelho.'); return; }
+    if (i >= lista.length) {
+      if (teveBloqueioHttp) {
+        falha('O vídeo da sua fonte usa http:// e o iCine abre em https://. O navegador bloqueia essa mistura. Peça ao provedor um endereço https://.');
+      } else {
+        falha('Achei o título na sua fonte, mas ele não tocou. O link pode ter expirado, o servidor estar fora do ar ou o formato (ex.: MKV) não ser aceito neste aparelho.');
+      }
+      return;
+    }
     var url = lista[i].url; urlAtual = url; idxFila = i;
-    if (/^http:\/\//i.test(url) && location.protocol === 'https:') { falha('O vídeo da sua fonte usa http:// e o iCine abre em https://. O navegador bloqueia essa mistura. Peça ao provedor um endereço https://.'); return; }
-    status(i === 0 ? 'Carregando…' : 'Tentando outra versão…', true);
+    if (/^http:\/\//i.test(url) && location.protocol === 'https:') {
+      tocar(lista, i + 1, minhaSessao, tempoInicial, true);
+      return;
+    }
+    var rot = lista[i].rotulo ? (' (' + lista[i].rotulo + ')') : '';
+    status((i === 0 ? 'Carregando' : 'Tentando outra versão') + rot + '…', true);
     limparVideo();
-    var passou = false;
-    var proximo = function () { if (minhaSessao !== sessao || passou) return; passou = true; tocar(lista, i + 1, minhaSessao); };
+    var passou = false, pulouTempo = false;
+    var proximo = function () { if (minhaSessao !== sessao || passou) return; passou = true; tocar(lista, i + 1, minhaSessao, tempoInicial, teveBloqueioHttp); };
+    var aplicarTempo = function () {
+      if (pulouTempo || !tempoInicial || tempoInicial < 2) return;
+      pulouTempo = true;
+      try { video.currentTime = tempoInicial; } catch (e) {}
+    };
     var comeco = function () { if (minhaSessao !== sessao) return; passou = true; estado.style.display = 'none'; mostrarTopo(); montarMenu(); };
     video.onerror = function () { if (minhaSessao !== sessao) return; if (!passou) proximo(); else if (video.error) falha('A reprodução parou por um erro (a fonte pode ter caído). Tente de novo.'); };
-    video.onplaying = comeco; video.oncanplay = function () { video.play().catch(function () {}); };
+    video.onloadedmetadata = aplicarTempo;
+    video.onplaying = comeco;
+    video.oncanplay = function () { aplicarTempo(); video.play().catch(function () {}); };
     var ehHls = /\.m3u8($|\?)/i.test(url);
     var nativo = video.canPlayType('application/vnd.apple.mpegurl');
     if (ehHls && !nativo) {
@@ -366,7 +872,7 @@
         if (!Hls.isSupported()) { proximo(); return; }
         hls = new Hls({ enableWebVTT: true, enableCEA708Captions: true });
         hls.on(Hls.Events.ERROR, function (ev, d) { if (d && d.fatal && !passou) proximo(); else if (d && d.fatal) falha('A reprodução parou por um erro (a fonte pode ter caído). Tente de novo.'); });
-        hls.on(Hls.Events.MANIFEST_PARSED, function () { video.play().catch(function () {}); });
+        hls.on(Hls.Events.MANIFEST_PARSED, function () { aplicarTempo(); video.play().catch(function () {}); });
         hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, montarMenu); hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, montarMenu);
         hls.loadSource(url); hls.attachMedia(video);
       }).catch(function () { falha('Não consegui carregar o motor de vídeo (hls.js). Confira sua internet.'); });
@@ -390,23 +896,35 @@
     }
     status('Procurando “' + p.titulo + '” na sua fonte…', true);
     var alvos = [normalizar(p.titulo), normalizar(p.original)].filter(function (x, i, a) { return x && a.indexOf(x) === i; });
-    carregarCatalogo(fonte).then(function (itens) {
-      if (s !== sessao) return;
-      if (p.serie) return urlsEpisodio(fonte, itens, alvos, +p.temporada, +p.episodio);
-      return candidatosFilme(itens, alvos, p.ano);
-    }).then(function (lista) {
+    var buscaPromise;
+    if (fonte.tipo === 'saimo') {
+      buscaPromise = p.serie ? buscarEpisodioSaimo(fonte, p, alvos) : buscarFilmeSaimo(fonte, p, alvos);
+    } else {
+      buscaPromise = carregarCatalogo(fonte).then(function (itens) {
+        if (s !== sessao) return;
+        if (p.serie) return urlsEpisodio(fonte, itens, alvos, +p.temporada, +p.episodio);
+        return candidatosFilme(itens, alvos, p.ano);
+      });
+    }
+    buscaPromise.then(function (lista) {
       if (s !== sessao || lista === undefined) return;
       if (!lista.length) {
         falha('Não encontrei “' + p.titulo + '”' + (p.serie ? ' (T' + p.temporada + ' E' + p.episodio + ')' : '') + ' na sua fonte. Confira se ela tem esse título.',
           '<button class="icp-b" id="icp-e-cfg">Ver minha fonte</button>');
         return;
       }
-      fila = lista; tocar(lista, 0, s);
+      fila = lista; tocar(lista, 0, s, 0, false);
     }).catch(function (e) {
       if (s !== sessao) return;
       falha(e && e.amigavel ? e.message : explicarFalha(e, fonte.url || fonte.servidor), '<button class="icp-b" id="icp-e-cfg">Ver minha fonte</button>');
     });
   }
 
-  window.icinePlayer = { assistir: assistir, configurar: abrirCfg, _normalizar: normalizar, _parseM3U: parseM3U };
+  window.icinePlayer = {
+    assistir: assistir,
+    configurar: abrirCfg,
+    _normalizar: normalizar,
+    _parseM3U: parseM3U,
+    _parseIndiceSaimo: parseIndiceSaimo
+  };
 })();

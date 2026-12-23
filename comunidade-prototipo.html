@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iCine — Comunidade (protótipo)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#05060f;color:#f3f4f6;font-family:Inter,system-ui,sans-serif;padding:1rem 1rem 5rem;max-width:900px;margin-inline:auto}
+h2{font-size:1.3rem}h3{font-size:1.05rem;margin:0 0 .8rem}.secao{margin-bottom:2.2rem}
+.amigos{display:flex;gap:1.1rem;overflow-x:auto;padding:.4rem .1rem;scrollbar-width:none}
+.amigo{display:flex;flex-direction:column;align-items:center;gap:.35rem;font-size:.78rem;flex:0 0 auto}
+.amigo img{width:60px;height:60px;border-radius:50%;object-fit:cover;outline:3px solid #ec4899;outline-offset:2px}
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:.9rem;margin-bottom:1rem}
+.topo{display:flex;gap:.7rem;align-items:center;margin-bottom:.6rem}.topo img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.nome{font-weight:700}.quando{font-size:.8rem;opacity:.65}.linhas{display:flex;flex-direction:column;gap:.3rem;font-size:.93rem;margin-bottom:.7rem}
+.capas{display:flex;gap:.6rem}.capas img{width:86px;height:129px;object-fit:cover;border-radius:12px}
+.pessoas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.compat{color:#ec4899;font-weight:600;font-size:.83rem}
+.mini{display:flex;gap:.45rem;margin:.7rem 0}.mini img{width:44px;height:66px;object-fit:cover;border-radius:8px}
+button{width:100%;padding:.65rem;border:0;border-radius:12px;background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;font-weight:700;cursor:pointer}
+.aval{display:flex;gap:.9rem}.aval>img{width:74px;height:111px;border-radius:12px;object-fit:cover}
+.nota{display:inline-block;background:rgba(236,72,153,.15);color:#f9a8d4;border-radius:999px;padding:.15rem .6rem;font-weight:700;font-size:.85rem;margin:.3rem 0}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem}
+.pl .card{padding:.7rem}.pl img{width:100%;height:150px;object-fit:cover;border-radius:12px}
+</style></head><body>
+<h2>Comunidade iCine</h2>
+<div class="secao"><h3>Seus amigos</h3><div class="amigos" id="amigos"></div></div>
+<div class="secao"><h3>Atividade dos amigos</h3><div id="atividade"></div></div>
+<div class="secao"><h3>Pessoas com gosto parecido</h3><div class="pessoas" id="pessoas"></div></div>
+<div class="secao"><h3>Avaliações em destaque</h3><div id="avaliacoes"></div></div>
+<div class="secao"><h3>Playlists da comunidade</h3><div class="pl" id="playlists"></div></div>
+<script>
+const P=p=>'https://image.tmdb.org/t/p/w342'+p;
+const filmes={duna:'/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg',matrix:'/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg',interestelar:'/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',parasita:'/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg',coringa:'/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg',pulp:'/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg',clube:'/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',senhor:'/rCzpDGLbOoPwLjy3OAm5NUPOTrC.jpg'};
+const av=n=>'https://i.pravatar.cc/120?img='+n;
+const amigos=[['rafa_cine',12],['biafilmes',47],['leo.wav',33],['gabi',45],['pedro.h',15]];
+document.getElementById('amigos').innerHTML=amigos.map(a=>`<div class="amigo"><img src="${av(a[1])}"><span>@${a[0]}</span></div>`).join('');
+const ativ=[
+ ['rafa_cine',12,'há 2 h',['assistiu e avaliou <b>Duna: Parte Dois</b> com 9/10','quer assistir <b>Parasita</b>'],[filmes.duna,filmes.parasita]],
+ ['biafilmes',47,'há 5 h',['assistiu e avaliou <b>Interestelar</b> com 10/10','criou a playlist <b>Chorar no sofá</b>'],[filmes.interestelar]],
+ ['leo.wav',33,'ontem',['assistiu <b>Matrix</b>','assistiu e avaliou <b>Pulp Fiction</b> com 8/10','quer assistir <b>Clube da Luta</b>'],[filmes.matrix,filmes.pulp,filmes.clube]]];
+document.getElementById('atividade').innerHTML=ativ.map(a=>`<div class="card"><div class="topo"><img src="${av(a[1])}"><div><div class="nome">@${a[0]}</div><div class="quando">${a[2]}</div></div></div><div class="linhas">${a[3].map(l=>`<div>${l}</div>`).join('')}</div><div class="capas">${a[4].map(c=>`<img src="${P(c)}">`).join('')}</div></div>`).join('');
+const pessoas=[['cine.thiago',59,91,27,[filmes.duna,filmes.matrix,filmes.clube,filmes.pulp]],['mariassistiu',44,87,19,[filmes.parasita,filmes.interestelar,filmes.coringa]],['joao.frames',68,84,15,[filmes.senhor,filmes.duna,filmes.matrix]]];
+document.getElementById('pessoas').innerHTML=pessoas.map(p=>`<div class="card"><div class="topo"><img src="${av(p[1])}"><div><div class="nome">@${p[0]}</div><div class="compat">${p[2]}% de compatibilidade · ${p[3]} filmes em comum</div></div></div><div class="mini">${p[4].map(c=>`<img src="${P(c)}">`).join('')}</div><button>Adicionar amigo</button></div>`).join('');
+const avals=[['biafilmes',47,filmes.interestelar,'Interestelar',10,'Chorei igual criança. O final amarra tudo de um jeito que eu não esperava.'],['rafa_cine',12,filmes.duna,'Duna: Parte Dois',9,'Som e imagem absurdos. Vale cada minuto no cinema.']];
+document.getElementById('avaliacoes').innerHTML=avals.map(a=>`<div class="card aval"><img src="${P(a[2])}"><div><div class="nome">@${a[0]}</div><div>${a[3]}</div><span class="nota">${a[4]}/10</span><div>${a[5]}</div></div></div>`).join('');
+const pls=[['Bons de Guerra',filmes.duna,'12 filmes · você viu 58%'],['Terror pra não dormir',filmes.coringa,'20 filmes · você viu 35%'],['Clássicos obrigatórios',filmes.pulp,'30 filmes · você viu 73%']];
+document.getElementById('playlists').innerHTML=pls.map(p=>`<div class="card"><img src="${P(p[1])}"><div class="nome" style="margin-top:.5rem">${p[0]}</div><div class="quando">${p[2]}</div></div>`).join('');
+</script></body></html>

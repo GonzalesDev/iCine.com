@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.15">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.16">
 </head>
 <body>
 
@@ -273,7 +273,14 @@
                 <button type="button" class="tipo-conteudo-btn ativo" data-feed="atividade" aria-pressed="true">Atividade</button>
                 <button type="button" class="tipo-conteudo-btn" data-feed="avaliacoes" aria-pressed="false">Avaliações</button>
             </div>
-            <div id="feed-atividade"><div id="lista-atividade" class="aval-lista"></div></div>
+            <div id="feed-atividade">
+                <div class="ativ-estilos" role="group" aria-label="Estilo dos cards (protótipo)">
+                    <button type="button" data-estilo="1" class="ativo">Estilo 1</button>
+                    <button type="button" data-estilo="2">Estilo 2</button>
+                    <button type="button" data-estilo="3">Estilo 3</button>
+                </div>
+                <div id="lista-atividade" class="aval-lista estilo-1"></div>
+            </div>
             <div id="feed-playlists" hidden>
                 <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom: 1.5rem;">Descobre as playlists mais populares partilhadas pelos cinéfilos de todo o mundo.</p>
                 <div id="comunidade-grid" class="comunidade-grid"></div>
@@ -732,7 +739,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.15';
+        const VERSAO_APP = '2026-12-23.16';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -740,11 +747,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.15').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.16').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.15').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.16').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -909,7 +916,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.15'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.16'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -3844,10 +3851,15 @@ async function abrirDetalhes(id) {
             else carregarComunidade();
         }
 
+        document.querySelectorAll('.ativ-estilos button').forEach(b => b.onclick = () => {
+            document.querySelectorAll('.ativ-estilos button').forEach(x => x.classList.toggle('ativo', x === b));
+            document.getElementById('lista-atividade').className = 'aval-lista estilo-' + b.dataset.estilo;
+        });
         async function carregarAtividade() {
             const lista = document.getElementById('lista-atividade');
             lista.innerHTML = '<p class="empty-msg">Carregando atividade...</p>';
-            const ids = [usuarioAtual.id, ...listaAmigos.map(a => a.user_id)];
+            const ids = listaAmigos.map(a => a.user_id);
+            if (!ids.length) { lista.innerHTML = '<p class="empty-msg">Adicione amigos para ver a atividade deles aqui.</p>'; return; }
             const [aval, filmes, pls] = await Promise.all([
                 supabaseClient.from('avaliacoes').select('*').in('user_id', ids).order('created_at', { ascending: false }).limit(60),
                 supabaseClient.from('meus_filmes').select('*').in('user_id', ids).limit(120),
@@ -3873,7 +3885,8 @@ async function abrirDetalhes(id) {
             lista.innerHTML = grupos.map(g => {
                 const nome = nomes.get(g.user) || 'cinefilo';
                 const capas = g.itens.filter(i => i.capa).slice(0, 4).map(i => `<img src="${escaparHTML(i.capa)}" alt="" loading="lazy">`).join('');
-                return `<article class="aval-item ativ-item">
+                const capaGrande = (g.itens.find(i => i.capa) || {}).capa || '';
+                return `<article class="aval-item ativ-item">${capaGrande ? `<div class="ativ-fundo" style="background-image:url('${escaparHTML(capaGrande)}')"></div>` : ''}
                     <div class="aval-usuario" data-perfil="${g.user}">${avatarHTML(nome, fotosPerfis.get(g.user))}
                     <div><div class="aval-nome">@${escaparHTML(nome)}${g.user === usuarioAtual.id ? '<span class="aval-eu">Você</span>' : ''}</div>
                     <div class="aval-quando">${tempoRelativo(g.quando)}</div></div></div>
@@ -3940,7 +3953,7 @@ async function abrirDetalhes(id) {
                             <div class="aval-barra" aria-hidden="true">${barra}</div>
                         </div>
                     </div>
-                    ${a.comentario ? (ehMinha || listaJaAssisti.some(f => String(f.tmdb_id || f.id).replace('tv:', '') === String(a.tmdb_id)) ? `<div class="aval-comentario">${escaparHTML(a.comentario)}</div>` : `<button type="button" class="aval-spoiler">Comentário oculto para não dar spoiler. Toque para revelar.</button><div class="aval-comentario" hidden>${escaparHTML(a.comentario)}</div>`) : ''}
+                    ${a.comentario ? `<div class="aval-comentario">${escaparHTML(a.comentario)}</div>` : ''}
                     <div class="aval-rodape">
                         <button type="button" class="aval-like${cur.eu ? ' curtiu' : ''}" data-id="${a.id}" aria-pressed="${cur.eu}" aria-label="Curtir avaliação"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z"/></svg><span class="aval-like-n">${cur.total}</span></button>
                     </div>
@@ -4075,7 +4088,7 @@ async function abrirDetalhes(id) {
                             <button type="button" class="aval-acao excluir" data-id="${a.id}" aria-label="Excluir minha avaliação" title="Excluir"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>
                         </div>` : ''}
                     </div>
-                    ${a.comentario ? (ehMinha || listaJaAssisti.some(f => String(f.tmdb_id || f.id).replace('tv:', '') === String(a.tmdb_id)) ? `<div class="aval-comentario">${escaparHTML(a.comentario)}</div>` : `<button type="button" class="aval-spoiler">Comentário oculto para não dar spoiler. Toque para revelar.</button><div class="aval-comentario" hidden>${escaparHTML(a.comentario)}</div>`) : ''}
+                    ${a.comentario ? `<div class="aval-comentario">${escaparHTML(a.comentario)}</div>` : ''}
                     <div class="aval-nota">
                         <div class="aval-nota-esq"><div class="aval-estrelas" aria-label="Nota ${a.nota} de 10">${estrelasHTML(a.nota)}</div><b>${a.nota}/10</b></div>
                         <button type="button" class="aval-like${cur.eu ? ' curtiu' : ''}" data-id="${a.id}" aria-pressed="${cur.eu}" aria-label="Curtir avaliação">${ICONE_CORACAO}<span class="aval-like-n">${cur.total}</span></button>

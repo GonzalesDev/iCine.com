@@ -3834,10 +3834,6 @@ async function abrirDetalhes(id) {
             return new Date(iso).toLocaleDateString('pt-BR');
         }
 
-        document.getElementById('toggle-feed').addEventListener('click', (e) => {
-            const btn = e.target.closest('.tipo-conteudo-btn'); if (!btn || btn.dataset.feed === feedAtual) return;
-            feedAtual = btn.dataset.feed;
-            document.querySelectorAll('#toggle-feed .tipo-conteudo-btn').forEach(b => { const on = b === btn; b.classList.toggle('ativo', on); b.setAttribute('aria-pressed', on); });
             carregarFeedAtual();
         });
 

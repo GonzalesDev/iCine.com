@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.4">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.5">
 </head>
 <body>
 
@@ -28,8 +28,8 @@
             <div class="landing-topo"><span class="logo landing-topo-logo">iCine</span><button type="button" class="landing-btn-secundario landing-topo-entrar" onclick="irParaLogin(true)">Entrar</button></div>
             <div class="landing-hero">
                 <h1 class="logo landing-logo">iCine</h1>
-                <p class="landing-frase">Todo o seu cinema,<br>num lugar só.</p>
-                <p class="landing-sub">Listas, notas, resenhas, Top 10 dos streamings e os próximos lançamentos — o diário de filmes e séries feito pra quem ama cinema.</p>
+                <p class="landing-frase">Descubra. Organize.<br>Assista. Compartilhe.</p>
+                <p class="landing-sub">A rede social e o diário de quem ama cinema: suas listas, suas notas, seus amigos — e o play a um toque.</p>
                 <div class="landing-botoes">
                     <button type="button" class="landing-btn-principal" onclick="irParaLogin(false)">Criar conta grátis</button>
                     <button type="button" class="landing-btn-secundario" onclick="irParaLogin(true)">Entrar</button>
@@ -46,23 +46,49 @@
             </div>
             <div class="landing-secao">
                 <div class="landing-secao-texto">
-                    <h2>Descubra o que assistir hoje</h2>
-                    <p>Top 10 de cada streaming e grupos temáticos estilo Netflix: lançamentos, mais bem avaliados, terror, comédia romântica e muito mais. Filmes e séries, com um toque.</p>
+                    <h2>Achou. Tocou. Assistiu.</h2>
+                    <p>Nada de ficar pulando de aplicativo em aplicativo. No iCine você descobre o filme, vê onde ele está e aperta o play — tudo na mesma tela, no celular ou espelhando pra TV.</p>
                 </div>
-                <div class="landing-top10" id="landing-top10"></div>
+                <div class="landing-player"><div class="landing-player-tela" id="landing-player-tela"><span class="landing-play"></span></div><div class="landing-player-barra"><span></span></div></div>
             </div>
             <div class="landing-secao invertida">
                 <div class="landing-secao-texto">
-                    <h2>Em breve nos cinemas</h2>
-                    <p>Os filmes que vão estrear, mês a mês, com data certinha. Você nunca mais perde uma estreia que queria ver.</p>
+                    <h2>Não sabe o que ver? Gira a roleta.</h2>
+                    <p>Aquela meia hora rolando catálogo acabou. A roleta do iCine escolhe por você — do seu gosto, do seu humor, na hora. É só girar e dar play.</p>
                 </div>
-                <div class="landing-fileira" id="landing-fileira"></div>
+                <div class="landing-roleta-wrap"><div class="landing-roleta" id="landing-roleta"></div><span class="landing-roleta-centro">GIRAR</span></div>
+            </div>
+            <div class="landing-secao">
+                <div class="landing-secao-texto">
+                    <h2>Seu cinema, organizado do seu jeito</h2>
+                    <p>Quero assistir, assistidos, favoritos e playlists só suas. Dê nota, escreva sua resenha e monte seu Top 5. Daqui a um ano, você vai lembrar exatamente o que achou de cada filme.</p>
+                </div>
+                <div class="landing-lista" id="landing-lista"></div>
+            </div>
+            <div class="landing-secao invertida">
+                <div class="landing-secao-texto">
+                    <h2>Cinema é melhor com amigos</h2>
+                    <p>O iCine é uma rede social de quem ama filme: veja o que seus amigos assistiram, leia as resenhas deles, receba recomendações e descubra quem tem o gosto mais parecido com o seu.</p>
+                </div>
+                <div class="landing-feed">
+                    <div class="landing-post"><span class="landing-post-avatar"></span><div><strong>@amiga.cinefila</strong><p>Obra-prima. Chorei no final.</p><span class="landing-estrelas">★★★★★</span></div></div>
+                    <div class="landing-post"><span class="landing-post-avatar outro"></span><div><strong>@pedro.filmes</strong><p>Melhor suspense do ano, fácil.</p><span class="landing-estrelas">★★★★☆</span></div></div>
+                    <div class="landing-compat">Compatibilidade de gosto: <strong>92%</strong></div>
+                </div>
+            </div>
+            <div class="landing-secao">
+                <div class="landing-secao-texto">
+                    <h2>Sempre tem algo novo pra descobrir</h2>
+                    <p>Top 10 de cada streaming e grupos temáticos estilo Netflix: lançamentos, vencedores do Oscar, maiores notas de todos os tempos, terror pra gelar a espinha e muito mais.</p>
+                </div>
+                <div class="landing-top10" id="landing-top10"></div>
             </div>
             <div class="landing-blocos">
-                <div class="landing-bloco"><h3>Suas listas, suas notas</h3><p>Quero assistir, assistidos e playlists do seu jeito, com avaliação, resenha e seu Top 5 no perfil.</p></div>
-                <div class="landing-bloco"><h3>Amigos e compatibilidade</h3><p>Veja o que seus amigos estão assistindo e descubra quem tem o gosto mais parecido com o seu.</p></div>
-                <div class="landing-bloco"><h3>Roleta e Cenas</h3><p>Não sabe o que ver? Gira a roleta. Quer só passar o tempo? Cenas verticais dos seus filmes favoritos.</p></div>
+                <div class="landing-bloco"><h3>Cenas</h3><p>Os momentos mais marcantes dos filmes, em vídeos verticais pra você passar o tempo.</p></div>
+                <div class="landing-bloco"><h3>Em breve nos cinemas</h3><p>As próximas estreias, mês a mês, pra você nunca perder um lançamento.</p></div>
+                <div class="landing-bloco"><h3>Grátis, sem instalar</h3><p>Abre no navegador, adiciona à tela inicial e usa como aplicativo.</p></div>
             </div>
+            <div class="landing-fileira" id="landing-fileira"></div>
             <div class="landing-secao">
                 <div class="landing-secao-texto">
                     <h2>Como funciona</h2>
@@ -713,7 +739,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.4';
+        const VERSAO_APP = '2026-12-23.5';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -897,6 +923,12 @@
                 if (cf1) cf1.innerHTML = populares.slice(5, 9).map(f => `<img src="https://image.tmdb.org/t/p/w185${f.poster_path}" alt="" loading="lazy">`).join('');
                 const cf2 = document.getElementById('landing-celular-fileira2');
                 if (cf2) cf2.innerHTML = populares.slice(9, 13).map(f => `<img src="https://image.tmdb.org/t/p/w185${f.poster_path}" alt="" loading="lazy">`).join('');
+                const tela = document.getElementById('landing-player-tela');
+                if (tela && populares[0] && populares[0].backdrop_path) tela.style.backgroundImage = `linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.55)),url(https://image.tmdb.org/t/p/w780${populares[0].backdrop_path})`;
+                const roleta = document.getElementById('landing-roleta');
+                if (roleta) roleta.innerHTML = populares.slice(0, 8).map((f, i) => `<img src="https://image.tmdb.org/t/p/w185${f.poster_path}" alt="" loading="lazy" style="transform:rotate(${i * 45}deg) translateY(-118px)">`).join('');
+                const lista = document.getElementById('landing-lista');
+                if (lista) lista.innerHTML = populares.slice(2, 5).map((f, i) => `<div class="landing-lista-item"><img src="https://image.tmdb.org/t/p/w185${f.poster_path}" alt="" loading="lazy"><div><strong>${f.title}</strong><span class="landing-estrelas">${'★'.repeat(5 - i)}${'☆'.repeat(i)}</span><small>${i === 0 ? 'Assistido' : i === 1 ? 'Quero assistir' : 'Favoritos'}</small></div></div>`).join('');
                 const top10 = document.getElementById('landing-top10');
                 if (top10) top10.innerHTML = populares.slice(0, 5).map((f, i) => `<div class="landing-top10-item"><span class="landing-numero">${i + 1}</span><img src="https://image.tmdb.org/t/p/w342${f.poster_path}" alt="" loading="lazy"></div>`).join('');
                 const hoje = new Date().toISOString().slice(0, 10);

@@ -1423,3 +1423,30 @@ html.novo #tela-login .login-box { position:relative; z-index:1; margin:2.2rem a
 .landing-rodape { color:var(--text-muted); font-size:.85rem; margin:2.4rem 0 0; position:relative; }
 .login-troca { color:var(--text-muted); font-size:.9rem; margin-top:1rem; }
 .login-link-destaque { color:#c4a5ff; font-weight:700; }
+
+/* Landing v4 marketing */
+.landing-player { background:#111118; border:1px solid rgba(255,255,255,.18); border-radius:20px; padding:10px; box-shadow:0 24px 60px rgba(0,0,0,.55); }
+.landing-player-tela { aspect-ratio:16/9; border-radius:12px; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; }
+.landing-play { width:74px; height:74px; border-radius:50%; background:linear-gradient(135deg,#8b5cf6,#ec4899); position:relative; box-shadow:0 10px 34px rgba(236,72,153,.55); }
+.landing-play::after { content:''; position:absolute; top:50%; left:54%; transform:translate(-50%,-50%); border-left:22px solid #fff; border-top:13px solid transparent; border-bottom:13px solid transparent; }
+.landing-player-barra { height:5px; border-radius:99px; background:rgba(255,255,255,.16); margin-top:12px; overflow:hidden; }
+.landing-player-barra span { display:block; width:42%; height:100%; background:linear-gradient(90deg,#8b5cf6,#ec4899); }
+.landing-roleta-wrap { position:relative; width:330px; height:330px; margin:0 auto; }
+.landing-roleta { position:absolute; inset:0; animation:landingGira 26s linear infinite; }
+.landing-roleta img { position:absolute; top:50%; left:50%; width:64px; height:96px; object-fit:cover; border-radius:8px; margin:-48px 0 0 -32px; box-shadow:0 12px 30px rgba(0,0,0,.55); }
+@keyframes landingGira { to { transform:rotate(360deg); } }
+.landing-roleta-centro { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:92px; height:92px; border-radius:50%; background:linear-gradient(135deg,#8b5cf6,#ec4899); color:#fff; font-weight:800; letter-spacing:.06em; display:flex; align-items:center; justify-content:center; box-shadow:0 14px 40px rgba(139,92,246,.6); }
+.landing-lista { display:flex; flex-direction:column; gap:.8rem; }
+.landing-lista-item { display:flex; gap:1rem; align-items:center; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:.7rem .9rem; }
+.landing-lista-item img { width:46px; height:69px; object-fit:cover; border-radius:7px; }
+.landing-lista-item strong { color:#fff; display:block; font-size:.95rem; }
+.landing-lista-item small { color:var(--text-muted); display:block; margin-top:.15rem; }
+.landing-estrelas { color:#fbbf24; letter-spacing:.14em; font-size:.9rem; }
+.landing-feed { display:flex; flex-direction:column; gap:.8rem; }
+.landing-post { display:flex; gap:.9rem; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:1rem; }
+.landing-post-avatar { flex:0 0 auto; width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#8b5cf6,#ec4899); }
+.landing-post-avatar.outro { background:linear-gradient(135deg,#2563eb,#06b6d4); }
+.landing-post strong { color:#fff; font-size:.92rem; }
+.landing-post p { color:var(--text-muted); font-size:.92rem; margin:.2rem 0 .3rem; }
+.landing-compat { text-align:center; color:var(--text-muted); background:rgba(139,92,246,.16); border:1px solid rgba(167,120,255,.45); border-radius:999px; padding:.65rem 1rem; }
+.landing-compat strong { color:#c4a5ff; }

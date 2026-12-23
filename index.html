@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.20">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.21">
 </head>
 <body>
 
@@ -268,25 +268,29 @@
 
         <div id="aba-comunidade" class="aba">
             <h2><div class="h2-detail" style="background-color: var(--blue);"></div> Comunidade iCine</h2>
-            <div class="tipo-conteudo-toggle" id="toggle-feed" role="group" aria-label="Tipo de feed">
-                <button type="button" class="tipo-conteudo-btn" data-feed="playlists" aria-pressed="false">Playlists</button>
-                <button type="button" class="tipo-conteudo-btn ativo" data-feed="atividade" aria-pressed="true">Atividade</button>
-                <button type="button" class="tipo-conteudo-btn" data-feed="avaliacoes" aria-pressed="false">Avaliações</button>
+            <div id="com-amigos" class="com-secao">
+                <div class="com-cab"><h3>Seus amigos</h3></div>
+                <div id="com-amigos-row" class="com-amigos-row"></div>
             </div>
-            <div id="feed-atividade">
+            <div class="com-secao">
+                <div class="com-cab"><h3>Atividade dos amigos</h3></div>
                 <div id="lista-atividade" class="aval-lista estilo-3"></div>
             </div>
-            <div id="feed-playlists" hidden>
-                <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom: 1.5rem;">Descobre as playlists mais populares partilhadas pelos cinéfilos de todo o mundo.</p>
-                <div id="comunidade-grid" class="comunidade-grid"></div>
+            <div class="com-secao">
+                <div class="com-cab"><h3>Pessoas com gosto parecido</h3></div>
+                <div id="com-pessoas" class="com-pessoas"></div>
             </div>
-            <div id="feed-avaliacoes">
+            <div class="com-secao">
+                <div class="com-cab"><h3>Avaliações em destaque</h3></div>
                 <button type="button" class="aval-compor" id="btn-aval-compor"><span class="aval-compor-mais">+</span> <span class="aval-compor-txt">Assistiu algo? Conte o que achou</span><span class="aval-compor-pilula">Avaliar</span></button>
                 <div id="lista-avaliacoes" class="aval-lista"></div>
             </div>
+            <div class="com-secao">
+                <div class="com-cab"><h3>Playlists da comunidade</h3></div>
+                <div id="comunidade-grid" class="comunidade-grid"></div>
+            </div>
         </div>
 
-        <!-- Roleta: escolha em etapas (tipo → gênero → streaming → nota) e roda de pôsteres "quase infinita" -->
         <div id="aba-roleta" class="aba">
             <div class="rol-tela modo-filtros" id="rol-tela">
                 <!-- ===== Etapas de filtro ===== -->
@@ -734,7 +738,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.20';
+        const VERSAO_APP = '2026-12-23.21';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -742,11 +746,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.20').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.21').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.20').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.21').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -911,7 +915,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.20'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.21'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -3838,12 +3842,50 @@ async function abrirDetalhes(id) {
         });
 
         function carregarFeedAtual() {
-            document.getElementById('feed-atividade').hidden = feedAtual !== 'atividade';
-            document.getElementById('feed-avaliacoes').hidden = feedAtual !== 'avaliacoes';
-            document.getElementById('feed-playlists').hidden = feedAtual !== 'playlists';
-            if (feedAtual === 'atividade') carregarAtividade();
-            else if (feedAtual === 'avaliacoes') carregarAvaliacoes();
-            else carregarComunidade();
+            carregarAmigosRow(); carregarAtividade(); carregarPessoasParecidas(); carregarAvaliacoes(); carregarComunidade();
+        }
+        async function carregarAmigosRow() {
+            const row = document.getElementById('com-amigos-row');
+            if (!listaAmigos.length) await carregarAmigos();
+            document.getElementById('com-amigos').hidden = !listaAmigos.length;
+            row.innerHTML = listaAmigos.map(a => `<button type="button" class="com-amigo" data-perfil="${a.user_id}">${avatarHTML(a.username, a.foto_url)}<span>@${escaparHTML(a.username)}</span></button>`).join('');
+            row.querySelectorAll('[data-perfil]').forEach(el => el.onclick = () => abrirPerfil(el.dataset.perfil));
+        }
+        async function carregarPessoasParecidas() {
+            const caixa = document.getElementById('com-pessoas');
+            const { data: minhas } = await supabaseClient.from('avaliacoes').select('tmdb_id, tipo, nota').eq('user_id', usuarioAtual.id);
+            if (!minhas || minhas.length < 3) { caixa.innerHTML = '<p class="empty-msg">Avalie alguns filmes para encontrarmos pessoas com gosto parecido com o seu.</p>'; return; }
+            const mapa = new Map(minhas.map(a => [a.tipo + ':' + a.tmdb_id, a.nota]));
+            const { data: outras } = await supabaseClient.from('avaliacoes').select('user_id, tmdb_id, tipo, nota, capa').neq('user_id', usuarioAtual.id).limit(1000);
+            const porPessoa = new Map();
+            (outras || []).forEach(a => {
+                const chave = a.tipo + ':' + a.tmdb_id;
+                if (!mapa.has(chave)) return;
+                const e = porPessoa.get(a.user_id) || { comuns: 0, soma: 0, capas: [] };
+                e.comuns++; e.soma += Math.abs(mapa.get(chave) - a.nota);
+                if (a.capa && e.capas.length < 5) e.capas.push(a.capa);
+                porPessoa.set(a.user_id, e);
+            });
+            const amigos = new Set(listaAmigos.map(a => a.user_id));
+            const ranking = [...porPessoa.entries()]
+                .filter(([id, e]) => !amigos.has(id) && e.comuns >= 2)
+                .map(([id, e]) => ({ id, comuns: e.comuns, capas: e.capas, compat: Math.round(100 - (e.soma / e.comuns) * 10) }))
+                .sort((a, b) => b.compat - a.compat || b.comuns - a.comuns).slice(0, 6);
+            if (!ranking.length) { caixa.innerHTML = '<p class="empty-msg">Ainda não achamos ninguém com avaliações em comum. Continue avaliando.</p>'; return; }
+            const { data: perfis } = await supabaseClient.from('perfis').select('user_id, username, foto_url').in('user_id', ranking.map(r => r.id));
+            const nomes = new Map((perfis || []).map(x => [x.user_id, x]));
+            caixa.innerHTML = ranking.map(r => {
+                const perf = nomes.get(r.id) || { username: 'cinefilo' };
+                return `<div class="com-pessoa" data-perfil="${r.id}">
+                    <div class="com-pessoa-topo">${avatarHTML(perf.username, perf.foto_url)}
+                    <div><div class="aval-nome">@${escaparHTML(perf.username)}</div>
+                    <div class="com-compat">${r.compat}% de compatibilidade · ${r.comuns} filmes em comum</div></div></div>
+                    <div class="com-pessoa-capas">${r.capas.map(c => `<img src="${escaparHTML(c)}" alt="" loading="lazy">`).join('')}</div>
+                    <button type="button" class="btn-action btn-add com-adicionar" data-adicionar="${r.id}">Adicionar amigo</button>
+                </div>`;
+            }).join('');
+            caixa.querySelectorAll('[data-adicionar]').forEach(b => b.onclick = async (ev) => { ev.stopPropagation(); await enviarPedido(b.dataset.adicionar); b.textContent = 'Pedido enviado'; b.disabled = true; });
+            caixa.querySelectorAll('[data-perfil]').forEach(el => el.onclick = () => abrirPerfil(el.dataset.perfil));
         }
 
         async function carregarAtividade() {

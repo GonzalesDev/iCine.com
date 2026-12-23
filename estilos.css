@@ -123,3 +123,5 @@
 
 .bib-filtros-btn{padding:.6rem 1.2rem;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-weight:700;cursor:pointer;margin-bottom:1rem}
 #bib-filtros{margin-bottom:.6rem}
+
+.bib .filme{cursor:pointer}

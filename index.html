@@ -17,28 +17,48 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.1">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.2">
 </head>
 <body>
 
     <div id="tela-login">
         <div class="landing">
+            <div class="landing-mosaico" id="landing-mosaico"></div>
+            <div class="landing-veu"></div>
             <div class="landing-hero">
                 <h1 class="logo landing-logo">iCine</h1>
-                <p class="landing-frase">Seu diário de filmes e séries.</p>
-                <p class="landing-sub">Monte suas listas, descubra o que assistir e acompanhe os próximos lançamentos do cinema.</p>
+                <p class="landing-frase">Todo o seu cinema,<br>num lugar só.</p>
+                <p class="landing-sub">Listas, notas, resenhas, Top 10 dos streamings e os próximos lançamentos — o diário de filmes e séries feito pra quem ama cinema.</p>
                 <div class="landing-botoes">
                     <button type="button" class="landing-btn-principal" onclick="irParaLogin(false)">Criar conta grátis</button>
                     <button type="button" class="landing-btn-secundario" onclick="irParaLogin(true)">Entrar</button>
                 </div>
+                <p class="landing-nota">Grátis · Sem instalar nada · Funciona no celular e no computador</p>
+            </div>
+            <div class="landing-secao">
+                <div class="landing-secao-texto">
+                    <h2>Descubra o que assistir hoje</h2>
+                    <p>Top 10 de cada streaming e grupos temáticos estilo Netflix: lançamentos, mais bem avaliados, terror, comédia romântica e muito mais. Filmes e séries, com um toque.</p>
+                </div>
+                <div class="landing-top10" id="landing-top10"></div>
+            </div>
+            <div class="landing-secao invertida">
+                <div class="landing-secao-texto">
+                    <h2>Em breve nos cinemas</h2>
+                    <p>Os filmes que vão estrear, mês a mês, com data certinha. Você nunca mais perde uma estreia que queria ver.</p>
+                </div>
+                <div class="landing-fileira" id="landing-fileira"></div>
             </div>
             <div class="landing-blocos">
-                <div class="landing-bloco"><h3>Suas listas, suas notas</h3><p>Quero assistir, assistidos e playlists do seu jeito, com avaliação e resenha.</p></div>
-                <div class="landing-bloco"><h3>Descubra o que assistir</h3><p>Top 10 de cada streaming e grupos temáticos pra nunca ficar sem ideia.</p></div>
-                <div class="landing-bloco"><h3>Próximos lançamentos</h3><p>Os filmes que vão estrear no cinema, mês a mês, sempre atualizados.</p></div>
+                <div class="landing-bloco"><h3>Suas listas, suas notas</h3><p>Quero assistir, assistidos e playlists do seu jeito, com avaliação, resenha e seu Top 5 no perfil.</p></div>
+                <div class="landing-bloco"><h3>Amigos e compatibilidade</h3><p>Veja o que seus amigos estão assistindo e descubra quem tem o gosto mais parecido com o seu.</p></div>
+                <div class="landing-bloco"><h3>Roleta e Cenas</h3><p>Não sabe o que ver? Gira a roleta. Quer só passar o tempo? Cenas verticais dos seus filmes favoritos.</p></div>
             </div>
-            <h3 class="landing-titulo-fileira">Em breve nos cinemas</h3>
-            <div class="landing-fileira" id="landing-fileira"></div>
+            <div class="landing-final">
+                <h2>Pronto pra começar?</h2>
+                <p>Crie sua conta em menos de um minuto.</p>
+                <button type="button" class="landing-btn-principal" onclick="irParaLogin(false)">Criar conta grátis</button>
+            </div>
         </div>
         <div class="login-box">
             <h1 class="logo" style="margin-bottom: 0.5rem; font-size: 3rem;">iCine</h1>
@@ -652,7 +672,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.1';
+        const VERSAO_APP = '2026-12-23.2';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -827,6 +847,12 @@
             if (!fileira || fileira.dataset.pronta) return;
             fileira.dataset.pronta = '1';
             try {
+                const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
+                const populares = (await rp.json()).results.filter(f => f.poster_path);
+                const mosaico = document.getElementById('landing-mosaico');
+                if (mosaico) mosaico.innerHTML = populares.slice(0, 18).map(f => `<img src="https://image.tmdb.org/t/p/w342${f.poster_path}" alt="" loading="lazy">`).join('');
+                const top10 = document.getElementById('landing-top10');
+                if (top10) top10.innerHTML = populares.slice(0, 5).map((f, i) => `<div class="landing-top10-item"><span class="landing-numero">${i + 1}</span><img src="https://image.tmdb.org/t/p/w342${f.poster_path}" alt="" loading="lazy"></div>`).join('');
                 const hoje = new Date().toISOString().slice(0, 10);
                 const { data } = await supabaseClient.from('radar_curado').select('*').gte('data_estreia', hoje).order('data_estreia', { ascending: true }).limit(12);
                 if (!data || !data.length) return;

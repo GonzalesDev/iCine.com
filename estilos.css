@@ -38,3 +38,8 @@
 .estilo-3 .ativ-capas{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
 .estilo-3 .ativ-capas img{width:100%;height:130px;border-radius:0}
 .estilo-3 .aval-usuario,.estilo-3 .ativ-linhas{padding:.7rem .9rem}
+
+.ativ-capas{gap:.6rem}
+.ativ-capas img{border-radius:10px}
+.estilo-3 .ativ-capas{gap:.6rem;padding:.7rem .9rem 0}
+.estilo-3 .ativ-capas img{border-radius:12px}

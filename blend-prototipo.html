@@ -33,6 +33,18 @@
 <div class="lado"><b>Você deu 10</b><div>Interestelar</div><div>Cidade de Deus</div></div>
 <div class="lado"><b>@biafilmes deu 5</b><div>Interestelar</div><div>Cidade de Deus</div></div>
 </div>
+
+<h2>Top 5 em comum</h2>
+<div class="fileira" id="top5"></div>
+<h2>Gêneros de vocês</h2>
+<div id="generos"></div>
+<h2>Diretores que os dois amam</h2>
+<div class="vs"><div class="lado"><b>Denis Villeneuve</b><div>6 filmes · nota média 9,2</div></div><div class="lado"><b>Christopher Nolan</b><div>5 filmes · nota média 8,8</div></div></div>
+<h2>Quero Assistir dos dois</h2>
+<div class="fileira" id="quero"></div>
+<h2>Quem é mais cinéfilo?</h2>
+<div class="vs"><div class="lado"><b>Você</b><div>214 assistidos</div><div>nota média 8,1</div><div>década favorita: 2010</div></div><div class="lado"><b>@biafilmes</b><div>187 assistidos</div><div>nota média 7,6</div><div>década favorita: 1990</div></div></div>
+<button class="cta" style="background:rgba(255,255,255,.1)">Compartilhar card do Blend</button>
 <button class="cta">Criar lista da noite de filme</button>
 </div></div></main>
 <script>
@@ -41,4 +53,8 @@ const amam=[['Duna: Parte Dois','você 9 · ela 10','/1pdfLvkbY9ohJlCjQH2CZjjYVv
 const juntos=[['A Chegada','ela amou, você não viu','/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg'],['Corra!','você amou, ela não viu','/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg'],['Mad Max','nenhum dos dois viu','/hA2ple9q4qnwxp3hKVNhroipsir.jpg'],['Whiplash','ela amou, você não viu','/7fn624j5lj3xTme2SgiLCeuedmO.jpg']];
 const monta=(id,lista)=>document.getElementById(id).innerHTML=lista.map(f=>`<div class="f"><img src="${P(f[2])}"><div class="t">${f[0]}</div><div class="m">${f[1]}</div></div>`).join('');
 monta('amam',amam);monta('juntos',juntos);
+monta('top5',[['Duna: Parte Dois','Top 5 dos dois','/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg'],['Parasita','Top 5 dos dois','/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg']]);
+monta('quero',[['Pobres Criaturas','na lista dos dois','/kCGlIMHnOm8JPXq3rXM6c5wMxcT.jpg'],['Oppenheimer','na lista dos dois','/8Gxv8gSFCU0XGDykEGv7zR1n2wa.jpg']]);
+const gens=[['Ficção científica',82,64],['Crime',58,71],['Drama',45,78],['Terror',66,22]];
+document.getElementById('generos').innerHTML=gens.map(g=>`<div style="margin:.7rem 0"><div style="display:flex;justify-content:space-between"><span>${g[0]}</span><span style="opacity:.7">você ${g[1]}% · ela ${g[2]}%</span></div><div style="height:8px;background:rgba(255,255,255,.1);border-radius:99px;margin-top:.35rem;overflow:hidden"><div style="height:100%;width:${(g[1]+g[2])/2}%;background:linear-gradient(90deg,#8b5cf6,#ec4899)"></div></div></div>`).join('');
 </script></body></html>

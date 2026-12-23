@@ -120,3 +120,6 @@
 .bib .filme img{width:100%;height:168px;object-fit:cover;border-radius:12px;display:block}
 .bib .filme .t{font-weight:600;font-size:.86rem;margin:.45rem 0 .15rem}
 .bib .filme .m{opacity:.7;font-size:.8rem}.bib .nota{color:#fbbf24;font-weight:700}
+
+.bib-filtros-btn{padding:.6rem 1.2rem;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-weight:700;cursor:pointer;margin-bottom:1rem}
+#bib-filtros{margin-bottom:.6rem}

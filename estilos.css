@@ -1346,3 +1346,24 @@ html.novo .prateleira-row { overflow-y: hidden; overscroll-behavior-x: contain; 
 .chip-tipo { padding: .42rem 1.05rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.38); background: rgba(255,255,255,.04); color: #fff; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s, color .2s, border-color .2s, transform .15s; }
 .chip-tipo.ativo { background: #fff; color: #0a0a10; border-color: #fff; }
 .chip-tipo:active { transform: scale(.96); }
+
+/* Pagina publica (landing) */
+html.novo #tela-login { overflow-y: auto; display: block; }
+.landing { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; padding: 3.2rem 1.2rem 1rem; text-align: center; }
+.landing-logo { font-size: 4rem; margin-bottom: .4rem; }
+.landing-frase { font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: .5rem; }
+.landing-sub { color: var(--text-muted); max-width: 520px; margin: 0 auto 1.6rem; line-height: 1.5; }
+.landing-botoes { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+.landing-btn-principal { background: linear-gradient(135deg,#8b5cf6,#ec4899); color:#fff; border:none; padding:.95rem 1.8rem; border-radius:999px; font-size:1rem; font-weight:700; cursor:pointer; }
+.landing-btn-secundario { background: rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.3); padding:.95rem 1.8rem; border-radius:999px; font-size:1rem; font-weight:600; cursor:pointer; }
+.landing-blocos { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin:2.6rem 0 1rem; text-align:left; }
+.landing-bloco { background: rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:1.2rem; }
+.landing-bloco h3 { color:#fff; font-size:1.05rem; margin-bottom:.45rem; }
+.landing-bloco p { color: var(--text-muted); font-size:.92rem; line-height:1.5; }
+.landing-titulo-fileira { color:#fff; text-align:left; margin:1.8rem 0 .8rem; font-size:1.15rem; }
+.landing-fileira { display:flex; gap:.8rem; overflow-x:auto; padding-bottom:.8rem; scrollbar-width:none; }
+.landing-fileira::-webkit-scrollbar { display:none; }
+.landing-capa { flex:0 0 auto; width:118px; text-align:center; }
+.landing-capa img { width:118px; height:177px; object-fit:cover; border-radius:12px; display:block; }
+.landing-capa span { display:inline-block; margin-top:.45rem; color:#fff; font-size:.8rem; font-weight:600; background:rgba(139,92,246,.35); border:1px solid rgba(167,120,255,.55); padding:.15rem .55rem; border-radius:999px; }
+html.novo #tela-login .login-box { position:relative; z-index:1; margin:2.2rem auto 3.5rem; }

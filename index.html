@@ -3292,7 +3292,7 @@ async function abrirDetalhes(id) {
             const badge = document.getElementById('badge-notificacoes'); if (badge) badge.style.display = 'none';
             let painel = document.getElementById('painel-notificacoes');
             if (!painel) { painel = document.createElement('div'); painel.id = 'painel-notificacoes'; document.body.appendChild(painel); }
-            if (!itens.length) { painel.innerHTML = '<div class="notif-caixa"><b>Notificações</b><p class="empty-msg">Nada por aqui ainda.</p><button class="btn-action" onclick="this.closest('#painel-notificacoes').remove()">Fechar</button></div>'; return; }
+            if (!itens.length) { painel.innerHTML = `<div class="notif-caixa"><b>Notificações</b><p class="empty-msg">Nada por aqui ainda.</p><button class="btn-action" onclick="document.getElementById('painel-notificacoes').remove()">Fechar</button></div>`; return; }
             const { data: perfis } = await supabaseClient.from('perfis').select('user_id, username, foto_url').in('user_id', [...new Set(itens.map(i => i.user))]);
             const nomes = new Map((perfis || []).map(x => [x.user_id, x.username]));
             (perfis || []).forEach(x => fotosPerfis.set(x.user_id, x.foto_url));

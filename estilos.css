@@ -1390,3 +1390,34 @@ html.novo #tela-login .login-box { position:relative; z-index:1; margin:2.2rem a
 .landing-final h2 { color:#fff; font-size:1.9rem; margin-bottom:.5rem; }
 .landing-final p { color:var(--text-muted); margin-bottom:1.4rem; }
 @media (max-width:720px){ .landing-secao{grid-template-columns:1fr} .landing-secao.invertida .landing-secao-texto{order:0} .landing-mosaico{grid-template-columns:repeat(3,1fr)} }
+
+/* Landing v3 */
+.landing-topo { position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center; padding:1.1rem 0; }
+.landing-topo-logo { font-size:1.7rem; }
+.landing-topo-entrar { padding:.55rem 1.3rem; font-size:.92rem; }
+.landing-celular { width:270px; margin:2.6rem auto 0; background:#111118; border:1px solid rgba(255,255,255,.22); border-radius:38px; padding:12px; box-shadow:0 30px 70px rgba(0,0,0,.65), 0 0 0 6px rgba(255,255,255,.04); transform:perspective(900px) rotateX(4deg); }
+.landing-celular-tela { background:linear-gradient(170deg,#1b1435,#0d0d14 55%); border-radius:28px; padding:1rem .9rem .7rem; text-align:left; overflow:hidden; }
+.landing-celular-topo { display:flex; justify-content:space-between; align-items:center; margin-bottom:.9rem; }
+.landing-celular-topo .logo { font-size:1.25rem; }
+.landing-celular-avatar { width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,#8b5cf6,#ec4899); }
+.landing-celular-titulo { color:#fff; font-weight:700; font-size:.85rem; margin:.7rem 0 .45rem; }
+.landing-celular-fileira { display:flex; gap:.45rem; }
+.landing-celular-fileira img { width:calc(25% - .35rem); aspect-ratio:2/3; object-fit:cover; border-radius:7px; }
+.landing-celular-nav { display:flex; justify-content:space-between; margin-top:1rem; padding-top:.65rem; border-top:1px solid rgba(255,255,255,.12); color:var(--text-muted); font-size:.62rem; }
+.landing-celular-nav .ativo { color:#c4a5ff; font-weight:700; }
+.landing-passos { display:flex; flex-direction:column; gap:1rem; }
+.landing-passo { display:flex; gap:1rem; align-items:flex-start; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:1.1rem 1.2rem; }
+.landing-passo > span { flex:0 0 auto; width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#8b5cf6,#ec4899); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; }
+.landing-passo h3 { color:#fff; font-size:1rem; margin-bottom:.3rem; }
+.landing-passo p { color:var(--text-muted); font-size:.92rem; line-height:1.5; }
+.landing-dispositivos { text-align:center; margin:3.4rem 0; position:relative; }
+.landing-dispositivos h2, .landing-faq h2 { color:#fff; font-size:clamp(1.5rem,4vw,2.1rem); margin-bottom:.7rem; }
+.landing-dispositivos p { color:var(--text-muted); max-width:560px; margin:0 auto 1.3rem; line-height:1.6; }
+.landing-chips { display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
+.landing-chips span { color:#fff; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18); padding:.5rem 1.1rem; border-radius:999px; font-size:.9rem; font-weight:600; }
+.landing-faq { max-width:720px; margin:3.4rem auto; text-align:left; position:relative; }
+.landing-faq h2 { text-align:center; margin-bottom:1.4rem; }
+.landing-faq details { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:1rem 1.2rem; margin-bottom:.7rem; }
+.landing-faq summary { color:#fff; font-weight:700; cursor:pointer; }
+.landing-faq details p { color:var(--text-muted); line-height:1.6; margin-top:.6rem; font-size:.95rem; }
+.landing-rodape { color:var(--text-muted); font-size:.85rem; margin:2.4rem 0 0; position:relative; }

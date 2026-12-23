@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.2">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.3">
 </head>
 <body>
 
@@ -25,6 +25,7 @@
         <div class="landing">
             <div class="landing-mosaico" id="landing-mosaico"></div>
             <div class="landing-veu"></div>
+            <div class="landing-topo"><span class="logo landing-topo-logo">iCine</span><button type="button" class="landing-btn-secundario landing-topo-entrar" onclick="irParaLogin(true)">Entrar</button></div>
             <div class="landing-hero">
                 <h1 class="logo landing-logo">iCine</h1>
                 <p class="landing-frase">Todo o seu cinema,<br>num lugar só.</p>
@@ -34,6 +35,14 @@
                     <button type="button" class="landing-btn-secundario" onclick="irParaLogin(true)">Entrar</button>
                 </div>
                 <p class="landing-nota">Grátis · Sem instalar nada · Funciona no celular e no computador</p>
+                <div class="landing-celular"><div class="landing-celular-tela">
+                    <div class="landing-celular-topo"><span class="logo">iCine</span><span class="landing-celular-avatar"></span></div>
+                    <p class="landing-celular-titulo">Em alta</p>
+                    <div class="landing-celular-fileira" id="landing-celular-fileira"></div>
+                    <p class="landing-celular-titulo">Vencedores do Oscar</p>
+                    <div class="landing-celular-fileira" id="landing-celular-fileira2"></div>
+                    <div class="landing-celular-nav"><span>Listas</span><span class="ativo">Explorar</span><span>Cenas</span><span>Roleta</span><span>Feed</span></div>
+                </div></div>
             </div>
             <div class="landing-secao">
                 <div class="landing-secao-texto">
@@ -54,11 +63,35 @@
                 <div class="landing-bloco"><h3>Amigos e compatibilidade</h3><p>Veja o que seus amigos estão assistindo e descubra quem tem o gosto mais parecido com o seu.</p></div>
                 <div class="landing-bloco"><h3>Roleta e Cenas</h3><p>Não sabe o que ver? Gira a roleta. Quer só passar o tempo? Cenas verticais dos seus filmes favoritos.</p></div>
             </div>
+            <div class="landing-secao">
+                <div class="landing-secao-texto">
+                    <h2>Como funciona</h2>
+                    <p>Em três passos você já está usando.</p>
+                </div>
+                <div class="landing-passos">
+                    <div class="landing-passo"><span>1</span><div><h3>Crie sua conta grátis</h3><p>Só e-mail e senha, em menos de um minuto.</p></div></div>
+                    <div class="landing-passo"><span>2</span><div><h3>Monte suas listas</h3><p>Marque o que quer assistir, o que já viu e dê suas notas.</p></div></div>
+                    <div class="landing-passo"><span>3</span><div><h3>Descubra e acompanhe</h3><p>Explore os grupos, siga amigos e fique de olho nas estreias.</p></div></div>
+                </div>
+            </div>
+            <div class="landing-dispositivos">
+                <h2>Funciona onde você estiver</h2>
+                <p>Celular, computador e TV pelo navegador. Adicione à tela inicial e use como aplicativo, sem baixar nada da loja.</p>
+                <div class="landing-chips"><span>iPhone</span><span>Android</span><span>Computador</span><span>Smart TV</span><span>Fire TV</span></div>
+            </div>
+            <div class="landing-faq">
+                <h2>Perguntas frequentes</h2>
+                <details><summary>O iCine é grátis?</summary><p>Sim. Criar conta e usar todas as funções não custa nada.</p></details>
+                <details><summary>Preciso instalar algum aplicativo?</summary><p>Não. O iCine abre no navegador e pode ser adicionado à tela inicial do celular como um app.</p></details>
+                <details><summary>O que eu consigo fazer no iCine?</summary><p>Montar listas de filmes e séries, dar notas e escrever resenhas, descobrir o que assistir pelo Top 10 dos streamings e pelos grupos temáticos, acompanhar os próximos lançamentos do cinema e ver o que seus amigos estão assistindo.</p></details>
+                <details><summary>Minhas listas ficam salvas?</summary><p>Ficam. Tudo fica na sua conta e aparece em qualquer aparelho em que você entrar.</p></details>
+            </div>
             <div class="landing-final">
                 <h2>Pronto pra começar?</h2>
                 <p>Crie sua conta em menos de um minuto.</p>
                 <button type="button" class="landing-btn-principal" onclick="irParaLogin(false)">Criar conta grátis</button>
             </div>
+            <p class="landing-rodape">iCine — seu diário de filmes e séries.</p>
         </div>
         <div class="login-box">
             <h1 class="logo" style="margin-bottom: 0.5rem; font-size: 3rem;">iCine</h1>
@@ -672,7 +705,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.2';
+        const VERSAO_APP = '2026-12-23.3';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -851,6 +884,10 @@
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
                 const mosaico = document.getElementById('landing-mosaico');
                 if (mosaico) mosaico.innerHTML = populares.slice(0, 18).map(f => `<img src="https://image.tmdb.org/t/p/w342${f.poster_path}" alt="" loading="lazy">`).join('');
+                const cf1 = document.getElementById('landing-celular-fileira');
+                if (cf1) cf1.innerHTML = populares.slice(5, 9).map(f => `<img src="https://image.tmdb.org/t/p/w185${f.poster_path}" alt="" loading="lazy">`).join('');
+                const cf2 = document.getElementById('landing-celular-fileira2');
+                if (cf2) cf2.innerHTML = populares.slice(9, 13).map(f => `<img src="https://image.tmdb.org/t/p/w185${f.poster_path}" alt="" loading="lazy">`).join('');
                 const top10 = document.getElementById('landing-top10');
                 if (top10) top10.innerHTML = populares.slice(0, 5).map((f, i) => `<div class="landing-top10-item"><span class="landing-numero">${i + 1}</span><img src="https://image.tmdb.org/t/p/w342${f.poster_path}" alt="" loading="lazy"></div>`).join('');
                 const hoje = new Date().toISOString().slice(0, 10);

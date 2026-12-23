@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.14">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.15">
 </head>
 <body>
 
@@ -145,6 +145,10 @@
             <button id="btn-amigos" class="btn-header-amigos" type="button" aria-label="Amigos" title="Amigos">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.2c3 .2 5 2.3 5 5.3"/></svg>
                 <span id="badge-amigos" class="badge-notif"></span>
+            </button>
+            <button id="btn-notificacoes" class="btn-header-amigos" type="button" aria-label="Notificações" title="Notificações">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 10-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 004 0"/></svg>
+                <span id="badge-notificacoes" class="badge-notif"></span>
             </button>
         </div>
         <button id="btn-sair-acao" class="btn-sair">Sair</button>
@@ -728,7 +732,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.14';
+        const VERSAO_APP = '2026-12-23.15';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -736,11 +740,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.14').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.15').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.14').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.15').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -905,7 +909,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.14'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.15'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -3262,7 +3266,40 @@ async function abrirDetalhes(id) {
                     const it = itens[+card.dataset.i];
                     if (ev.target.closest('.continuar-x')) {
                         try { const m = JSON.parse(localStorage.getItem('icine_progresso_v1') || '{}'); delete m[it.chave]; localStorage.setItem('icine_progresso_v1', JSON.stringify(m)); } catch (e) {}
-                        montarContinuarAssistindo(); return;
+                        montarContinuarAssistindo();
+        async function carregarNotificacoes() {
+            if (!usuarioAtual) return [];
+            const minhas = await supabaseClient.from('avaliacoes').select('id, titulo').eq('user_id', usuarioAtual.id);
+            const ids = (minhas.data || []).map(a => a.id);
+            const titulos = new Map((minhas.data || []).map(a => [a.id, a.titulo]));
+            const itens = [];
+            if (ids.length) {
+                const { data: curtidas } = await supabaseClient.from('avaliacao_curtidas').select('*').in('avaliacao_id', ids).neq('user_id', usuarioAtual.id).order('created_at', { ascending: false }).limit(30);
+                (curtidas || []).forEach(c => itens.push({ user: c.user_id, quando: c.created_at, texto: `curtiu sua avaliação de <b>${escaparHTML(titulos.get(c.avaliacao_id) || '')}</b>` }));
+            }
+            const { data: pedidos } = await supabaseClient.from('amizades').select('*').eq('destinatario_id', usuarioAtual.id).eq('status', 'pendente').order('created_at', { ascending: false }).limit(10);
+            (pedidos || []).forEach(a => itens.push({ user: a.solicitante_id, quando: a.created_at, texto: 'quer ser seu amigo' }));
+            itens.sort((a, b) => new Date(b.quando) - new Date(a.quando));
+            const vistos = +(localStorage.getItem('icine_notif_visto') || 0);
+            const novos = itens.filter(i => new Date(i.quando).getTime() > vistos).length;
+            const badge = document.getElementById('badge-notificacoes');
+            if (badge) { badge.textContent = novos || ''; badge.style.display = novos ? '' : 'none'; }
+            return itens;
+        }
+        document.getElementById('btn-notificacoes').onclick = async () => {
+            const itens = await carregarNotificacoes();
+            localStorage.setItem('icine_notif_visto', Date.now());
+            const badge = document.getElementById('badge-notificacoes'); if (badge) badge.style.display = 'none';
+            let painel = document.getElementById('painel-notificacoes');
+            if (!painel) { painel = document.createElement('div'); painel.id = 'painel-notificacoes'; document.body.appendChild(painel); }
+            if (!itens.length) { painel.innerHTML = '<div class="notif-caixa"><b>Notificações</b><p class="empty-msg">Nada por aqui ainda.</p><button class="btn-action" onclick="this.closest('#painel-notificacoes').remove()">Fechar</button></div>'; return; }
+            const { data: perfis } = await supabaseClient.from('perfis').select('user_id, username, foto_url').in('user_id', [...new Set(itens.map(i => i.user))]);
+            const nomes = new Map((perfis || []).map(x => [x.user_id, x.username]));
+            (perfis || []).forEach(x => fotosPerfis.set(x.user_id, x.foto_url));
+            painel.innerHTML = `<div class="notif-caixa"><b>Notificações</b>${itens.slice(0, 20).map(i => `<div class="notif-item" data-perfil="${i.user}">${avatarHTML(nomes.get(i.user) || 'cinefilo', fotosPerfis.get(i.user))}<div><b>@${escaparHTML(nomes.get(i.user) || 'cinefilo')}</b> ${i.texto}<div class="aval-quando">${tempoRelativo(i.quando)}</div></div></div>`).join('')}<button class="btn-action" onclick="this.closest('#painel-notificacoes').remove()">Fechar</button></div>`;
+            painel.querySelectorAll('[data-perfil]').forEach(el => el.onclick = () => { painel.remove(); abrirPerfil(el.dataset.perfil); });
+        };
+        setTimeout(() => carregarNotificacoes().catch(() => {}), 2500); return;
                     }
                     const player = await carregarPlayer().catch(() => null);
                     if (player) player.assistir({ titulo: it.titulo, original: it.original, ano: it.ano, tmdbId: it.tmdbId, serie: it.serie, temporada: it.temporada, episodio: it.episodio, capa: it.capa, tempo: it.proximo ? 0 : it.tempo });

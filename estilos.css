@@ -15,3 +15,7 @@
 .ativ-capas{display:flex;gap:.5rem}
 .ativ-capas img{width:56px;height:84px;object-fit:cover;border-radius:8px}
 .aval-spoiler{display:block;width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.25);color:inherit;border-radius:10px;padding:.6rem .8rem;font-size:.85rem;cursor:pointer}
+
+#painel-notificacoes{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.notif-caixa{background:var(--bg-card,#111827);width:min(520px,100%);max-height:80vh;overflow:auto;border-radius:18px 18px 0 0;padding:1.1rem;display:flex;flex-direction:column;gap:.8rem}
+.notif-item{display:flex;gap:.7rem;align-items:center;cursor:pointer;font-size:.92rem}

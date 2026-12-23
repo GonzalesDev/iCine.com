@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.3">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.4">
 </head>
 <body>
 
@@ -103,8 +103,16 @@
                     <button type="button" id="btn-ver-senha" class="login-ver-senha" aria-label="Mostrar senha">👁</button>
                 </div>
                 <button id="btn-entrar-acao" class="btn-action btn-add" style="margin-bottom: 0.75rem; padding: 0.85rem; font-size: 1rem;">Entrar</button>
-                <button id="btn-registrar-acao" class="btn-action btn-watched" style="padding: 0.85rem; font-size: 1rem;">Criar Conta Grátis</button>
                 <button type="button" id="btn-esqueci-senha" class="login-link">Esqueci minha senha</button>
+                <p class="login-troca">Ainda não tem conta? <button type="button" id="btn-ir-cadastro" class="login-link login-link-destaque">Criar conta grátis</button></p>
+            </div>
+            <div id="login-modo-cadastro" style="display: none;">
+                <p class="login-ajuda">Preencha seus dados para criar sua conta grátis.</p>
+                <input type="text" id="nome-cadastro" class="login-input" placeholder="Seu nome de usuário (ex.: matheus)" autocomplete="username">
+                <input type="email" id="email-cadastro" class="login-input" placeholder="Seu e-mail" autocomplete="email">
+                <input type="password" id="senha-cadastro" class="login-input" placeholder="Crie uma senha (mínimo 6 caracteres)" autocomplete="new-password">
+                <button id="btn-registrar-acao" class="btn-action btn-add" style="padding: 0.85rem; font-size: 1rem;">Criar minha conta</button>
+                <p class="login-troca">Já tem conta? <button type="button" id="btn-ir-entrar" class="login-link login-link-destaque">Entrar</button></p>
             </div>
             <div id="login-modo-recuperar" style="display: none;">
                 <p class="login-ajuda">Digite o e-mail da sua conta e enviamos um link para você criar uma senha nova.</p>
@@ -705,7 +713,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.3';
+        const VERSAO_APP = '2026-12-23.4';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -871,9 +879,10 @@
 
 
         function irParaLogin(entrar) {
+            if (typeof mostrarModoLogin === 'function') mostrarModoLogin(entrar ? 'entrar' : 'cadastro');
             const caixa = document.querySelector('.login-box');
             if (caixa) caixa.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => { const campo = document.getElementById('email-login'); if (campo) campo.focus({ preventScroll: true }); }, 450);
+            setTimeout(() => { const campo = document.getElementById(entrar ? 'email-login' : 'nome-cadastro'); if (campo) campo.focus({ preventScroll: true }); }, 450);
         }
         async function montarLanding() {
             const fileira = document.getElementById('landing-fileira');
@@ -953,7 +962,7 @@
         }
         function emailValido(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
         function mostrarModoLogin(modo) {
-            ['entrar', 'recuperar', 'nova-senha'].forEach(m => {
+            ['entrar', 'cadastro', 'recuperar', 'nova-senha'].forEach(m => {
                 document.getElementById('login-modo-' + m).style.display = m === modo ? '' : 'none';
             });
             msgLogin('', false);
@@ -985,16 +994,25 @@
         document.getElementById('senha-login').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
         document.getElementById('email-login').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('senha-login').focus(); });
 
+        document.getElementById('btn-ir-cadastro').addEventListener('click', () => mostrarModoLogin('cadastro'));
+        document.getElementById('btn-ir-entrar').addEventListener('click', () => mostrarModoLogin('entrar'));
+
         document.getElementById('btn-registrar-acao').addEventListener('click', async () => {
-            const email = document.getElementById('email-login').value.trim();
-            const senha = document.getElementById('senha-login').value;
+            const nomeBruto = document.getElementById('nome-cadastro').value.trim().toLowerCase().replace('@', '');
+            const username = nomeBruto.replace(/[^a-z0-9_]/g, '');
+            const email = document.getElementById('email-cadastro').value.trim();
+            const senha = document.getElementById('senha-cadastro').value;
+            if (username.length < 3) return msgLogin('Escolha um nome de usuário com pelo menos 3 letras ou números.');
             if (!emailValido(email)) return msgLogin('Digite um e-mail válido para criar a conta.');
             if (senha.length < 6) return msgLogin('A senha precisa ter pelo menos 6 caracteres.');
             msgLogin('Criando sua conta...', true);
             try {
-                const { data, error } = await supabaseClient.auth.signUp({ email, password: senha });
+                const { data, error } = await supabaseClient.auth.signUp({ email, password: senha, options: { data: { username } } });
                 if (error) return msgLogin(traduzirErroAuth(error));
-                if (data && data.session) { msgLogin('Conta criada! Entrando...', true); checarSessao(); }
+                if (data && data.session && data.user) {
+                    await supabaseClient.from('perfis').insert([{ user_id: data.user.id, username }]);
+                    msgLogin('Conta criada! Entrando...', true); checarSessao();
+                }
                 else msgLogin('Conta criada! Enviamos um link de confirmação para o seu e-mail — abra ele e depois toque em Entrar.', true);
             } catch (e) { msgLogin(traduzirErroAuth(e)); }
         });

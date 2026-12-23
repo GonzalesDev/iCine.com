@@ -86,7 +86,7 @@
 .onb-avatares button.sel{outline:3px solid #ec4899;outline-offset:2px}
 
 .btn-match{padding:.55rem 1rem;border:0;border-radius:999px;background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
-#match-overlay{position:fixed;inset:0;z-index:3000;background:#05060f;overflow-y:auto;color:#fff}
+#match-overlay{position:fixed;inset:0;z-index:2400;background:#05060f;overflow-y:auto;color:#fff}
 .match{max-width:520px;margin:0 auto;padding:1.2rem 1.1rem 2rem;text-align:center;position:relative}
 .match h1{font-size:1.5rem;margin:1rem 0 1.1rem}
 .match-fechar{position:absolute;top:1rem;right:1rem;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;cursor:pointer;font-size:1rem}
@@ -106,7 +106,7 @@
 #match-desfazer{padding:.55rem 1.1rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer;font-weight:600}
 #match-desfazer:disabled{opacity:.35}
 
-#bib-overlay{position:fixed;inset:0;z-index:3000;background:#05060f;overflow-y:auto;color:#fff}
+#bib-overlay{position:fixed;inset:0;z-index:2400;background:#05060f;overflow-y:auto;color:#fff}
 .bib{max-width:900px;margin:0 auto;padding:1.2rem 1.1rem 2rem;position:relative}
 .bib h1{font-size:1.6rem;margin:1rem 0 1.1rem}
 .bib .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.8rem;margin-bottom:1.2rem}
@@ -127,7 +127,7 @@
 .bib .filme{cursor:pointer}
 
 .btn-blend{padding:.6rem 1.3rem;border:0;border-radius:999px;background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;font-weight:800;cursor:pointer}
-#blend-overlay{position:fixed;inset:0;z-index:3000;background:#05060f;overflow-y:auto;color:#fff}
+#blend-overlay{position:fixed;inset:0;z-index:2400;background:#05060f;overflow-y:auto;color:#fff}
 .blend{max-width:760px;margin:0 auto;padding:1.2rem 1.1rem 2rem;position:relative}
 .blend h1{font-size:1.6rem;margin:1rem 0 1.2rem}.blend h2{font-size:1.15rem;margin:1.8rem 0 .9rem}
 .blend .dupla{display:flex;align-items:center;gap:1rem;background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(236,72,153,.25));border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:1.3rem}

@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.37">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.38">
 </head>
 <body>
 
@@ -743,7 +743,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.37';
+        const VERSAO_APP = '2026-12-23.38';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -751,11 +751,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.37').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.38').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.37').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.38').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -929,7 +929,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.37'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.38'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -1163,12 +1163,14 @@
         });
 
         // Minhas notas (tabela avaliacoes): aparecem no lugar da nota do TMDB nos cards de "Assistidos"
-        const minhasNotasAval = new Map();
+        const minhasNotasAval = new Map(); const minhasNotasData = new Map();
+        function ordenarAssistidosRecentes(lista, datas) { return [...lista].sort((a,b)=>{ const da=datas.get(String(chaveDaLinha(a)))||'', db=datas.get(String(chaveDaLinha(b)))||''; if(da&&db) return db.localeCompare(da); if(da) return -1; if(db) return 1; return String(b.created_at||'').localeCompare(String(a.created_at||'')); }); }
         async function carregarMinhasNotas() {
             if (!usuarioAtual) return;
-            const { data } = await supabaseClient.from('avaliacoes').select('tmdb_id, tipo, nota').eq('user_id', usuarioAtual.id);
-            minhasNotasAval.clear();
-            (data || []).forEach(a => minhasNotasAval.set(a.tipo === 'serie' ? `tv:${a.tmdb_id}` : String(a.tmdb_id), a.nota));
+            const { data } = await supabaseClient.from('avaliacoes').select('tmdb_id, tipo, nota, created_at').eq('user_id', usuarioAtual.id);
+            minhasNotasAval.clear(); minhasNotasData.clear();
+            (data || []).forEach(a => { const k=a.tipo === 'serie' ? `tv:${a.tmdb_id}` : String(a.tmdb_id); minhasNotasAval.set(k, a.nota); minhasNotasData.set(k, a.created_at||''); });
+            listaJaAssisti = ordenarAssistidosRecentes(listaJaAssisti, minhasNotasData);
             renderizarMinhasListas();
         }
         function renderScoreBadgeAssistido(f) {
@@ -3882,7 +3884,7 @@ async function abrirDetalhes(id) {
         }
         async function carregarPessoasParecidas() {
             const caixa = document.getElementById('com-pessoas');
-            const { data: minhas } = await supabaseClient.from('avaliacoes').select('tmdb_id, tipo, nota').eq('user_id', usuarioAtual.id);
+            const { data: minhas } = await supabaseClient.from('avaliacoes').select('tmdb_id, tipo, nota, created_at').eq('user_id', usuarioAtual.id);
             if (!minhas || minhas.length < 3) { caixa.innerHTML = '<p class="empty-msg">Avalie alguns filmes para encontrarmos pessoas com gosto parecido com o seu.</p>'; return; }
             const mapa = new Map(minhas.map(a => [a.tipo + ':' + a.tmdb_id, a.nota]));
             const { data: outras } = await supabaseClient.from('avaliacoes').select('user_id, tmdb_id, tipo, nota, capa').neq('user_id', usuarioAtual.id).limit(1000);
@@ -5198,7 +5200,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-23.37').then(()=>{
+                carregarScript('avatares.js?v=2026-12-23.38').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });
@@ -5373,6 +5375,7 @@ async function abrirDetalhes(id) {
             document.getElementById('bib-filtros-btn').textContent = bib.genero==='Todos' ? 'Filtros' : 'Filtros · '+bib.genero;
             chips('bib-ordem',['Recentes','Maior nota','Ano','A–Z'],bib.ordem,v=>{bib.ordem=v;bibRender();});
             let lista=listaJaAssisti.filter(f=>(bib.genero==='Todos'||(bib.detalhes[String(chaveDaLinha(f))]?.generos||[]).includes(bib.genero)) && f.titulo.toLowerCase().includes(bib.busca));
+            if (bib.ordem==='Recentes') lista=ordenarAssistidosRecentes(lista, minhasNotasData);
             if (bib.ordem==='Maior nota') lista=[...lista].sort((a,b)=>(minhasNotasAval.get(String(chaveDaLinha(b)))||0)-(minhasNotasAval.get(String(chaveDaLinha(a)))||0));
             if (bib.ordem==='Ano') lista=[...lista].sort((a,b)=>(b.ano||0)-(a.ano||0));
             if (bib.ordem==='A–Z') lista=[...lista].sort((a,b)=>a.titulo.localeCompare(b.titulo));

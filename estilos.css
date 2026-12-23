@@ -57,3 +57,30 @@
 .com-pessoa-capas{display:flex;gap:.45rem;margin-bottom:.8rem}
 .com-pessoa-capas img{width:44px;height:66px;object-fit:cover;border-radius:8px}
 .com-adicionar{width:100%}
+
+#onb-overlay{position:fixed;inset:0;z-index:3000;background:#05060f;overflow-y:auto}
+.onb{max-width:760px;margin:0 auto;padding:1.2rem 1.1rem 2rem;color:#fff}
+.onb h1{font-size:1.55rem;margin:1rem 0 1.1rem}.onb p{margin:0 0 1rem}
+.onb-passos{display:flex;gap:.45rem;margin:1rem 0}.onb-passos span{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.12)}
+.onb-passos span.on{background:linear-gradient(90deg,#8b5cf6,#ec4899)}
+.onb-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:1rem;margin-top:.4rem}
+.onb-filme{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.08);border-radius:16px;padding:.6rem;text-align:center;cursor:pointer;position:relative}
+.onb-filme.sel{border-color:#ec4899}.onb-filme img{width:100%;height:165px;object-fit:cover;border-radius:12px}
+.onb-titulo{font-weight:600;font-size:.87rem;margin:.5rem 0;min-height:2.1em}
+.onb-ordem{position:absolute;top:.45rem;left:.45rem;background:#ec4899;color:#fff;font-weight:800;border-radius:50%;width:28px;height:28px;display:none;align-items:center;justify-content:center}
+.onb-filme.sel .onb-ordem{display:flex}
+.onb-notas{display:flex;gap:.3rem}.onb-notas button{flex:1;padding:.45rem 0;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;cursor:pointer;font-weight:700}
+.onb-notas button.sel{background:#ec4899;border-color:transparent;color:#fff}
+.onb .chips{display:flex;flex-wrap:wrap;gap:.55rem}.onb .chips button{padding:.6rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;color:inherit;cursor:pointer;font-weight:600}
+.onb .chips button.sel{background:#ec4899;border-color:transparent;color:#fff}
+.onb-rodape{position:sticky;bottom:0;padding:1rem 0;background:linear-gradient(transparent,#05060f 35%);display:flex;gap:.7rem}
+.onb-rodape button{flex:1;padding:.9rem;border:0;border-radius:14px;background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;font-weight:800;font-size:1rem;cursor:pointer}
+.onb-rodape button:disabled{opacity:.4}.onb-rodape .voltar{flex:0 0 110px;background:rgba(255,255,255,.1)}
+.onb input[type=text],.onb textarea{width:100%;padding:.85rem;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:inherit;margin:.4rem 0 1rem;font:inherit;box-sizing:border-box}
+.onb label{font-weight:600;font-size:.9rem}
+.onb .resumo{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:1.1rem}
+.onb .resumo .capas{display:flex;gap:.55rem;margin:.7rem 0}.onb .resumo .capas img{width:64px;height:96px;object-fit:cover;border-radius:10px}
+.onb-avatares{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:.8rem}
+.onb-avatares button{padding:0;border:0;background:none;cursor:pointer;border-radius:50%}
+.onb-avatares img{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block}
+.onb-avatares button.sel{outline:3px solid #ec4899;outline-offset:2px}

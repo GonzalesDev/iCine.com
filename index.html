@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.24">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.25">
 </head>
 <body>
 
@@ -743,7 +743,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.24';
+        const VERSAO_APP = '2026-12-23.25';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -751,11 +751,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.24').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.25').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.24').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.25').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -920,7 +920,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.24'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.25'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -954,7 +954,7 @@
                     carregarFilmesDaNuvem();
                     carregarPlaylistsDaNuvem();
                     // Explorar/Top 10 só carregam quando a aba é aberta (ver mudarAba).
-                    verificarPerfil();
+                    verificarPerfil(); verificarOnboarding();
                     carregarPlayerEAtalhos();
                     sincronizarPush();
                     if (abaDoLink && !abaDoLinkUsada) { abaDoLinkUsada = true; if (abaDoLink === 'amigos' || document.getElementById(`aba-${abaDoLink}`)) mudarAba(abaDoLink); }
@@ -3422,6 +3422,7 @@ async function abrirDetalhes(id) {
         async function salvarTop() {
             const dados = { top_filmes: editorTop.listas.filme, top_series: editorTop.listas.serie };
             await salvarNoMeuPerfil(dados);
+            sincronizarFavoritosAssistidos(dados.top_filmes, dados.top_series);
             renderizarPerfil();
         }
         document.getElementById('t5-busca').addEventListener('input', () => { clearTimeout(timerBuscaTop); timerBuscaTop = setTimeout(buscarParaTop, 400); });
@@ -5096,6 +5097,112 @@ async function abrirDetalhes(id) {
             }, true);
 
             window.addEventListener('resize', () => aplicarBottom(parseFloat(dragItem.style.bottom) || BOTTOM_PADRAO));
+        }
+        // ===== Perfil completo na criação da conta + favoritos entram em Assistidos =====
+        async function sincronizarFavoritosAssistidos(topFilmes, topSeries) {
+            try {
+                const itens = [...(topFilmes||[]).map(t=>({...t,tipo:'filme'})), ...(topSeries||[]).map(t=>({...t,tipo:'serie'}))];
+                if (!itens.length || !usuarioAtual) return;
+                const { data: existentes } = await supabaseClient.from('meus_filmes').select('tmdb_id,tipo,grupo').eq('user_id', usuarioAtual.id);
+                const tem = new Set((existentes||[]).map(f=>f.tipo+':'+f.tmdb_id));
+                const novos = itens.filter(t=>!tem.has(t.tipo+':'+t.id)).map(t=>({user_id:usuarioAtual.id,tmdb_id:t.id,tipo:t.tipo,titulo:t.titulo,ano:t.ano||null,nota:null,capa:t.capa||null,sinopse:t.sinopse||null,grupo:'ja'}));
+                if (novos.length) { await supabaseClient.from('meus_filmes').insert(novos); carregarFilmesDaNuvem(); }
+            } catch(e) { console.error('sincronizarFavoritos', e); }
+        }
+        const ONB_GENEROS = ['Ação','Comédia','Drama','Terror','Ficção científica','Romance','Animação','Crime','Suspense','Fantasia','Documentário','Cinema brasileiro'];
+        let onb = null;
+        async function verificarOnboarding() {
+            if (!usuarioAtual || onb) return;
+            const { data: p } = await supabaseClient.from('perfis').select('top_filmes,top_series,foto_url,bio,favoritos').eq('user_id', usuarioAtual.id).maybeSingle();
+            if (!p) return;
+            sincronizarFavoritosAssistidos(p.top_filmes, p.top_series);
+            const completo = (p.top_filmes||[]).length>=5 && (p.top_series||[]).length>=5 && p.foto_url;
+            if (completo) return;
+            onb = { etapa:0, filmes:[], series:[], notas:{}, generos:new Set(), avatar:p.foto_url||'', recFilmes:[], recSeries:[], buscaFilmes:null, buscaSeries:null, perfil:p };
+            const ov = document.createElement('div'); ov.id='onb-overlay';
+            ov.innerHTML = '<div class="onb"><div class="onb-passos" id="onb-passos"></div><div id="onb-etapa"></div><div class="onb-rodape"><button class="voltar" id="onb-voltar">Voltar</button><button id="onb-continuar">Continuar</button></div></div>';
+            document.body.appendChild(ov);
+            document.getElementById('onb-continuar').onclick = onbContinuar;
+            document.getElementById('onb-voltar').onclick = () => { if(onb.etapa>0){onb.etapa--; renderOnb();} };
+            onbRecomendacoes();
+        }
+        async function onbRecomendacoes() {
+            const busca = async (tipo) => {
+                const d = await fetch(`${URL_BASE}/discover/${tipo}?api_key=${TMDB_KEY}&language=pt-BR&sort_by=vote_count.desc&vote_count.gte=5000&page=1`).then(r=>r.ok?r.json():null).catch(()=>null);
+                return ((d&&d.results)||[]).filter(r=>r.poster_path).slice(0,18).map(r=>({id:r.id,titulo:r.title||r.name||'',ano:(r.release_date||r.first_air_date||'').slice(0,4),capa:IMG_BASE+r.poster_path,sinopse:(r.overview||'').slice(0,400)}));
+            };
+            onb.recFilmes = await busca('movie'); onb.recSeries = await busca('tv'); renderOnb();
+        }
+        async function onbBuscar(termo, tipo) {
+            const d = await fetch(`${URL_BASE}/search/${tipo==='serie'?'tv':'movie'}?api_key=${TMDB_KEY}&language=pt-BR&include_adult=false&query=${encodeURIComponent(termo)}`).then(r=>r.ok?r.json():null).catch(()=>null);
+            const res = ((d&&d.results)||[]).filter(r=>r.poster_path).slice(0,18).map(r=>({id:r.id,titulo:r.title||r.name||'',ano:(r.release_date||r.first_air_date||'').slice(0,4),capa:IMG_BASE+r.poster_path,sinopse:(r.overview||'').slice(0,400)}));
+            if (tipo==='serie') onb.buscaSeries=res; else onb.buscaFilmes=res; renderOnb(true);
+        }
+        function onbGrade(lista, sel, tipo) {
+            return '<div class="onb-grade">' + lista.map(f=>{
+                const pos = sel.findIndex(x=>x.id===f.id); const chave=tipo+':'+f.id;
+                const notas = pos>=0 ? `<div class="onb-notas">${[4,6,8,10].map(n=>`<button type="button" data-onb-nota="${n}" data-chave="${chave}" class="${onb.notas[chave]===n?'sel':''}">${n}</button>`).join('')}</div>` : '';
+                return `<div class="onb-filme ${pos>=0?'sel':''}" data-onb-id="${f.id}"><span class="onb-ordem">${pos+1}</span><img src="${escaparHTML(f.capa)}" loading="lazy"><div class="onb-titulo">${escaparHTML(f.titulo)}</div>${notas}</div>`;
+            }).join('') + '</div>';
+        }
+        function renderOnb(manterFoco) {
+            if (!onb) return;
+            const el = document.getElementById('onb-etapa'), btn = document.getElementById('onb-continuar'), voltar = document.getElementById('onb-voltar');
+            document.getElementById('onb-passos').innerHTML = [0,1,2,3,4].map(i=>`<span class="${i<=onb.etapa?'on':''}"></span>`).join('');
+            voltar.style.display = onb.etapa ? '' : 'none';
+            if (onb.etapa===0 || onb.etapa===1) {
+                const serie = onb.etapa===1, sel = serie?onb.series:onb.filmes;
+                const lista = (serie?onb.buscaSeries:onb.buscaFilmes) || (serie?onb.recSeries:onb.recFilmes);
+                const todos = [...sel, ...lista.filter(f=>!sel.some(x=>x.id===f.id))];
+                el.innerHTML = `<h1>Su${serie?'as 5 séries favoritas':'os 5 filmes favoritos'}</h1><input type="text" id="onb-busca" placeholder="Pesquisar ${serie?'série':'filme'}..."><p><b>${sel.length} de 5 escolhidos</b></p>` + onbGrade(todos, sel, serie?'serie':'filme');
+                btn.textContent='Continuar';
+                btn.disabled = !(sel.length===5 && sel.every(f=>onb.notas[(serie?'serie':'filme')+':'+f.id]));
+                const inp = document.getElementById('onb-busca'); let timer;
+                inp.oninput = () => { clearTimeout(timer); const t=inp.value.trim(); timer=setTimeout(()=>{ if(t.length>=2) onbBuscar(t, serie?'serie':'filme'); else { if(serie)onb.buscaSeries=null; else onb.buscaFilmes=null; renderOnb(true);} }, 400); };
+                if (manterFoco) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+                el.querySelectorAll('.onb-filme').forEach(card=>{
+                    card.onclick = (e) => {
+                        const nb = e.target.closest('[data-onb-nota]');
+                        if (nb) { onb.notas[nb.dataset.chave]=+nb.dataset.onbNota; renderOnb(); return; }
+                        const f = todos.find(x=>String(x.id)===card.dataset.onbId); const pos = sel.findIndex(x=>x.id===f.id);
+                        if (pos>=0) sel.splice(pos,1); else if (sel.length<5) sel.push(f);
+                        renderOnb();
+                    };
+                });
+            } else if (onb.etapa===2) {
+                el.innerHTML = '<h1>Seus gêneros favoritos</h1><div class="chips">' + ONB_GENEROS.map(g=>`<button type="button" data-g="${g}" class="${onb.generos.has(g)?'sel':''}">${g}</button>`).join('') + '</div>';
+                btn.textContent='Continuar'; btn.disabled = onb.generos.size<3;
+                el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ onb.generos.has(b.dataset.g)?onb.generos.delete(b.dataset.g):onb.generos.add(b.dataset.g); renderOnb(); });
+            } else if (onb.etapa===3) {
+                el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
+                btn.textContent='Continuar'; btn.disabled = !onb.avatar;
+                carregarScript('avatares.js?v=2026-12-23.25').then(()=>{
+                    const box=document.getElementById('onb-avatares'); if(!box) return;
+                    box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
+                    box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });
+                });
+            } else {
+                el.innerHTML = `<h1>Quase lá</h1><label>Nome de exibição</label><input type="text" id="onb-nome" placeholder="Seu nome"><label>Bio curta</label><textarea id="onb-bio" rows="3" maxlength="120" placeholder="Ex.: Fã de terror e cinema brasileiro"></textarea>
+                <div class="resumo"><div class="capas">${onb.filmes.map(f=>`<img src="${escaparHTML(f.capa)}">`).join('')}</div><div class="capas">${onb.series.map(f=>`<img src="${escaparHTML(f.capa)}">`).join('')}</div><div>${[...onb.generos].join(' · ')}</div></div>`;
+                btn.textContent='Criar meu perfil'; btn.disabled=false;
+            }
+        }
+        async function onbContinuar() {
+            if (onb.etapa<4) { onb.etapa++; renderOnb(); return; }
+            const btn=document.getElementById('onb-continuar'); btn.disabled=true; btn.textContent='Salvando...';
+            const nome=document.getElementById('onb-nome').value.trim(), bio=document.getElementById('onb-bio').value.trim();
+            const fav = (onb.perfil.favoritos && typeof onb.perfil.favoritos==='object') ? onb.perfil.favoritos : {};
+            fav.generos=[...onb.generos]; if(nome) fav.nome_exibicao=nome;
+            await supabaseClient.from('perfis').update({top_filmes:onb.filmes, top_series:onb.series, foto_url:onb.avatar, bio:bio||null, favoritos:fav}).eq('user_id', usuarioAtual.id);
+            for (const [lista,tipo] of [[onb.filmes,'filme'],[onb.series,'serie']]) {
+                for (const f of lista) {
+                    await supabaseClient.from('avaliacoes').upsert({user_id:usuarioAtual.id,tmdb_id:f.id,tipo,titulo:f.titulo,ano:f.ano||null,capa:f.capa,sinopse:f.sinopse||null,nota:onb.notas[tipo+':'+f.id],comentario:null},{onConflict:'user_id,tmdb_id,tipo'});
+                }
+            }
+            await sincronizarFavoritosAssistidos(onb.filmes, onb.series);
+            document.getElementById('onb-overlay').remove(); onb=null;
+            mostrarAviso('Perfil criado. Bem-vindo ao iCine!');
+            carregarFilmesDaNuvem();
         }
     </script>
 </body>

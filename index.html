@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.5">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.6">
 </head>
 <body>
 
@@ -35,56 +35,38 @@
                     <button type="button" class="landing-btn-secundario" onclick="irParaLogin(true)">Entrar</button>
                 </div>
                 <p class="landing-nota">Grátis · Sem instalar nada · Funciona no celular e no computador</p>
-                <div class="landing-celular"><div class="landing-celular-tela">
-                    <div class="landing-celular-topo"><span class="logo">iCine</span><span class="landing-celular-avatar"></span></div>
-                    <p class="landing-celular-titulo">Em alta</p>
-                    <div class="landing-celular-fileira" id="landing-celular-fileira"></div>
-                    <p class="landing-celular-titulo">Vencedores do Oscar</p>
-                    <div class="landing-celular-fileira" id="landing-celular-fileira2"></div>
-                    <div class="landing-celular-nav"><span>Listas</span><span class="ativo">Explorar</span><span>Cenas</span><span>Roleta</span><span>Feed</span></div>
-                </div></div>
+                <div class="landing-print hero-print"><img src="landing/explorar.jpg" alt="Tela Explorar do iCine"></div>
             </div>
             <div class="landing-secao">
-                <div class="landing-secao-texto">
-                    <h2>Achou. Tocou. Assistiu.</h2>
-                    <p>Nada de ficar pulando de aplicativo em aplicativo. No iCine você descobre o filme, vê onde ele está e aperta o play — tudo na mesma tela, no celular ou espelhando pra TV.</p>
-                </div>
-                <div class="landing-player"><div class="landing-player-tela" id="landing-player-tela"><span class="landing-play"></span></div><div class="landing-player-barra"><span></span></div></div>
+                <div class="landing-secao-texto"><h2>Achou. Tocou. Assistiu.</h2><p>Nada de ficar pulando de aplicativo em aplicativo. No iCine você abre o filme, vê a nota, a sinopse e aperta o play — tudo na mesma tela, no celular ou espelhando pra TV.</p></div>
+                <div class="landing-print"><img src="landing/detalhes.jpg" alt="Tela de detalhes de A Viagem de Chihiro no iCine" loading="lazy"></div>
             </div>
             <div class="landing-secao invertida">
-                <div class="landing-secao-texto">
-                    <h2>Não sabe o que ver? Gira a roleta.</h2>
-                    <p>Aquela meia hora rolando catálogo acabou. A roleta do iCine escolhe por você — do seu gosto, do seu humor, na hora. É só girar e dar play.</p>
-                </div>
-                <div class="landing-roleta-wrap"><div class="landing-roleta" id="landing-roleta"></div><span class="landing-roleta-centro">GIRAR</span></div>
+                <div class="landing-secao-texto"><h2>Não sabe o que ver? Gira a roleta.</h2><p>Aquela meia hora rolando catálogo acabou. A roleta sorteia um filme da sua própria lista, com direito a pipoca voando. É só girar e dar play.</p></div>
+                <div class="landing-print"><img src="landing/roleta.jpg" alt="Roleta do iCine sorteando O Fantástico Sr. Raposo" loading="lazy"></div>
             </div>
             <div class="landing-secao">
-                <div class="landing-secao-texto">
-                    <h2>Seu cinema, organizado do seu jeito</h2>
-                    <p>Quero assistir, assistidos, favoritos e playlists só suas. Dê nota, escreva sua resenha e monte seu Top 5. Daqui a um ano, você vai lembrar exatamente o que achou de cada filme.</p>
-                </div>
-                <div class="landing-lista" id="landing-lista"></div>
+                <div class="landing-secao-texto"><h2>Playlists que são a sua cara</h2><p>Bons de Guerra, Comédia de verdade... Crie playlists temáticas, compartilhe com a comunidade e descubra as listas dos outros cinéfilos.</p></div>
+                <div class="landing-print"><img src="landing/playlist.jpg" alt="Playlist Bons de Guerra no iCine" loading="lazy"></div>
             </div>
             <div class="landing-secao invertida">
-                <div class="landing-secao-texto">
-                    <h2>Cinema é melhor com amigos</h2>
-                    <p>O iCine é uma rede social de quem ama filme: veja o que seus amigos assistiram, leia as resenhas deles, receba recomendações e descubra quem tem o gosto mais parecido com o seu.</p>
-                </div>
-                <div class="landing-feed">
-                    <div class="landing-post"><span class="landing-post-avatar"></span><div><strong>@amiga.cinefila</strong><p>Obra-prima. Chorei no final.</p><span class="landing-estrelas">★★★★★</span></div></div>
-                    <div class="landing-post"><span class="landing-post-avatar outro"></span><div><strong>@pedro.filmes</strong><p>Melhor suspense do ano, fácil.</p><span class="landing-estrelas">★★★★☆</span></div></div>
-                    <div class="landing-compat">Compatibilidade de gosto: <strong>92%</strong></div>
-                </div>
+                <div class="landing-secao-texto"><h2>Cinema é melhor com amigos</h2><p>Veja as avaliações e resenhas dos seus amigos, curta, comente e descubra quem tem o gosto mais parecido com o seu.</p></div>
+                <div class="landing-print"><img src="landing/feed.jpg" alt="Comunidade iCine com avaliações de amigos" loading="lazy"></div>
             </div>
             <div class="landing-secao">
-                <div class="landing-secao-texto">
-                    <h2>Sempre tem algo novo pra descobrir</h2>
-                    <p>Top 10 de cada streaming e grupos temáticos estilo Netflix: lançamentos, vencedores do Oscar, maiores notas de todos os tempos, terror pra gelar a espinha e muito mais.</p>
-                </div>
-                <div class="landing-top10" id="landing-top10"></div>
+                <div class="landing-secao-texto"><h2>Um perfil que mostra quem você é</h2><p>Top 5 filmes, Top 5 séries, ator, atriz e diretor favoritos, suas notas e resenhas. Seu gosto, exposto como uma vitrine.</p></div>
+                <div class="landing-print"><img src="landing/perfil.jpg" alt="Perfil de cinéfilo no iCine" loading="lazy"></div>
+            </div>
+            <div class="landing-secao invertida">
+                <div class="landing-secao-texto"><h2>Pergunta pra IA, ela indica</h2><p>"Quero filmes de corrida" — e a IA do iCine monta a seleção perfeita pra sua vibe, com capa, nota e detalhes de cada filme.</p></div>
+                <div class="landing-print"><img src="landing/ia.jpg" alt="IA do iCine indicando filmes de corrida" loading="lazy"></div>
+            </div>
+            <div class="landing-secao">
+                <div class="landing-secao-texto"><h2>Cenas pra passar o tempo</h2><p>Os momentos mais marcantes dos filmes em vídeos verticais, pra rolar, curtir e salvar.</p></div>
+                <div class="landing-print"><img src="landing/cenas.jpg" alt="Cenas do iCine com o filme Soul" loading="lazy"></div>
             </div>
             <div class="landing-blocos">
-                <div class="landing-bloco"><h3>Cenas</h3><p>Os momentos mais marcantes dos filmes, em vídeos verticais pra você passar o tempo.</p></div>
+                <div class="landing-bloco"><h3>Top 10 de cada streaming</h3><p>Netflix, Prime Video, Disney+, Max e Apple TV — o que está bombando em cada um, num lugar só.</p></div>
                 <div class="landing-bloco"><h3>Em breve nos cinemas</h3><p>As próximas estreias, mês a mês, pra você nunca perder um lançamento.</p></div>
                 <div class="landing-bloco"><h3>Grátis, sem instalar</h3><p>Abre no navegador, adiciona à tela inicial e usa como aplicativo.</p></div>
             </div>
@@ -739,7 +721,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.5';
+        const VERSAO_APP = '2026-12-23.6';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {

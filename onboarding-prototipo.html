@@ -1,52 +1,62 @@
 <!DOCTYPE html><html lang="pt-BR" class="novo"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>iCine — Seu gosto (protótipo)</title>
+<title>iCine — Monte seu perfil (protótipo)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
 <link rel="stylesheet" href="estilos.css">
 <style>
-.onb{max-width:760px;margin:0 auto;padding:1rem}
-.onb h1{font-size:1.6rem;margin:.4rem 0}.onb p{opacity:.75}
-.onb-barra{height:6px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:1rem 0}
-.onb-barra span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899);transition:width .3s}
-.onb-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:1rem}
-.onb-filme{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:.6rem;text-align:center}
-.onb-filme img{width:100%;height:170px;object-fit:cover;border-radius:12px}
-.onb-titulo{font-weight:600;font-size:.88rem;margin:.5rem 0;min-height:2.2em}
-.onb-notas{display:flex;gap:.3rem;justify-content:center}
-.onb-notas button{flex:1;padding:.45rem 0;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;cursor:pointer;font-weight:700}
+.onb{max-width:760px;margin:0 auto;padding:1rem}.onb h1{font-size:1.55rem;margin:.4rem 0}.onb p{opacity:.75}
+.onb-passos{display:flex;gap:.45rem;margin:1rem 0}.onb-passos span{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.12)}
+.onb-passos span.on{background:linear-gradient(90deg,#8b5cf6,#ec4899)}
+.onb-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:1rem}
+.onb-filme{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.08);border-radius:16px;padding:.6rem;text-align:center;cursor:pointer;position:relative}
+.onb-filme.sel{border-color:#ec4899}.onb-filme img{width:100%;height:165px;object-fit:cover;border-radius:12px}
+.onb-titulo{font-weight:600;font-size:.87rem;margin:.5rem 0;min-height:2.1em}
+.onb-ordem{position:absolute;top:.45rem;left:.45rem;background:#ec4899;color:#fff;font-weight:800;border-radius:50%;width:28px;height:28px;display:none;align-items:center;justify-content:center}
+.onb-filme.sel .onb-ordem{display:flex}
+.onb-notas{display:flex;gap:.3rem}.onb-notas button{flex:1;padding:.45rem 0;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;cursor:pointer;font-weight:700}
 .onb-notas button.sel{background:#ec4899;border-color:transparent;color:#fff}
-.onb-naovi{width:100%;margin-top:.4rem;padding:.4rem;border:0;background:none;color:inherit;opacity:.65;cursor:pointer;font-size:.82rem}
-.onb-rodape{position:sticky;bottom:0;padding:1rem 0;background:linear-gradient(transparent,#05060f 35%)}
-.onb-rodape button{width:100%;padding:.9rem;border:0;border-radius:14px;background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;font-weight:800;font-size:1rem;cursor:pointer}
-.onb-rodape button:disabled{opacity:.4}
+.chips{display:flex;flex-wrap:wrap;gap:.55rem}.chips button{padding:.6rem 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;color:inherit;cursor:pointer;font-weight:600}
+.chips button.sel{background:#ec4899;border-color:transparent;color:#fff}
+.onb-rodape{position:sticky;bottom:0;padding:1rem 0;background:linear-gradient(transparent,#05060f 35%);display:flex;gap:.7rem}
+.onb-rodape button{flex:1;padding:.9rem;border:0;border-radius:14px;background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;font-weight:800;font-size:1rem;cursor:pointer}
+.onb-rodape button:disabled{opacity:.4}.onb-rodape .voltar{flex:0 0 110px;background:rgba(255,255,255,.1)}
+input[type=text],textarea{width:100%;padding:.85rem;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:inherit;margin:.4rem 0 1rem;font:inherit}
+label{font-weight:600;font-size:.9rem}
+.resumo{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:1.1rem}
+.resumo .capas{display:flex;gap:.55rem;margin:.7rem 0}.resumo .capas img{width:64px;height:96px;object-fit:cover;border-radius:10px}
 </style></head><body>
-<header><div class="header-esquerda"><div class="logo">iCine</div></div><button class="btn-sair">Pular</button></header>
+<header><div class="header-esquerda"><div class="logo">iCine</div></div></header>
 <main><div class="aba ativa"><div class="onb">
-<h1>Quais desses você já viu?</h1>
-<p>Dê uma nota rápida. É assim que encontramos pessoas com gosto parecido com o seu.</p>
-<div class="onb-barra"><span id="barra" style="width:0%"></span></div>
-<p id="contador" style="font-size:.85rem">0 de 12 avaliados · mínimo 5</p>
-<div class="onb-grade" id="grade"></div>
-<div class="onb-rodape"><button id="continuar" disabled>Continuar</button></div>
+<div class="onb-passos" id="passos"><span class="on"></span><span></span><span></span><span></span></div>
+<div id="etapa"></div>
+<div class="onb-rodape"><button class="voltar" id="voltar" style="display:none">Voltar</button><button id="continuar" disabled>Continuar</button></div>
 </div></div></main>
 <script>
 const P=p=>'https://image.tmdb.org/t/p/w342'+p;
 const filmes=[['Duna: Parte Dois','/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg'],['Interestelar','/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg'],['Matrix','/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg'],['Parasita','/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg'],['Coringa','/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg'],['Pulp Fiction','/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg'],['Clube da Luta','/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg'],['O Senhor dos Anéis','/rCzpDGLbOoPwLjy3OAm5NUPOTrC.jpg'],['Titanic','/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg'],['Vingadores: Ultimato','/or06FN3Dka5tukK1e9sl16pB3iy.jpg'],['Cidade de Deus','/k7eYdWvhYQyRQoU2TB2A2Xu2TfD.jpg'],['Homem-Aranha','/rweIrveL43TaxUN0akQEaAXL6x0.jpg']];
-const notas={};
-const grade=document.getElementById('grade');
-grade.innerHTML=filmes.map((f,i)=>`<div class="onb-filme"><img src="${P(f[1])}"><div class="onb-titulo">${f[0]}</div>
-<div class="onb-notas">${[4,6,8,10].map(n=>`<button data-i="${i}" data-n="${n}">${n}</button>`).join('')}</div>
-<button class="onb-naovi" data-naovi="${i}">Não vi</button></div>`).join('');
-function atualizar(){
- const q=Object.keys(notas).length;
- document.getElementById('barra').style.width=(q/filmes.length*100)+'%';
- document.getElementById('contador').textContent=`${q} de ${filmes.length} avaliados · mínimo 5`;
- document.getElementById('continuar').disabled=q<5;
- document.getElementById('continuar').textContent=q<5?'Continuar':'Ver pessoas com gosto parecido';
+const generos=['Ação','Comédia','Drama','Terror','Ficção científica','Romance','Animação','Crime','Suspense','Fantasia','Documentário','Cinema brasileiro'];
+let etapa=0; const favs=[], notas={}, gens=new Set(); let nome='',bio='';
+const el=document.getElementById('etapa'), btn=document.getElementById('continuar'), voltar=document.getElementById('voltar');
+function grade(comNota){return `<div class="onb-grade">${filmes.map((f,i)=>`<div class="onb-filme ${favs.includes(i)?'sel':''}" data-i="${i}"><span class="onb-ordem">${favs.indexOf(i)+1}</span><img src="${P(f[1])}"><div class="onb-titulo">${f[0]}</div>${comNota?`<div class="onb-notas">${[4,6,8,10].map(n=>`<button data-n="${n}" data-i="${i}" class="${notas[i]===n?'sel':''}">${n}</button>`).join('')}</div>`:''}</div>`).join('')}</div>`}
+function render(){
+ document.querySelectorAll('#passos span').forEach((s,i)=>s.classList.toggle('on',i<=etapa));
+ voltar.style.display=etapa?'':'none';
+ if(etapa===0){el.innerHTML=`<h1>Seus 5 filmes favoritos</h1><p>Escolha 5, na ordem. É o cartão de visitas do seu perfil — e o que usamos para achar gente com gosto parecido.</p><p><b>${favs.length} de 5 escolhidos</b></p>${grade(false)}`;btn.disabled=favs.length!==5;btn.textContent='Continuar';}
+ if(etapa===1){el.innerHTML=`<h1>Que nota você dá?</h1><p>Avalie os que já viu. Mínimo 5 para a compatibilidade funcionar bem.</p><p><b>${Object.keys(notas).length} avaliados</b></p>${grade(true)}`;btn.disabled=Object.keys(notas).length<5;btn.textContent='Continuar';}
+ if(etapa===2){el.innerHTML=`<h1>Seus gêneros favoritos</h1><p>Escolha pelo menos 3.</p><div class="chips">${generos.map(g=>`<button data-g="${g}" class="${gens.has(g)?'sel':''}">${g}</button>`).join('')}</div>`;btn.disabled=gens.size<3;btn.textContent='Continuar';}
+ if(etapa===3){el.innerHTML=`<h1>Quase lá</h1><p>Como você quer aparecer para a comunidade?</p>
+ <label>Nome de exibição</label><input type="text" id="nome" placeholder="Ex.: Matheus" value="${nome}">
+ <label>Bio curta</label><textarea id="bio" rows="3" placeholder="Ex.: Fã de ficção científica e cinema brasileiro.">${bio}</textarea>
+ <div class="resumo"><b>Seu perfil nasce assim:</b><div class="capas">${favs.map(i=>`<img src="${P(filmes[i][1])}">`).join('')}</div>
+ <div>${[...gens].join(' · ')}</div><div style="opacity:.75;margin-top:.4rem">${Object.keys(notas).length} filmes avaliados · pronto para encontrar pessoas parecidas</div></div>`;
+ btn.disabled=false;btn.textContent='Criar meu perfil';}
 }
-grade.addEventListener('click',e=>{
- const b=e.target.closest('[data-n]'); const nv=e.target.closest('[data-naovi]');
- if(b){notas[b.dataset.i]=+b.dataset.n;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));atualizar();}
- if(nv){delete notas[nv.dataset.naovi];nv.parentElement.querySelectorAll('.onb-notas button').forEach(x=>x.classList.remove('sel'));nv.parentElement.style.opacity=.45;atualizar();}
+el.addEventListener('click',e=>{
+ const nota=e.target.closest('[data-n]'), chip=e.target.closest('[data-g]'), filme=e.target.closest('.onb-filme');
+ if(nota){notas[nota.dataset.i]=+nota.dataset.n;render();return}
+ if(chip){gens.has(chip.dataset.g)?gens.delete(chip.dataset.g):gens.add(chip.dataset.g);render();return}
+ if(filme&&etapa===0){const i=+filme.dataset.i;const p=favs.indexOf(i);if(p>=0)favs.splice(p,1);else if(favs.length<5)favs.push(i);render();}
 });
-atualizar();
+btn.onclick=()=>{if(etapa===3){nome=document.getElementById('nome').value;bio=document.getElementById('bio').value;el.innerHTML='<h1>Perfil criado</h1><p>Agora vamos te mostrar pessoas com gosto parecido.</p>';btn.style.display='none';voltar.style.display='none';return}etapa++;render()};
+voltar.onclick=()=>{etapa--;render()};
+render();
 </script></body></html>

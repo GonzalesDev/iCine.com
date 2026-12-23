@@ -17,7 +17,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.6">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.7">
 </head>
 <body>
 
@@ -35,35 +35,35 @@
                     <button type="button" class="landing-btn-secundario" onclick="irParaLogin(true)">Entrar</button>
                 </div>
                 <p class="landing-nota">Grátis · Sem instalar nada · Funciona no celular e no computador</p>
-                <div class="landing-print hero-print"><img src="landing/explorar.jpg" alt="Tela Explorar do iCine"></div>
+                <div class="landing-print hero-print"><img data-print="explorar" alt="Tela Explorar do iCine"></div>
             </div>
             <div class="landing-secao">
                 <div class="landing-secao-texto"><h2>Achou. Tocou. Assistiu.</h2><p>Nada de ficar pulando de aplicativo em aplicativo. No iCine você abre o filme, vê a nota, a sinopse e aperta o play — tudo na mesma tela, no celular ou espelhando pra TV.</p></div>
-                <div class="landing-print"><img src="landing/detalhes.jpg" alt="Tela de detalhes de A Viagem de Chihiro no iCine" loading="lazy"></div>
+                <div class="landing-print"><img data-print="detalhes" alt="Tela de detalhes de A Viagem de Chihiro no iCine" loading="lazy"></div>
             </div>
             <div class="landing-secao invertida">
                 <div class="landing-secao-texto"><h2>Não sabe o que ver? Gira a roleta.</h2><p>Aquela meia hora rolando catálogo acabou. A roleta sorteia um filme da sua própria lista, com direito a pipoca voando. É só girar e dar play.</p></div>
-                <div class="landing-print"><img src="landing/roleta.jpg" alt="Roleta do iCine sorteando O Fantástico Sr. Raposo" loading="lazy"></div>
+                <div class="landing-print"><img data-print="roleta" alt="Roleta do iCine sorteando O Fantástico Sr. Raposo" loading="lazy"></div>
             </div>
             <div class="landing-secao">
                 <div class="landing-secao-texto"><h2>Playlists que são a sua cara</h2><p>Bons de Guerra, Comédia de verdade... Crie playlists temáticas, compartilhe com a comunidade e descubra as listas dos outros cinéfilos.</p></div>
-                <div class="landing-print"><img src="landing/playlist.jpg" alt="Playlist Bons de Guerra no iCine" loading="lazy"></div>
+                <div class="landing-print"><img data-print="playlist" alt="Playlist Bons de Guerra no iCine" loading="lazy"></div>
             </div>
             <div class="landing-secao invertida">
                 <div class="landing-secao-texto"><h2>Cinema é melhor com amigos</h2><p>Veja as avaliações e resenhas dos seus amigos, curta, comente e descubra quem tem o gosto mais parecido com o seu.</p></div>
-                <div class="landing-print"><img src="landing/feed.jpg" alt="Comunidade iCine com avaliações de amigos" loading="lazy"></div>
+                <div class="landing-print"><img data-print="feed" alt="Comunidade iCine com avaliações de amigos" loading="lazy"></div>
             </div>
             <div class="landing-secao">
                 <div class="landing-secao-texto"><h2>Um perfil que mostra quem você é</h2><p>Top 5 filmes, Top 5 séries, ator, atriz e diretor favoritos, suas notas e resenhas. Seu gosto, exposto como uma vitrine.</p></div>
-                <div class="landing-print"><img src="landing/perfil.jpg" alt="Perfil de cinéfilo no iCine" loading="lazy"></div>
+                <div class="landing-print"><img data-print="perfil" alt="Perfil de cinéfilo no iCine" loading="lazy"></div>
             </div>
             <div class="landing-secao invertida">
                 <div class="landing-secao-texto"><h2>Pergunta pra IA, ela indica</h2><p>"Quero filmes de corrida" — e a IA do iCine monta a seleção perfeita pra sua vibe, com capa, nota e detalhes de cada filme.</p></div>
-                <div class="landing-print"><img src="landing/ia.jpg" alt="IA do iCine indicando filmes de corrida" loading="lazy"></div>
+                <div class="landing-print"><img data-print="ia" alt="IA do iCine indicando filmes de corrida" loading="lazy"></div>
             </div>
             <div class="landing-secao">
                 <div class="landing-secao-texto"><h2>Cenas pra passar o tempo</h2><p>Os momentos mais marcantes dos filmes em vídeos verticais, pra rolar, curtir e salvar.</p></div>
-                <div class="landing-print"><img src="landing/cenas.jpg" alt="Cenas do iCine com o filme Soul" loading="lazy"></div>
+                <div class="landing-print"><img data-print="cenas" alt="Cenas do iCine com o filme Soul" loading="lazy"></div>
             </div>
             <div class="landing-blocos">
                 <div class="landing-bloco"><h3>Top 10 de cada streaming</h3><p>Netflix, Prime Video, Disney+, Max e Apple TV — o que está bombando em cada um, num lugar só.</p></div>
@@ -721,7 +721,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.6';
+        const VERSAO_APP = '2026-12-23.7';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -896,6 +896,9 @@
             const fileira = document.getElementById('landing-fileira');
             if (!fileira || fileira.dataset.pronta) return;
             fileira.dataset.pronta = '1';
+            const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
+            if (window.LANDING_PRINTS) aplicarPrints();
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.7'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);

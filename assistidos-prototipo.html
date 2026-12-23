@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="pt-BR" class="novo"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iCine — Assistidos (protótipo)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
+<link rel="stylesheet" href="estilos.css">
+<style>
+.bib{max-width:900px;margin:0 auto;padding:1.2rem 1.1rem 2rem}
+.bib h1{font-size:1.6rem;margin:1rem 0 1.1rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.8rem;margin-bottom:1.2rem}
+.stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:1rem}
+.stat b{font-size:1.5rem;display:block}.stat span{opacity:.7;font-size:.85rem}
+.bib input[type=text]{width:100%;padding:.9rem 1.1rem;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:inherit;font:inherit;box-sizing:border-box;margin-bottom:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.7rem}
+.chips button{padding:.5rem .95rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;color:inherit;cursor:pointer;font-weight:600}
+.chips button.sel{background:#ec4899;border-color:transparent;color:#fff}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:1rem;margin-top:1.2rem}
+.filme img{width:100%;height:168px;object-fit:cover;border-radius:12px;display:block}
+.filme .t{font-weight:600;font-size:.86rem;margin:.45rem 0 .15rem}
+.filme .m{opacity:.7;font-size:.8rem}
+.nota{color:#fbbf24;font-weight:700}
+</style></head><body>
+<header><div class="header-esquerda"><div class="logo">iCine</div></div></header>
+<main><div class="aba ativa"><div class="bib">
+<h1>Assistidos</h1>
+<div class="stats">
+<div class="stat"><b>214</b><span>filmes e séries</span></div>
+<div class="stat"><b>386h</b><span>assistidas</span></div>
+<div class="stat"><b>8,1</b><span>sua nota média</span></div>
+<div class="stat"><b>Ficção</b><span>gênero favorito</span></div>
+</div>
+<input type="text" id="busca" placeholder="Pesquisar nos seus assistidos...">
+<div class="chips" id="generos"></div>
+<div class="chips" id="ordem"></div>
+<div class="grade" id="grade"></div>
+</div></div></main>
+<script>
+const P=p=>'https://image.tmdb.org/t/p/w342'+p;
+const filmes=[['Duna: Parte Dois',2024,'Ficção',9,'/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg'],['Interestelar',2014,'Ficção',10,'/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg'],['Matrix',1999,'Ficção',9,'/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg'],['Parasita',2019,'Suspense',9,'/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg'],['Coringa',2019,'Crime',8,'/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg'],['Pulp Fiction',1994,'Crime',9,'/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg'],['Clube da Luta',1999,'Drama',9,'/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg'],['Titanic',1997,'Romance',7,'/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg'],['Cidade de Deus',2002,'Crime',10,'/k7eYdWvhYQyRQoU2TB2A2Xu2TfD.jpg'],['Vingadores: Ultimato',2019,'Ação',8,'/or06FN3Dka5tukK1e9sl16pB3iy.jpg'],['O Senhor dos Anéis',2003,'Fantasia',10,'/rCzpDGLbOoPwLjy3OAm5NUPOTrC.jpg'],['Homem-Aranha',2021,'Ação',7,'/rweIrveL43TaxUN0akQEaAXL6x0.jpg']];
+let genero='Todos', ordem='Recentes', busca='';
+const generos=['Todos',...new Set(filmes.map(f=>f[2]))];
+const ordens=['Recentes','Maior nota','Ano','A–Z'];
+function chips(el,lista,atual,fn){document.getElementById(el).innerHTML=lista.map(x=>`<button class="${x===atual?'sel':''}" data-v="${x}">${x}</button>`).join('');
+ document.querySelectorAll('#'+el+' button').forEach(b=>b.onclick=()=>fn(b.dataset.v));}
+function render(){
+ chips('generos',generos,genero,v=>{genero=v;render()});
+ chips('ordem',ordens,ordem,v=>{ordem=v;render()});
+ let lista=filmes.filter(f=>(genero==='Todos'||f[2]===genero)&&f[0].toLowerCase().includes(busca));
+ if(ordem==='Maior nota')lista=[...lista].sort((a,b)=>b[3]-a[3]);
+ if(ordem==='Ano')lista=[...lista].sort((a,b)=>b[1]-a[1]);
+ if(ordem==='A–Z')lista=[...lista].sort((a,b)=>a[0].localeCompare(b[0]));
+ document.getElementById('grade').innerHTML=lista.map(f=>`<div class="filme"><img src="${P(f[4])}"><div class="t">${f[0]}</div><div class="m">${f[1]} · ${f[2]} · <span class="nota">${f[3]}/10</span></div></div>`).join('')||'<p>Nada encontrado.</p>';
+}
+document.getElementById('busca').oninput=e=>{busca=e.target.value.toLowerCase();render()};
+render();
+</script></body></html>

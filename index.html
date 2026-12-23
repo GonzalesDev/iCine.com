@@ -17,11 +17,89 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-22.29">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.8">
 </head>
 <body>
 
     <div id="tela-login">
+        <div class="landing">
+            <div class="landing-mosaico" id="landing-mosaico"></div>
+            <div class="landing-veu"></div>
+            <div class="landing-topo"><span class="logo landing-topo-logo">iCine</span><button type="button" class="landing-btn-secundario landing-topo-entrar" onclick="irParaLogin(true)">Entrar</button></div>
+            <div class="landing-hero">
+                <h1 class="logo landing-logo">iCine</h1>
+                <p class="landing-frase">Descubra. Organize.<br>Assista. Compartilhe.</p>
+                <p class="landing-sub">A rede social e o diário de quem ama cinema: suas listas, suas notas, seus amigos — e o play a um toque.</p>
+                <div class="landing-botoes">
+                    <button type="button" class="landing-btn-principal" onclick="irParaLogin(false)">Criar conta grátis</button>
+                    <button type="button" class="landing-btn-secundario" onclick="irParaLogin(true)">Entrar</button>
+                </div>
+                <p class="landing-nota">Grátis · Sem instalar nada · Funciona no celular e no computador</p>
+                <div class="landing-print hero-print"><img data-print="explorar" alt="Tela Explorar do iCine"></div>
+            </div>
+            <div class="landing-secao">
+                <div class="landing-secao-texto"><h2>Achou. Tocou. Assistiu.</h2><p>Nada de ficar pulando de aplicativo em aplicativo. No iCine você abre o filme, vê a nota, a sinopse e aperta o play — tudo na mesma tela, no celular ou espelhando pra TV.</p></div>
+                <div class="landing-print"><img data-print="detalhes" alt="Tela de detalhes de A Viagem de Chihiro no iCine" loading="lazy"></div>
+            </div>
+            <div class="landing-secao invertida">
+                <div class="landing-secao-texto"><h2>Não sabe o que ver? Gira a roleta.</h2><p>Aquela meia hora rolando catálogo acabou. A roleta sorteia um filme da sua própria lista, com direito a pipoca voando. É só girar e dar play.</p></div>
+                <div class="landing-print"><img data-print="roleta" alt="Roleta do iCine sorteando O Fantástico Sr. Raposo" loading="lazy"></div>
+            </div>
+            <div class="landing-secao">
+                <div class="landing-secao-texto"><h2>Playlists que são a sua cara</h2><p>Bons de Guerra, Comédia de verdade... Crie playlists temáticas, compartilhe com a comunidade e descubra as listas dos outros cinéfilos.</p></div>
+                <div class="landing-print"><img data-print="playlist" alt="Playlist Bons de Guerra no iCine" loading="lazy"></div>
+            </div>
+            <div class="landing-secao invertida">
+                <div class="landing-secao-texto"><h2>Cinema é melhor com amigos</h2><p>Veja as avaliações e resenhas dos seus amigos, curta, comente e descubra quem tem o gosto mais parecido com o seu.</p></div>
+                <div class="landing-print"><img data-print="feed" alt="Comunidade iCine com avaliações de amigos" loading="lazy"></div>
+            </div>
+            <div class="landing-secao">
+                <div class="landing-secao-texto"><h2>Um perfil que mostra quem você é</h2><p>Top 5 filmes, Top 5 séries, ator, atriz e diretor favoritos, suas notas e resenhas. Seu gosto, exposto como uma vitrine.</p></div>
+                <div class="landing-print"><img data-print="perfil" alt="Perfil de cinéfilo no iCine" loading="lazy"></div>
+            </div>
+            <div class="landing-secao invertida">
+                <div class="landing-secao-texto"><h2>Pergunta pra IA, ela indica</h2><p>"Quero filmes de corrida" — e a IA do iCine monta a seleção perfeita pra sua vibe, com capa, nota e detalhes de cada filme.</p></div>
+                <div class="landing-print"><img data-print="ia" alt="IA do iCine indicando filmes de corrida" loading="lazy"></div>
+            </div>
+            <div class="landing-secao">
+                <div class="landing-secao-texto"><h2>Cenas pra passar o tempo</h2><p>Os momentos mais marcantes dos filmes em vídeos verticais, pra rolar, curtir e salvar.</p></div>
+                <div class="landing-print"><img data-print="cenas" alt="Cenas do iCine com o filme Soul" loading="lazy"></div>
+            </div>
+            <div class="landing-blocos">
+                <div class="landing-bloco"><h3>Top 10 de cada streaming</h3><p>Netflix, Prime Video, Disney+, Max e Apple TV — o que está bombando em cada um, num lugar só.</p></div>
+                <div class="landing-bloco"><h3>Em breve nos cinemas</h3><p>As próximas estreias, mês a mês, pra você nunca perder um lançamento.</p></div>
+                <div class="landing-bloco"><h3>Grátis, sem instalar</h3><p>Abre no navegador, adiciona à tela inicial e usa como aplicativo.</p></div>
+            </div>
+            <div class="landing-secao">
+                <div class="landing-secao-texto">
+                    <h2>Como funciona</h2>
+                    <p>Em três passos você já está usando.</p>
+                </div>
+                <div class="landing-passos">
+                    <div class="landing-passo"><span>1</span><div><h3>Crie sua conta grátis</h3><p>Só e-mail e senha, em menos de um minuto.</p></div></div>
+                    <div class="landing-passo"><span>2</span><div><h3>Monte suas listas</h3><p>Marque o que quer assistir, o que já viu e dê suas notas.</p></div></div>
+                    <div class="landing-passo"><span>3</span><div><h3>Descubra e acompanhe</h3><p>Explore os grupos, siga amigos e fique de olho nas estreias.</p></div></div>
+                </div>
+            </div>
+            <div class="landing-dispositivos">
+                <h2>Funciona onde você estiver</h2>
+                <p>Celular, computador e TV pelo navegador. Adicione à tela inicial e use como aplicativo, sem baixar nada da loja.</p>
+                <div class="landing-chips"><span>iPhone</span><span>Android</span><span>Computador</span><span>Smart TV</span><span>Fire TV</span></div>
+            </div>
+            <div class="landing-faq">
+                <h2>Perguntas frequentes</h2>
+                <details><summary>O iCine é grátis?</summary><p>Sim. Criar conta e usar todas as funções não custa nada.</p></details>
+                <details><summary>Preciso instalar algum aplicativo?</summary><p>Não. O iCine abre no navegador e pode ser adicionado à tela inicial do celular como um app.</p></details>
+                <details><summary>O que eu consigo fazer no iCine?</summary><p>Montar listas de filmes e séries, dar notas e escrever resenhas, descobrir o que assistir pelo Top 10 dos streamings e pelos grupos temáticos, acompanhar os próximos lançamentos do cinema e ver o que seus amigos estão assistindo.</p></details>
+                <details><summary>Minhas listas ficam salvas?</summary><p>Ficam. Tudo fica na sua conta e aparece em qualquer aparelho em que você entrar.</p></details>
+            </div>
+            <div class="landing-final">
+                <h2>Pronto pra começar?</h2>
+                <p>Crie sua conta em menos de um minuto.</p>
+                <button type="button" class="landing-btn-principal" onclick="irParaLogin(false)">Criar conta grátis</button>
+            </div>
+            <p class="landing-rodape">iCine — seu diário de filmes e séries.</p>
+        </div>
         <div class="login-box">
             <h1 class="logo" style="margin-bottom: 0.5rem; font-size: 3rem;">iCine</h1>
             <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">Seu diário de filmes e séries.</p>
@@ -32,8 +110,16 @@
                     <button type="button" id="btn-ver-senha" class="login-ver-senha" aria-label="Mostrar senha">👁</button>
                 </div>
                 <button id="btn-entrar-acao" class="btn-action btn-add" style="margin-bottom: 0.75rem; padding: 0.85rem; font-size: 1rem;">Entrar</button>
-                <button id="btn-registrar-acao" class="btn-action btn-watched" style="padding: 0.85rem; font-size: 1rem;">Criar Conta Grátis</button>
                 <button type="button" id="btn-esqueci-senha" class="login-link">Esqueci minha senha</button>
+                <p class="login-troca">Ainda não tem conta? <button type="button" id="btn-ir-cadastro" class="login-link login-link-destaque">Criar conta grátis</button></p>
+            </div>
+            <div id="login-modo-cadastro" style="display: none;">
+                <p class="login-ajuda">Preencha seus dados para criar sua conta grátis.</p>
+                <input type="text" id="nome-cadastro" class="login-input" placeholder="Seu nome de usuário (ex.: matheus)" autocomplete="username">
+                <input type="email" id="email-cadastro" class="login-input" placeholder="Seu e-mail" autocomplete="email">
+                <input type="password" id="senha-cadastro" class="login-input" placeholder="Crie uma senha (mínimo 6 caracteres)" autocomplete="new-password">
+                <button id="btn-registrar-acao" class="btn-action btn-add" style="padding: 0.85rem; font-size: 1rem;">Criar minha conta</button>
+                <p class="login-troca">Já tem conta? <button type="button" id="btn-ir-entrar" class="login-link login-link-destaque">Entrar</button></p>
             </div>
             <div id="login-modo-recuperar" style="display: none;">
                 <p class="login-ajuda">Digite o e-mail da sua conta e enviamos um link para você criar uma senha nova.</p>
@@ -634,7 +720,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-22.29';
+        const VERSAO_APP = '2026-12-23.8';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -798,6 +884,39 @@
         window.mostrarAviso = mostrarAviso;
         window.confirmarAcao = confirmarAcao;
 
+
+        function irParaLogin(entrar) {
+            if (typeof mostrarModoLogin === 'function') mostrarModoLogin(entrar ? 'entrar' : 'cadastro');
+            const caixa = document.querySelector('.login-box');
+            if (caixa) caixa.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => { const campo = document.getElementById(entrar ? 'email-login' : 'nome-cadastro'); if (campo) campo.focus({ preventScroll: true }); }, 450);
+        }
+        async function montarLanding() {
+            const fileira = document.querySelector('.landing');
+            if (!fileira || fileira.dataset.pronta) return;
+            fileira.dataset.pronta = '1';
+            const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
+            if (window.LANDING_PRINTS) aplicarPrints();
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.8'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            try {
+                const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
+                const populares = (await rp.json()).results.filter(f => f.poster_path);
+                const mosaico = document.getElementById('landing-mosaico');
+                if (mosaico) mosaico.innerHTML = populares.slice(0, 18).map(f => `<img src="https://image.tmdb.org/t/p/w342${f.poster_path}" alt="" loading="lazy">`).join('');
+                const cf1 = document.getElementById('landing-celular-fileira');
+                if (cf1) cf1.innerHTML = populares.slice(5, 9).map(f => `<img src="https://image.tmdb.org/t/p/w185${f.poster_path}" alt="" loading="lazy">`).join('');
+                const cf2 = document.getElementById('landing-celular-fileira2');
+                if (cf2) cf2.innerHTML = populares.slice(9, 13).map(f => `<img src="https://image.tmdb.org/t/p/w185${f.poster_path}" alt="" loading="lazy">`).join('');
+                const tela = document.getElementById('landing-player-tela');
+                if (tela && populares[0] && populares[0].backdrop_path) tela.style.backgroundImage = `linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.55)),url(https://image.tmdb.org/t/p/w780${populares[0].backdrop_path})`;
+                const roleta = document.getElementById('landing-roleta');
+                if (roleta) roleta.innerHTML = populares.slice(0, 8).map((f, i) => `<img src="https://image.tmdb.org/t/p/w185${f.poster_path}" alt="" loading="lazy" style="transform:rotate(${i * 45}deg) translateY(-118px)">`).join('');
+                const lista = document.getElementById('landing-lista');
+                if (lista) lista.innerHTML = populares.slice(2, 5).map((f, i) => `<div class="landing-lista-item"><img src="https://image.tmdb.org/t/p/w185${f.poster_path}" alt="" loading="lazy"><div><strong>${f.title}</strong><span class="landing-estrelas">${'★'.repeat(5 - i)}${'☆'.repeat(i)}</span><small>${i === 0 ? 'Assistido' : i === 1 ? 'Quero assistir' : 'Favoritos'}</small></div></div>`).join('');
+                const top10 = document.getElementById('landing-top10');
+                if (top10) top10.innerHTML = populares.slice(0, 5).map((f, i) => `<div class="landing-top10-item"><span class="landing-numero">${i + 1}</span><img src="https://image.tmdb.org/t/p/w342${f.poster_path}" alt="" loading="lazy"></div>`).join('');
+            } catch (e) {}
+        }
         let abaDoLinkUsada = false;
         let explorarCarregado = false;
         async function checarSessao() {
@@ -818,7 +937,7 @@
                     if (abaDoLink && !abaDoLinkUsada) { abaDoLinkUsada = true; if (abaDoLink === 'amigos' || document.getElementById(`aba-${abaDoLink}`)) mudarAba(abaDoLink); }
                     if (perfilDoLink && !abaDoLinkUsada) { abaDoLinkUsada = true; abrirPerfilPorUsername(perfilDoLink); }
                 } else {
-                    document.getElementById('tela-login').style.display = 'flex';
+                    document.getElementById('tela-login').style.display = 'block'; montarLanding();
                 }
             } catch (err) { 
                 console.error("Erro na sessão:", err); 
@@ -846,7 +965,7 @@
         }
         function emailValido(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
         function mostrarModoLogin(modo) {
-            ['entrar', 'recuperar', 'nova-senha'].forEach(m => {
+            ['entrar', 'cadastro', 'recuperar', 'nova-senha'].forEach(m => {
                 document.getElementById('login-modo-' + m).style.display = m === modo ? '' : 'none';
             });
             msgLogin('', false);
@@ -878,16 +997,25 @@
         document.getElementById('senha-login').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
         document.getElementById('email-login').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('senha-login').focus(); });
 
+        document.getElementById('btn-ir-cadastro').addEventListener('click', () => mostrarModoLogin('cadastro'));
+        document.getElementById('btn-ir-entrar').addEventListener('click', () => mostrarModoLogin('entrar'));
+
         document.getElementById('btn-registrar-acao').addEventListener('click', async () => {
-            const email = document.getElementById('email-login').value.trim();
-            const senha = document.getElementById('senha-login').value;
+            const nomeBruto = document.getElementById('nome-cadastro').value.trim().toLowerCase().replace('@', '');
+            const username = nomeBruto.replace(/[^a-z0-9_]/g, '');
+            const email = document.getElementById('email-cadastro').value.trim();
+            const senha = document.getElementById('senha-cadastro').value;
+            if (username.length < 3) return msgLogin('Escolha um nome de usuário com pelo menos 3 letras ou números.');
             if (!emailValido(email)) return msgLogin('Digite um e-mail válido para criar a conta.');
             if (senha.length < 6) return msgLogin('A senha precisa ter pelo menos 6 caracteres.');
             msgLogin('Criando sua conta...', true);
             try {
-                const { data, error } = await supabaseClient.auth.signUp({ email, password: senha });
+                const { data, error } = await supabaseClient.auth.signUp({ email, password: senha, options: { data: { username } } });
                 if (error) return msgLogin(traduzirErroAuth(error));
-                if (data && data.session) { msgLogin('Conta criada! Entrando...', true); checarSessao(); }
+                if (data && data.session && data.user) {
+                    await supabaseClient.from('perfis').insert([{ user_id: data.user.id, username }]);
+                    msgLogin('Conta criada! Entrando...', true); checarSessao();
+                }
                 else msgLogin('Conta criada! Enviamos um link de confirmação para o seu e-mail — abra ele e depois toque em Entrar.', true);
             } catch (e) { msgLogin(traduzirErroAuth(e)); }
         });
@@ -922,12 +1050,12 @@
         // Voltou pelo link do e-mail de recuperação: mostra o formulário de senha nova.
         supabaseClient.auth.onAuthStateChange((evento) => {
             if (evento === 'PASSWORD_RECOVERY') {
-                document.getElementById('tela-login').style.display = 'flex';
+                document.getElementById('tela-login').style.display = 'block'; montarLanding();
                 mostrarModoLogin('nova-senha');
             }
         });
         if (window.location.hash.includes('type=recovery')) {
-            document.getElementById('tela-login').style.display = 'flex';
+            document.getElementById('tela-login').style.display = 'block'; montarLanding();
             mostrarModoLogin('nova-senha');
         }
 

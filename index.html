@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.17">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.18">
 </head>
 <body>
 
@@ -739,7 +739,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.17';
+        const VERSAO_APP = '2026-12-23.18';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -747,11 +747,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.17').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.18').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.17').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.18').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -916,7 +916,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.17'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.18'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -3867,8 +3867,15 @@ async function abrirDetalhes(id) {
                 supabaseClient.from('playlists').select('*').in('user_id', ids).limit(30)
             ]);
             const eventos = [];
-            (aval.data || []).forEach(a => eventos.push({ user: a.user_id, quando: a.created_at, texto: `avaliou <b>${escaparHTML(a.titulo)}</b> com ${a.nota}/10`, capa: a.capa }));
-            (filmes.data || []).forEach(f => { if (f.created_at) eventos.push({ user: f.user_id, quando: f.created_at, texto: f.grupo === 'ja' ? `assistiu <b>${escaparHTML(f.titulo || '')}</b>` : `quer assistir <b>${escaparHTML(f.titulo || '')}</b>`, capa: f.capa }); });
+            (aval.data || []).forEach(a => eventos.push({ user: a.user_id, quando: a.created_at, titulo: a.titulo, texto: `avaliou <b>${escaparHTML(a.titulo)}</b> com ${a.nota}/10`, capa: a.capa }));
+            (filmes.data || []).forEach(f => { if (f.created_at) eventos.push({ user: f.user_id, quando: f.created_at, titulo: f.titulo || '', grupo: f.grupo, texto: f.grupo === 'ja' ? `assistiu <b>${escaparHTML(f.titulo || '')}</b>` : `quer assistir <b>${escaparHTML(f.titulo || '')}</b>`, capa: f.capa }); });
+            // assistiu + avaliou o mesmo titulo no mesmo dia vira uma linha so
+            const avaliados = new Set(eventos.filter(e => e.texto.startsWith('avaliou')).map(e => e.user + '|' + e.titulo + '|' + String(e.quando).slice(0, 10)));
+            for (let i = eventos.length - 1; i >= 0; i--) {
+                const e = eventos[i];
+                if (e.grupo === 'ja' && avaliados.has(e.user + '|' + e.titulo + '|' + String(e.quando).slice(0, 10))) eventos.splice(i, 1);
+            }
+            eventos.forEach(e => { if (e.texto.startsWith('avaliou')) e.texto = e.texto.replace('avaliou', 'assistiu e avaliou'); });
             (pls.data || []).forEach(pl => { if (pl.created_at) eventos.push({ user: pl.user_id, quando: pl.created_at, texto: `criou a playlist <b>${escaparHTML(pl.nome || '')}</b>`, capa: '' }); });
             eventos.sort((a, b) => new Date(b.quando) - new Date(a.quando));
             if (!eventos.length) { lista.innerHTML = '<p class="empty-msg">Nada por aqui ainda. Adicione amigos e avalie um filme para a atividade aparecer.</p>'; return; }
@@ -3885,7 +3892,7 @@ async function abrirDetalhes(id) {
             });
             lista.innerHTML = grupos.map(g => {
                 const nome = nomes.get(g.user) || 'cinefilo';
-                const capas = g.itens.filter(i => i.capa).slice(0, 4).map(i => `<img src="${escaparHTML(i.capa)}" alt="" loading="lazy">`).join('');
+                const capas = [...new Map(g.itens.filter(i => i.capa).map(i => [i.capa, i])).values()].slice(0, 4).map(i => `<img src="${escaparHTML(i.capa)}" alt="" loading="lazy">`).join('');
                 const capaGrande = (g.itens.find(i => i.capa) || {}).capa || '';
                 return `<article class="aval-item ativ-item">${capaGrande ? `<div class="ativ-fundo" style="background-image:url('${escaparHTML(capaGrande)}')"></div>` : ''}
                     <div class="aval-usuario" data-perfil="${g.user}">${avatarHTML(nome, fotosPerfis.get(g.user))}

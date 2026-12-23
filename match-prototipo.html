@@ -22,7 +22,7 @@
 <h1>Você já assistiu?</h1>
 <p>Arraste para a direita se já viu, para a esquerda se não viu.</p>
 <div class="pilha" id="pilha"></div>
-<div class="acoes"><button class="nao" id="btn-nao">✕</button><button class="quero" id="btn-quero" title="Quero assistir">+</button><button class="sim" id="btn-sim">✓</button></div>
+<div class="acoes"><button class="nao" id="btn-nao">✕</button><button class="sim" id="btn-sim">✓</button></div>
 <div class="contador" id="contador"></div>
 </div></div></main>
 <script>
@@ -31,7 +31,7 @@ const filmes=[['Duna: Parte Dois','2024 · Ficção científica','/1pdfLvkbY9ohJ
 let i=0, vistos=0, quero=0;
 const pilha=document.getElementById('pilha');
 function render(){
- document.getElementById('contador').textContent=`${vistos} assistidos · ${quero} em Quero Assistir`;
+ document.getElementById('contador').textContent=`${vistos} adicionados em Assistidos`;
  if(i>=filmes.length){pilha.innerHTML='<div class="carta" style="display:flex;align-items:center;justify-content:center;padding:2rem"><div><b style="font-size:1.3rem">Acabou por agora</b><div style="opacity:.75;margin-top:.6rem">Sua lista foi atualizada.</div></div></div>';return}
  const f=filmes[i];
  pilha.innerHTML=`<div class="carta" id="carta"><img src="${P(f[2])}"><span class="selo sim" id="selo-sim">JÁ VI</span><span class="selo nao" id="selo-nao">NÃO VI</span><div class="info"><b>${f[0]}</b><div>${f[1]}</div></div></div>`;
@@ -51,6 +51,5 @@ function sair(tipo){
 }
 document.getElementById('btn-sim').onclick=()=>sair('sim');
 document.getElementById('btn-nao').onclick=()=>sair('nao');
-document.getElementById('btn-quero').onclick=()=>sair('quero');
 render();
 </script></body></html>

@@ -3267,6 +3267,7 @@ async function abrirDetalhes(id) {
                 };
             });
         }
+        montarContinuarAssistindo();
         function catalogoAvatares() { return typeof AVATARES_PRONTOS !== 'undefined' && Array.isArray(AVATARES_PRONTOS) ? AVATARES_PRONTOS : []; }
         function abrirEscolhaAvatar() {
             const lista = catalogoAvatares();

@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.23">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.24">
 </head>
 <body>
 
@@ -268,25 +268,30 @@
 
         <div id="aba-comunidade" class="aba">
             <h2><div class="h2-detail" style="background-color: var(--blue);"></div> Comunidade iCine</h2>
-            <div id="com-amigos" class="com-secao">
-                <div class="com-cab"><h3>Seus amigos</h3></div>
-                <div id="com-amigos-row" class="com-amigos-row"></div>
+            <div class="tipo-conteudo-toggle" id="toggle-feed" role="group" aria-label="Tipo de feed">
+                <button type="button" class="tipo-conteudo-btn ativo" data-feed="atividade" aria-pressed="true">Atividade</button>
+                <button type="button" class="tipo-conteudo-btn" data-feed="avaliacoes" aria-pressed="false">Avaliações</button>
+                <button type="button" class="tipo-conteudo-btn" data-feed="playlists" aria-pressed="false">Playlists</button>
             </div>
-            <div class="com-secao">
-                <div class="com-cab"><h3>Atividade dos amigos</h3></div>
-                <div id="lista-atividade" class="aval-lista estilo-3"></div>
+            <div id="feed-atividade">
+                <div id="com-amigos" class="com-secao">
+                    <div class="com-cab"><h3>Seus amigos</h3></div>
+                    <div id="com-amigos-row" class="com-amigos-row"></div>
+                </div>
+                <div class="com-secao">
+                    <div class="com-cab"><h3>Atividade dos amigos</h3></div>
+                    <div id="lista-atividade" class="aval-lista estilo-3"></div>
+                </div>
+                <div class="com-secao">
+                    <div class="com-cab"><h3>Pessoas com gosto parecido</h3></div>
+                    <div id="com-pessoas" class="com-pessoas"></div>
+                </div>
             </div>
-            <div class="com-secao">
-                <div class="com-cab"><h3>Pessoas com gosto parecido</h3></div>
-                <div id="com-pessoas" class="com-pessoas"></div>
-            </div>
-            <div class="com-secao">
-                <div class="com-cab"><h3>Avaliações em destaque</h3></div>
+            <div id="feed-avaliacoes" hidden>
                 <button type="button" class="aval-compor" id="btn-aval-compor"><span class="aval-compor-mais">+</span> <span class="aval-compor-txt">Assistiu algo? Conte o que achou</span><span class="aval-compor-pilula">Avaliar</span></button>
                 <div id="lista-avaliacoes" class="aval-lista"></div>
             </div>
-            <div class="com-secao">
-                <div class="com-cab"><h3>Playlists da comunidade</h3></div>
+            <div id="feed-playlists" hidden>
                 <div id="comunidade-grid" class="comunidade-grid"></div>
             </div>
         </div>
@@ -738,7 +743,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.23';
+        const VERSAO_APP = '2026-12-23.24';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -746,11 +751,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.23').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.24').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.23').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.24').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -915,7 +920,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.23'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.24'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -3834,8 +3839,19 @@ async function abrirDetalhes(id) {
             return new Date(iso).toLocaleDateString('pt-BR');
         }
 
+        document.getElementById('toggle-feed').addEventListener('click', (e) => {
+            const btn = e.target.closest('.tipo-conteudo-btn'); if (!btn || btn.dataset.feed === feedAtual) return;
+            feedAtual = btn.dataset.feed;
+            document.querySelectorAll('#toggle-feed .tipo-conteudo-btn').forEach(b => { const on = b === btn; b.classList.toggle('ativo', on); b.setAttribute('aria-pressed', on); });
+            carregarFeedAtual();
+        });
         function carregarFeedAtual() {
-            carregarAmigosRow(); carregarAtividade(); carregarPessoasParecidas(); carregarAvaliacoes(); carregarComunidade();
+            document.getElementById('feed-atividade').hidden = feedAtual !== 'atividade';
+            document.getElementById('feed-avaliacoes').hidden = feedAtual !== 'avaliacoes';
+            document.getElementById('feed-playlists').hidden = feedAtual !== 'playlists';
+            if (feedAtual === 'atividade') { carregarAmigosRow(); carregarAtividade(); carregarPessoasParecidas(); }
+            else if (feedAtual === 'avaliacoes') carregarAvaliacoes();
+            else carregarComunidade();
         }
         async function carregarAmigosRow() {
             const row = document.getElementById('com-amigos-row');

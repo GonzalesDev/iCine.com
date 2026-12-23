@@ -7,6 +7,23 @@
   'use strict';
 
   var LS_KEY = 'icine_fontes_v1';
+  var LS_PROG = 'icine_progresso_v1';
+  var atual = null; // {chave, titulo, original, ano, tmdbId, serie, temporada, episodio, capa}
+  function lerProgresso() { try { return JSON.parse(localStorage.getItem(LS_PROG) || '{}'); } catch (e) { return {}; } }
+  function gravarProgresso(mapa) { try { localStorage.setItem(LS_PROG, JSON.stringify(mapa)); } catch (e) {} }
+  function chaveProgresso(p) { return (p.serie ? 'tv:' : 'movie:') + p.tmdbId; }
+  function salvarPosicao() {
+    if (!atual || !video.duration || !isFinite(video.duration)) return;
+    var mapa = lerProgresso(), t = video.currentTime, d = video.duration;
+    if (t < 30) return;
+    if (t / d > 0.95) {
+      if (atual.serie) mapa[atual.chave] = Object.assign({}, atual, { episodio: (+atual.episodio || 1) + 1, tempo: 0, duracao: 0, proximo: true, quando: Date.now() });
+      else delete mapa[atual.chave];
+    } else {
+      mapa[atual.chave] = Object.assign({}, atual, { tempo: Math.floor(t), duracao: Math.floor(d), proximo: false, quando: Date.now() });
+    }
+    gravarProgresso(mapa);
+  }
   var LS_DOMINIOS_HTTP = 'icine_dominios_sem_https_v1';
   var TTL_DOMINIO_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias antes de retestar automaticamente
   var HLS_URL = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js'; // biblioteca do player (não é fonte de vídeo)
@@ -814,7 +831,10 @@
 
   function mostrarTopo() { topo.classList.remove('oculto'); clearTimeout(timerTopo); if (!video.paused) timerTopo = setTimeout(function () { topo.classList.add('oculto'); menu.classList.remove('aberto'); }, 3500); }
   ['mousemove', 'touchstart', 'click'].forEach(function (ev) { pl.addEventListener(ev, mostrarTopo, { passive: true }); });
-  video.addEventListener('pause', function () { topo.classList.remove('oculto'); });
+  video.addEventListener('pause', function () { topo.classList.remove('oculto'); salvarPosicao(); });
+  var ultimoSalvar = 0;
+  video.addEventListener('timeupdate', function () { var agora = Date.now(); if (agora - ultimoSalvar > 5000) { ultimoSalvar = agora; salvarPosicao(); } });
+  video.addEventListener('ended', salvarPosicao);
   video.addEventListener('play', mostrarTopo);
 
   function status(texto, carregandoIcone) { estado.className = ''; estado.style.display = 'flex'; estado.innerHTML = (carregandoIcone ? '<div class="icp-spin"></div>' : '') + '<div class="tx">' + esc(texto) + '</div>'; }
@@ -835,6 +855,7 @@
     btnFaixas.style.display = 'none'; menu.classList.remove('aberto');
   }
   function fechar() {
+    salvarPosicao(); atual = null;
     sessao++; tentativaId++; limparVideo(); fila = []; idxUltimoOk = -1; tempoUltimoOk = 0; pl.classList.remove('aberto'); estado.style.display = 'none';
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
     try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
@@ -1056,6 +1077,7 @@
 
   // ---------- ponto de entrada ----------
   function assistir(p) {
+    atual = { chave: chaveProgresso(p), titulo: p.titulo, original: p.original || '', ano: p.ano || '', tmdbId: p.tmdbId, serie: !!p.serie, temporada: p.temporada || null, episodio: p.episodio || null, capa: p.capa || '' };
     var rotulo = p.serie ? (p.titulo + ' · T' + p.temporada + ' E' + p.episodio) : p.titulo;
     var s = abrirPlayer(rotulo);
     if (!fonte) {
@@ -1083,7 +1105,9 @@
         return;
       }
       fila = priorizarPorHttps(lista);
-      tocar(fila, 0, s, 0, false, false);
+      var salvo = lerProgresso()[atual.chave];
+      var tempoInicial = p.tempo || (salvo && !salvo.proximo && salvo.temporada == p.temporada && salvo.episodio == p.episodio ? salvo.tempo : 0);
+      tocar(fila, 0, s, tempoInicial || 0, false, false);
     }).catch(function (e) {
       if (s !== sessao) return;
       falha(e && e.amigavel ? e.message : explicarFalha(e, fonte.url || fonte.servidor), '<button class="icp-b" id="icp-e-cfg">Ver minha fonte</button>');
@@ -1092,6 +1116,8 @@
 
   window.icinePlayer = {
     assistir: assistir,
+    progresso: function () { return Object.values(lerProgresso()).sort(function (a, b) { return (b.quando || 0) - (a.quando || 0); }); },
+    removerProgresso: function (chave) { var m = lerProgresso(); delete m[chave]; gravarProgresso(m); },
     configurar: abrirCfg,
     _normalizar: normalizar,
     _parseM3U: parseM3U,

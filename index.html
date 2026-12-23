@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.11">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.13">
 </head>
 <body>
 
@@ -169,6 +169,11 @@
                 </label>
             </div>
 
+            <div id="continuar-assistindo" hidden>
+                <h2><div class="h2-detail" style="background-color: var(--pink);"></div> Continuar Assistindo</h2>
+                <div class="continuar-row" id="continuar-row"></div>
+                <hr class="divisor-bloco">
+            </div>
             <div class="lista-cab">
                 <div>
                     <h2><div class="h2-detail" style="background-color: var(--pink);"></div> Quero Assistir <span class="cont-lista" id="cont-quero"></span></h2>
@@ -721,7 +726,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.11';
+        const VERSAO_APP = '2026-12-23.13';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -729,11 +734,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-22.13').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.13').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.11').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.13').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -898,7 +903,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.11'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.13'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -1102,6 +1107,7 @@
                 feedContainer.innerHTML = ''; 
             }
 
+            if (abaId === 'inicio' || abaId === 'explorar') montarContinuarAssistindo();
             if (abaId === 'explorar' && !explorarCarregado) { explorarCarregado = true; aplicarFiltros(true); carregarTop10(8, "Netflix"); montarPrateleiras(); }
             if (abaId === 'inicio') renderizarMinhasListas();
             if (abaId === 'comunidade') carregarFeedAtual();
@@ -2202,7 +2208,7 @@ async function abrirDetalhes(id) {
                         pausarTrailerDetalhes();
                         const abrir = async (t, e) => {
                             const player = await carregarPlayer().catch(() => null);
-                            if (player) player.assistir({ titulo: filme.titulo, original: filme.tituloOriginal, ano: String(filme.ano || '').match(/\d{4}/)?.[0] || '', tmdbId: idTmdb, serie: ehSerie, temporada: t, episodio: e });
+                            if (player) player.assistir({ titulo: filme.titulo, original: filme.tituloOriginal, ano: String(filme.ano || '').match(/\d{4}/)?.[0] || '', tmdbId: idTmdb, serie: ehSerie, temporada: t, episodio: e, capa: filme.capa || '' });
                             else mostrarAviso('O player ainda não carregou. Tente de novo.');
                         };
                         if (ehSerie) escolherEpisodio(filme, abrir); else abrir();
@@ -3237,6 +3243,31 @@ async function abrirDetalhes(id) {
         });
 
         // ---------- Foto de perfil pronta (catálogo em avatares.js) ----------
+        function formatarTempoRestante(seg) { if (!seg || seg < 60) return ''; const m = Math.round(seg / 60); return m >= 60 ? Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') + ' restantes' : m + ' min restantes'; }
+        function montarContinuarAssistindo() {
+            const caixa = document.getElementById('continuar-assistindo'), row = document.getElementById('continuar-row');
+            if (!caixa || !row) return;
+            let itens = [];
+            try { itens = Object.values(JSON.parse(localStorage.getItem('icine_progresso_v1') || '{}')).sort((a, b) => (b.quando || 0) - (a.quando || 0)); } catch (e) {}
+            caixa.hidden = !itens.length;
+            row.innerHTML = itens.map((it, i) => {
+                const pct = it.duracao ? Math.min(100, Math.round(it.tempo / it.duracao * 100)) : 0;
+                const sub = it.serie ? ('T' + it.temporada + ':E' + it.episodio + (it.proximo ? ' · próximo episódio' : '')) : formatarTempoRestante(it.duracao - it.tempo);
+                return `<div class="continuar-card" data-i="${i}"><img src="${it.capa}" alt="" loading="lazy"><button class="continuar-x" data-x="${i}" aria-label="Remover">×</button><div class="continuar-info"><div class="continuar-titulo">${escaparHTML(it.titulo)}</div><div class="continuar-sub">${sub}</div></div>${pct ? `<div class="continuar-barra"><span style="width:${pct}%"></span></div>` : ''}</div>`;
+            }).join('');
+            row.querySelectorAll('.continuar-card').forEach(card => {
+                card.onclick = async (ev) => {
+                    const it = itens[+card.dataset.i];
+                    if (ev.target.closest('.continuar-x')) {
+                        try { const m = JSON.parse(localStorage.getItem('icine_progresso_v1') || '{}'); delete m[it.chave]; localStorage.setItem('icine_progresso_v1', JSON.stringify(m)); } catch (e) {}
+                        montarContinuarAssistindo(); return;
+                    }
+                    const player = await carregarPlayer().catch(() => null);
+                    if (player) player.assistir({ titulo: it.titulo, original: it.original, ano: it.ano, tmdbId: it.tmdbId, serie: it.serie, temporada: it.temporada, episodio: it.episodio, capa: it.capa, tempo: it.proximo ? 0 : it.tempo });
+                };
+            });
+        }
+        montarContinuarAssistindo();
         function catalogoAvatares() { return typeof AVATARES_PRONTOS !== 'undefined' && Array.isArray(AVATARES_PRONTOS) ? AVATARES_PRONTOS : []; }
         function abrirEscolhaAvatar() {
             const lista = catalogoAvatares();

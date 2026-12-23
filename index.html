@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.36">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.37">
 </head>
 <body>
 
@@ -743,7 +743,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.36';
+        const VERSAO_APP = '2026-12-23.37';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -751,11 +751,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.36').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.37').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.36').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.37').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -929,7 +929,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.36'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.37'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -1175,8 +1175,9 @@
             const minha = minhasNotasAval.get(String(chaveDaLinha(f)));
             return minha !== undefined ? `${renderScoreBadge(f)}<span class="imdb-score minha-nota">★ ${minha}</span>` : renderScoreBadge(f);
         }
+        function fmtNota(n) { const v=parseFloat(n); return isNaN(v)?'0.0':v.toFixed(1); }
         function renderScoreBadge(filme) {
-            const notaReal = filme.notaTmdb || filme.nota || '0.0';
+            const notaReal = fmtNota(filme.notaTmdb || filme.nota || '0.0');
             return `<span class="imdb-score">⭐ ${notaReal}</span>`;
         }
 
@@ -1531,7 +1532,7 @@
                         ? { id: `tv:${f.id}`, tmdbId: f.id, tipo: 'serie', titulo: f.name, ano: f.first_air_date ? f.first_air_date.split('-')[0] : 'N/A', notaTmdb: f.vote_average ? f.vote_average.toFixed(1) : '0.0', capa: `${IMG_BASE}${f.poster_path}`, sinopse: f.overview || 'Sem sinopse.' }
                         : { id: f.id, titulo: f.title, ano: f.release_date ? f.release_date.split('-')[0] : 'N/A', notaTmdb: f.vote_average ? f.vote_average.toFixed(1) : '0.0', capa: `${IMG_BASE}${f.poster_path}`, sinopse: f.overview || 'Sem sinopse.' };
                     bancoDeFilmesLocal.set(limpo.id, limpo);
-                    return `<div class="prateleira-card"><div class="movie-card direto" data-id="${limpo.id}"><img src="${escaparHTML(limpo.capa)}" alt="${escaparHTML(limpo.titulo)}" loading="lazy" decoding="async"></div><div class="prateleira-titulo">${escaparHTML(limpo.titulo)}</div><div class="prateleira-meta">⭐ ${limpo.notaTmdb} · ${limpo.ano}</div></div>`;
+                    return `<div class="prateleira-card"><div class="movie-card direto" data-id="${limpo.id}"><img src="${escaparHTML(limpo.capa)}" alt="${escaparHTML(limpo.titulo)}" loading="lazy" decoding="async"></div><div class="prateleira-titulo">${escaparHTML(limpo.titulo)}</div><div class="prateleira-meta">⭐ ${fmtNota(limpo.notaTmdb)} · ${limpo.ano}</div></div>`;
                 }).join('');
             } catch (e) { row.innerHTML = '<p class="empty-msg" style="padding-left:0;">Não carregou. Role e volte.</p>'; }
         }
@@ -1617,7 +1618,7 @@
             const { data } = await supabaseClient.from('meus_filmes').select('*').eq('user_id', usuarioAtual.id);
             if (data) {
                 listaQueroAssistir = data.filter(f => f.grupo === 'quero');
-                listaJaAssisti = data.filter(f => f.grupo === 'ja');
+                listaJaAssisti = data.filter(f => f.grupo === 'ja').sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
                 data.forEach(f => { const c = conteudoDaLinha(f); bancoDeFilmesLocal.set(c.id, c); });
                 renderizarMinhasListas();
                 carregarMinhasNotas();
@@ -3029,7 +3030,7 @@ async function abrirDetalhes(id) {
 
         // Nota do TMDB (amarela) e nota pessoal (roxa) lado a lado
         function selosHTML(notaTmdb, notaPessoal) {
-            const ouro = notaTmdb ? `<span class="pf-selo ouro">⭐ ${escaparHTML(notaTmdb)}</span>` : '';
+            const ouro = notaTmdb ? `<span class="pf-selo ouro">⭐ ${fmtNota(notaTmdb)}</span>` : '';
             const roxo = notaPessoal !== undefined && notaPessoal !== null ? `<span class="pf-selo">★ ${notaPessoal}</span>` : '';
             return ouro || roxo ? `<span class="pf-selos">${ouro}${roxo}</span>` : '';
         }
@@ -3162,7 +3163,16 @@ async function abrirDetalhes(id) {
                     : vazio(p.ehMeu ? 'Nenhuma playlist criada.' : 'Nenhuma playlist pública.');
                 return;
             }
-            const lista = p.filmes.filter(f => f.grupo === p.aba).reverse(); // mais recentes primeiro
+            let lista = p.filmes.filter(f => f.grupo === p.aba);
+            if (p.aba === 'ja') {
+                const avalData = new Map(p.avaliacoes.map(a => [String(chaveDaLinha(a)), a.created_at || '']));
+                lista = [...lista].sort((a,b) => {
+                    const da = avalData.get(String(chaveDaLinha(a))) || '', db = avalData.get(String(chaveDaLinha(b))) || '';
+                    if (da && db) return db.localeCompare(da);
+                    if (da) return -1; if (db) return 1;
+                    return String(b.created_at||'').localeCompare(String(a.created_at||''));
+                });
+            } else lista = lista.reverse();
             if (!lista.length) { el.innerHTML = vazio(p.aba === 'ja' ? 'Nenhum título assistido ainda.' : 'Nada na lista Quero ver.'); return; }
             // nota roxa = nota do dono do perfil (no meu perfil, a minha)
             const notasDono = new Map(p.avaliacoes.map(a => [String(chaveDaLinha(a)), a.nota]));
@@ -5188,7 +5198,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-23.36').then(()=>{
+                carregarScript('avatares.js?v=2026-12-23.37').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });

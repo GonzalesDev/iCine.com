@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="pt-BR" class="novo"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iCine — Match (protótipo)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
+<link rel="stylesheet" href="estilos.css">
+<style>
+.match{max-width:520px;margin:0 auto;padding:1.2rem 1.1rem 2rem;text-align:center}
+.match h1{font-size:1.5rem;margin:1rem 0}.match p{opacity:.75;margin:0 0 1.2rem}
+.pilha{position:relative;height:480px}
+.carta{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:#111;touch-action:none;cursor:grab;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.carta img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.carta .info{position:absolute;left:0;right:0;bottom:0;padding:3rem 1.2rem 1.2rem;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+.carta .info b{font-size:1.35rem}.carta .info div{opacity:.8;margin-top:.3rem}
+.selo{position:absolute;top:1.2rem;padding:.45rem .9rem;border:3px solid;border-radius:12px;font-weight:900;font-size:1.1rem;opacity:0;transform:rotate(-10deg)}
+.selo.sim{left:1.2rem;color:#22c55e}.selo.nao{right:1.2rem;color:#ef4444;transform:rotate(10deg)}
+.acoes{display:flex;gap:1rem;justify-content:center;margin-top:1.4rem}
+.acoes button{width:72px;height:72px;border-radius:50%;border:0;font-size:1.7rem;cursor:pointer;color:#fff}
+.acoes .nao{background:#ef4444}.acoes .sim{background:#22c55e}.acoes .quero{background:#8b5cf6;width:60px;height:60px;font-size:1.3rem;align-self:center}
+.contador{margin-top:1.1rem;opacity:.8}
+</style></head><body>
+<header><div class="header-esquerda"><div class="logo">iCine</div></div></header>
+<main><div class="aba ativa"><div class="match">
+<h1>Você já assistiu?</h1>
+<p>Arraste para a direita se já viu, para a esquerda se não viu.</p>
+<div class="pilha" id="pilha"></div>
+<div class="acoes"><button class="nao" id="btn-nao">✕</button><button class="quero" id="btn-quero" title="Quero assistir">+</button><button class="sim" id="btn-sim">✓</button></div>
+<div class="contador" id="contador"></div>
+</div></div></main>
+<script>
+const P=p=>'https://image.tmdb.org/t/p/w500'+p;
+const filmes=[['Duna: Parte Dois','2024 · Ficção científica','/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg'],['Interestelar','2014 · Ficção científica','/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg'],['Matrix','1999 · Ficção científica','/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg'],['Parasita','2019 · Suspense','/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg'],['Coringa','2019 · Crime','/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg'],['Pulp Fiction','1994 · Crime','/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg'],['Cidade de Deus','2002 · Crime','/k7eYdWvhYQyRQoU2TB2A2Xu2TfD.jpg'],['Titanic','1997 · Romance','/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg']];
+let i=0, vistos=0, quero=0;
+const pilha=document.getElementById('pilha');
+function render(){
+ document.getElementById('contador').textContent=`${vistos} assistidos · ${quero} em Quero Assistir`;
+ if(i>=filmes.length){pilha.innerHTML='<div class="carta" style="display:flex;align-items:center;justify-content:center;padding:2rem"><div><b style="font-size:1.3rem">Acabou por agora</b><div style="opacity:.75;margin-top:.6rem">Sua lista foi atualizada.</div></div></div>';return}
+ const f=filmes[i];
+ pilha.innerHTML=`<div class="carta" id="carta"><img src="${P(f[2])}"><span class="selo sim" id="selo-sim">JÁ VI</span><span class="selo nao" id="selo-nao">NÃO VI</span><div class="info"><b>${f[0]}</b><div>${f[1]}</div></div></div>`;
+ const carta=document.getElementById('carta'); let x0=null,dx=0;
+ carta.onpointerdown=e=>{x0=e.clientX;carta.setPointerCapture(e.pointerId)};
+ carta.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;carta.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+  document.getElementById('selo-sim').style.opacity=Math.max(0,dx/90);
+  document.getElementById('selo-nao').style.opacity=Math.max(0,-dx/90);};
+ carta.onpointerup=()=>{if(Math.abs(dx)>90)sair(dx>0?'sim':'nao');else{carta.style.transition='transform .25s';carta.style.transform='';}x0=null;dx=0};
+}
+function sair(tipo){
+ const carta=document.getElementById('carta'); if(!carta||i>=filmes.length)return;
+ if(tipo==='sim')vistos++; if(tipo==='quero')quero++;
+ carta.style.transition='transform .3s,opacity .3s';
+ carta.style.transform=`translateX(${tipo==='nao'?-600:600}px) rotate(${tipo==='nao'?-18:18}deg)`; carta.style.opacity=0;
+ setTimeout(()=>{i++;render()},280);
+}
+document.getElementById('btn-sim').onclick=()=>sair('sim');
+document.getElementById('btn-nao').onclick=()=>sair('nao');
+document.getElementById('btn-quero').onclick=()=>sair('quero');
+render();
+</script></body></html>

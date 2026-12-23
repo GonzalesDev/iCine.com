@@ -26,7 +26,7 @@ label{font-weight:600;font-size:.9rem}
 </style></head><body>
 <header><div class="header-esquerda"><div class="logo">iCine</div></div></header>
 <main><div class="aba ativa"><div class="onb">
-<div class="onb-passos" id="passos"><span class="on"></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="onb-passos" id="passos"><span class="on"></span><span></span><span></span><span></span><span></span></div>
 <div id="etapa"></div>
 <div class="onb-rodape"><button class="voltar" id="voltar" style="display:none">Voltar</button><button id="continuar" disabled>Continuar</button></div>
 </div></div></main>
@@ -38,18 +38,17 @@ let etapa=0; const favs=[], favsSerie=[], notas={}, gens=new Set(); let nome='',
 const series=[['Breaking Bad','/ggFHVNu6YYI5L9pCfOacjizRGt.jpg'],['Stranger Things','/49WJfeN0moxb9IPfGn8AIqMGskD.jpg'],['The Office','/qWnJzyZhyy74gjpSjIXWmuk0ifXa.jpg'],['Game of Thrones','/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg'],['Dark','/apbrbWs8M9lyOpJYU5WXrpFbk1Z.jpg'],['The Last of Us','/uKvVjHNqB5VmOrdxqAt2F7J78ED.jpg'],['Friends','/f496cm9enuEsZkSPzCwnTESEK5s.jpg'],['The Boys','/stTEycfG9928HYGEISBFaG1ngjM.jpg'],['Round 6','/dDlEmu3EZ0Pgg93K2SVNLCjCSvE.jpg'],['The Witcher','/cZ0d3rtvXPVvuiX22sL79L3Dyjz.jpg'],['La Casa de Papel','/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg'],['True Detective','/cuV2O5ZyDLHSOWzg3nLVljp1ubw.jpg']];
 const avatares=[12,47,33,45,15,59,44,68,8,25,32,56];
 const el=document.getElementById('etapa'), btn=document.getElementById('continuar'), voltar=document.getElementById('voltar');
-function grade(lista,sel,comNota,filtro){return `<div class="onb-grade">${lista.map((f,i)=>({f,i})).filter(x=>!filtro||x.f[0].toLowerCase().includes(filtro)).map(({f,i})=>`<div class="onb-filme ${sel.includes(i)?'sel':''}" data-i="${i}"><span class="onb-ordem">${sel.indexOf(i)+1}</span><img src="${P(f[1])}"><div class="onb-titulo">${f[0]}</div>${comNota?`<div class="onb-notas">${[4,6,8,10].map(n=>`<button data-n="${n}" data-i="${i}" class="${notas[i]===n?'sel':''}">${n}</button>`).join('')}</div>`:''}</div>`).join('')}</div>`}
+function grade(lista,sel,comNota,filtro){return `<div class="onb-grade">${lista.map((f,i)=>({f,i})).filter(x=>!filtro||x.f[0].toLowerCase().includes(filtro)).map(({f,i})=>`<div class="onb-filme ${sel.includes(i)?'sel':''}" data-i="${i}"><span class="onb-ordem">${sel.indexOf(i)+1}</span><img src="${P(f[1])}"><div class="onb-titulo">${f[0]}</div>${sel.includes(i)?`<div class="onb-notas">${[4,6,8,10].map(n=>`<button data-n="${n}" data-i="${i}" class="${notas[i]===n?'sel':''}">${n}</button>`).join('')}</div>`:''}</div>`).join('')}</div>`}
 let busca='';
 function barraBusca(ph){return `<input type="text" id="busca" placeholder="${ph}" value="${busca}">`}
 function render(){
  document.querySelectorAll('#passos span').forEach((s,i)=>s.classList.toggle('on',i<=etapa));
  voltar.style.display=etapa?'':'none';
- if(etapa===0){el.innerHTML=`<h1>Seus 5 filmes favoritos</h1>${barraBusca('Pesquisar filme...')}<p><b>${favs.length} de 5 escolhidos</b></p>${grade(filmes,favs,false,busca)}`;btn.disabled=favs.length!==5;btn.textContent='Continuar';}
+ if(etapa===0){el.innerHTML=`<h1>Seus 5 filmes favoritos</h1>${barraBusca('Pesquisar filme...')}<p><b>${favs.length} de 5 escolhidos</b></p>${grade(filmes,favs,false,busca)}`;btn.disabled=!(favs.length===5&&favs.every(i=>notas[i]));btn.textContent='Continuar';}
  if(etapa===1){el.innerHTML=`<h1>Suas 5 séries favoritas</h1>${barraBusca('Pesquisar série...')}<p><b>${favsSerie.length} de 5 escolhidas</b></p>${grade(series,favsSerie,false,busca)}`;btn.disabled=favsSerie.length!==5;btn.textContent='Continuar';}
- if(etapa===2){const lista=favs.map(i=>filmes[i]);el.innerHTML=`<h1>Que nota você dá pros seus favoritos?</h1><p><b>${Object.keys(notas).length} de 5 avaliados</b></p><div class="onb-grade">${lista.map((f,k)=>{const i=favs[k];return `<div class="onb-filme"><img src="${P(f[1])}"><div class="onb-titulo">${f[0]}</div><div class="onb-notas">${[4,6,8,10].map(n=>`<button data-n="${n}" data-i="${i}" class="${notas[i]===n?'sel':''}">${n}</button>`).join('')}</div></div>`}).join('')}</div>`;btn.disabled=Object.keys(notas).length<5;btn.textContent='Continuar';}
- if(etapa===3){el.innerHTML=`<h1>Seus gêneros favoritos</h1><div class="chips">${generos.map(g=>`<button data-g="${g}" class="${gens.has(g)?'sel':''}">${g}</button>`).join('')}</div>`;btn.disabled=gens.size<3;btn.textContent='Continuar';}
- if(etapa===4){el.innerHTML=`<h1>Escolha seu avatar</h1><div class="chips" style="gap:.8rem">${avatares.map(a=>`<button data-av="${a}" style="padding:0;border-radius:50%;${avatar===a?'outline:3px solid #ec4899;outline-offset:2px':''}"><img src="https://i.pravatar.cc/120?img=${a}" style="width:64px;height:64px;border-radius:50%;display:block"></button>`).join('')}</div>`;btn.disabled=!avatar;btn.textContent='Continuar';}
- if(etapa===5){el.innerHTML=`<h1>Quase lá</h1>
+ if(etapa===2){el.innerHTML=`<h1>Seus gêneros favoritos</h1><div class="chips">${generos.map(g=>`<button data-g="${g}" class="${gens.has(g)?'sel':''}">${g}</button>`).join('')}</div>`;btn.disabled=gens.size<3;btn.textContent='Continuar';}
+ if(etapa===3){el.innerHTML=`<h1>Escolha seu avatar</h1><div class="chips" style="gap:.8rem">${avatares.map(a=>`<button data-av="${a}" style="padding:0;border-radius:50%;${avatar===a?'outline:3px solid #ec4899;outline-offset:2px':''}"><img src="https://i.pravatar.cc/120?img=${a}" style="width:64px;height:64px;border-radius:50%;display:block"></button>`).join('')}</div>`;btn.disabled=!avatar;btn.textContent='Continuar';}
+ if(etapa===4){el.innerHTML=`<h1>Quase lá</h1>
  <label>Nome de exibição</label><input type="text" id="nome" placeholder="Ex.: Matheus" value="${nome}">
  <label>Bio curta</label><textarea id="bio" rows="3" placeholder="Ex.: Fã de ficção científica e cinema brasileiro.">${bio}</textarea>
  <div class="resumo"><b>Seu perfil nasce assim:</b><div class="capas">${favs.map(i=>`<img src="${P(filmes[i][1])}">`).join('')}</div>
@@ -66,7 +65,7 @@ el.addEventListener('click',e=>{
  const av=e.target.closest('[data-av]'); if(av){avatar=+av.dataset.av;render();return}
  if(filme&&(etapa===0||etapa===1)){const lista=etapa===0?favs:favsSerie;const i=+filme.dataset.i;const p=lista.indexOf(i);if(p>=0)lista.splice(p,1);else if(lista.length<5)lista.push(i);render();}
 });
-btn.onclick=()=>{busca='';if(etapa===5){nome=document.getElementById('nome').value;bio=document.getElementById('bio').value;el.innerHTML='<h1>Perfil criado</h1><p>Agora vamos te mostrar pessoas com gosto parecido.</p>';btn.style.display='none';voltar.style.display='none';return}etapa++;render()};
+btn.onclick=()=>{busca='';if(etapa===4){nome=document.getElementById('nome').value;bio=document.getElementById('bio').value;el.innerHTML='<h1>Perfil criado</h1><p>Agora vamos te mostrar pessoas com gosto parecido.</p>';btn.style.display='none';voltar.style.display='none';return}etapa++;render()};
 voltar.onclick=()=>{etapa--;render()};
 render();
 </script></body></html>

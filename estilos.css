@@ -43,3 +43,17 @@
 .ativ-capas img{border-radius:10px}
 .estilo-3 .ativ-capas{gap:.6rem;padding:.7rem .9rem 0}
 .estilo-3 .ativ-capas img{border-radius:12px}
+
+.com-secao{margin-bottom:2rem}
+.com-cab h3{font-size:1.05rem;margin:0 0 .8rem}
+.com-amigos-row{display:flex;gap:1rem;overflow-x:auto;padding:.3rem .1rem;scrollbar-width:none}
+.com-amigos-row::-webkit-scrollbar{display:none}
+.com-amigo{background:none;border:0;color:inherit;display:flex;flex-direction:column;align-items:center;gap:.35rem;cursor:pointer;font-size:.78rem;flex:0 0 auto}
+.com-amigo .amigo-avatar{width:60px;height:60px;border-radius:50%;outline:3px solid var(--pink,#e91e63);outline-offset:2px}
+.com-pessoas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.com-pessoa{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:1rem;cursor:pointer}
+.com-pessoa-topo{display:flex;gap:.7rem;align-items:center;margin-bottom:.7rem}
+.com-compat{font-size:.82rem;color:var(--pink,#e91e63);font-weight:600}
+.com-pessoa-capas{display:flex;gap:.45rem;margin-bottom:.8rem}
+.com-pessoa-capas img{width:44px;height:66px;object-fit:cover;border-radius:8px}
+.com-adicionar{width:100%}

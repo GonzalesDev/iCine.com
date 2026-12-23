@@ -125,3 +125,18 @@
 #bib-filtros{margin-bottom:.6rem}
 
 .bib .filme{cursor:pointer}
+
+.btn-blend{padding:.6rem 1.3rem;border:0;border-radius:999px;background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;font-weight:800;cursor:pointer}
+#blend-overlay{position:fixed;inset:0;z-index:3000;background:#05060f;overflow-y:auto;color:#fff}
+.blend{max-width:760px;margin:0 auto;padding:1.2rem 1.1rem 2rem;position:relative}
+.blend h1{font-size:1.6rem;margin:1rem 0 1.2rem}.blend h2{font-size:1.15rem;margin:1.8rem 0 .9rem}
+.blend .dupla{display:flex;align-items:center;gap:1rem;background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(236,72,153,.25));border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:1.3rem}
+.blend .dupla img{width:72px;height:72px;border-radius:50%;object-fit:cover}
+.blend .dupla .pct{font-size:2.4rem;font-weight:900;line-height:1}.blend .dupla .quem{opacity:.85;margin-top:.35rem}
+.blend .fileira{display:flex;gap:.8rem;overflow-x:auto;padding-bottom:.4rem}
+.blend .fileira .f{flex:0 0 112px;cursor:pointer}.blend .fileira img{width:112px;height:164px;object-fit:cover;border-radius:12px;display:block}
+.blend .fileira .t{font-weight:600;font-size:.84rem;margin:.45rem 0 .15rem}.blend .fileira .m{opacity:.7;font-size:.79rem}
+.blend .vs{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.blend .vs .lado{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:1rem}
+.blend .vs b{display:block;margin-bottom:.5rem}.blend .vs div div{opacity:.8;font-size:.9rem;margin:.3rem 0}
+.blend .cta{width:100%;padding:.95rem;border:0;border-radius:14px;background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;margin-top:1.6rem}

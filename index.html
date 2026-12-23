@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.32">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.33">
 </head>
 <body>
 
@@ -743,7 +743,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.32';
+        const VERSAO_APP = '2026-12-23.33';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -751,11 +751,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.32').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.33').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.32').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.33').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -920,7 +920,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.32'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.33'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -3114,7 +3114,7 @@ async function abrirDetalhes(id) {
                         <div class="pf-num"><b>${p.avaliacoes.length}</b><span>Avaliações</span></div>
                         ${amigosHTML}
                     </div>
-                    ${p.ehMeu ? '' : `<div class="pf-acoes">${botaoAmizade(p)}</div>`}
+                    ${p.ehMeu ? '' : `<div class="pf-acoes">${botaoAmizade(p)}<button type="button" class="btn-blend" id="pf-blend">Blend</button></div>`}
                 </div>
                 ${compatibilidadeHTML(p)}
                 ${top5HTML(p, 'filme')}
@@ -5179,7 +5179,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-23.32').then(()=>{
+                carregarScript('avatares.js?v=2026-12-23.33').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });
@@ -5360,6 +5360,60 @@ async function abrirDetalhes(id) {
                 return `<div class="filme" data-chave="${chaveDaLinha(f)}"><img src="${escaparHTML(f.capa||'')}" loading="lazy"><div class="t">${escaparHTML(f.titulo)}</div><div class="m">${f.ano||''}${gen?' · '+escaparHTML(gen):''}${nota?' · <span class="nota">'+nota+'/10</span>':''}</div></div>`;
             }).join('') || '<p>Nada encontrado.</p>';
         }
+        // ===== Blend de cinema com um amigo =====
+        async function abrirBlend() {
+            const p = perfilAberto; if (!p || p.ehMeu) return;
+            const ov=document.createElement('div'); ov.id='blend-overlay';
+            ov.innerHTML='<div class="blend"><button type="button" class="match-fechar" id="blend-fechar" aria-label="Voltar">✕</button><h1>Blend</h1><div id="blend-corpo">Calculando...</div></div>';
+            document.body.appendChild(ov);
+            document.getElementById('blend-fechar').onclick=()=>ov.remove();
+            const [{data:minhasAval},{data:meuPerf}] = await Promise.all([
+                supabaseClient.from('avaliacoes').select('*').eq('user_id', usuarioAtual.id),
+                supabaseClient.from('perfis').select('top_filmes,top_series,foto_url,username').eq('user_id', usuarioAtual.id).maybeSingle()
+            ]);
+            const chave=a=>(a.tipo==='serie'?'tv:':'')+a.tmdb_id;
+            const minhas=new Map((minhasAval||[]).map(a=>[chave(a),a]));
+            const dele=new Map((p.avaliacoes||[]).map(a=>[chave(a),a]));
+            const comuns=[...minhas.keys()].filter(k=>dele.has(k));
+            const compat=comuns.length?Math.round(100-comuns.reduce((s,k)=>s+Math.abs(minhas.get(k).nota-dele.get(k).nota),0)/comuns.length*10):0;
+            const amam=comuns.filter(k=>minhas.get(k).nota>=8&&dele.get(k).nota>=8).map(k=>minhas.get(k));
+            const discordam=[...comuns].sort((a,b)=>Math.abs(minhas.get(b).nota-dele.get(b).nota)-Math.abs(minhas.get(a).nota-dele.get(a).nota)).slice(0,4);
+            const meusVistos=new Set(listaJaAssisti.map(f=>String(chaveDaLinha(f))));
+            const deleVistos=new Set(p.filmes.filter(f=>f.grupo==='ja').map(f=>String(chaveDaLinha(f))));
+            const juntos=[
+                ...(p.avaliacoes||[]).filter(a=>a.nota>=8&&!meusVistos.has(chave(a))).map(a=>({...a,quem:'@'+p.perfil.username+' amou, você não viu'})),
+                ...(minhasAval||[]).filter(a=>a.nota>=8&&!deleVistos.has(chave(a))).map(a=>({...a,quem:'você amou, @'+p.perfil.username+' não viu'}))
+            ].slice(0,10);
+            const meuTop=new Set([...(meuPerf?.top_filmes||[]),...(meuPerf?.top_series||[])].map(t=>String(t.id)));
+            const topComum=[...(p.perfil.top_filmes||[]),...(p.perfil.top_series||[])].filter(t=>meuTop.has(String(t.id)));
+            const meuQuero=new Set(listaQueroAssistir.map(f=>String(chaveDaLinha(f))));
+            const queroComum=p.filmes.filter(f=>f.grupo==='quero'&&meuQuero.has(String(chaveDaLinha(f))));
+            const media=lista=>lista.length?(lista.reduce((s,a)=>s+a.nota,0)/lista.length).toFixed(1).replace('.',','):'—';
+            const decada=lista=>{const c={};lista.forEach(f=>{if(f.ano){const d=Math.floor(f.ano/10)*10;c[d]=(c[d]||0)+1;}});const m=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return m?m[0]:'—';};
+            const fileira=(lista,legenda)=>lista.length?`<div class="fileira">${lista.map(f=>`<div class="f" data-chave="${chave(f)}"><img src="${escaparHTML(f.capa||'')}" loading="lazy"><div class="t">${escaparHTML(f.titulo)}</div><div class="m">${legenda(f)}</div></div>`).join('')}</div>`:'<p style="opacity:.7">Nada por aqui ainda.</p>';
+            document.getElementById('blend-corpo').innerHTML=`
+            <div class="dupla">${meuPerf?.foto_url?`<img src="${escaparHTML(meuPerf.foto_url)}">`:''}${p.perfil.foto_url?`<img src="${escaparHTML(p.perfil.foto_url)}" style="margin-left:-2rem">`:''}
+            <div><div class="pct">${compat}%</div><div class="quem">você e @${escaparHTML(p.perfil.username)} · ${comuns.length} filmes em comum</div></div></div>
+            <h2>Vocês dois amam</h2>${fileira(amam,f=>`você ${f.nota} · @${escaparHTML(p.perfil.username)} ${dele.get(chave(f)).nota}`)}
+            <h2>Pra vocês verem juntos</h2>${fileira(juntos,f=>escaparHTML(f.quem))}
+            ${topComum.length?`<h2>Top 5 em comum</h2>${fileira(topComum.map(t=>({tmdb_id:t.id,tipo:'filme',titulo:t.titulo,capa:t.capa})),()=>'Top 5 dos dois')}`:''}
+            ${queroComum.length?`<h2>Quero Assistir dos dois</h2>${fileira(queroComum.map(f=>({tmdb_id:f.tmdb_id,tipo:f.tipo,titulo:f.titulo,capa:f.capa})),()=>'na lista dos dois')}`:''}
+            <h2>Onde vocês discordam</h2><div class="vs">
+            <div class="lado"><b>Você</b>${discordam.map(k=>`<div>${escaparHTML(minhas.get(k).titulo)} · ${minhas.get(k).nota}</div>`).join('')||'<div>Sem avaliações em comum</div>'}</div>
+            <div class="lado"><b>@${escaparHTML(p.perfil.username)}</b>${discordam.map(k=>`<div>${escaparHTML(dele.get(k).titulo)} · ${dele.get(k).nota}</div>`).join('')||'<div>Sem avaliações em comum</div>'}</div></div>
+            <h2>Quem é mais cinéfilo?</h2><div class="vs">
+            <div class="lado"><b>Você</b><div>${listaJaAssisti.length} assistidos</div><div>nota média ${media(minhasAval||[])}</div><div>década favorita: ${decada(listaJaAssisti)}</div></div>
+            <div class="lado"><b>@${escaparHTML(p.perfil.username)}</b><div>${p.filmes.filter(f=>f.grupo==='ja').length} assistidos</div><div>nota média ${media(p.avaliacoes||[])}</div><div>década favorita: ${decada(p.filmes.filter(f=>f.grupo==='ja'))}</div></div></div>
+            <button type="button" class="cta" id="blend-lista">Criar lista da noite de filme</button>`;
+            document.getElementById('blend-corpo').onclick=e=>{const c=e.target.closest('[data-chave]'); if(c&&c.id!=='blend-lista') abrirDetalhes(c.dataset.chave);};
+            document.getElementById('blend-lista').onclick=async()=>{
+                const filmes=juntos.slice(0,10).map(f=>({id:f.tmdb_id,tipo:f.tipo,titulo:f.titulo,ano:f.ano,capa:f.capa,sinopse:f.sinopse||''}));
+                const {error}=await supabaseClient.from('playlists').insert([{user_id:usuarioAtual.id,nome:'Noite de filme com @'+p.perfil.username,publica:false,curtidas:[],filmes,capa_url:filmes[0]?.capa||null}]);
+                mostrarAviso(error?'Não foi possível criar a lista.':'Lista criada nas suas Playlists.');
+                if(!error) carregarPlaylistsDaNuvem();
+            };
+        }
+        document.addEventListener('click', e=>{ if(e.target.closest('#pf-blend')) abrirBlend(); });
     </script>
 </body>
 </html>

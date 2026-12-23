@@ -9,3 +9,9 @@
 .continuar-sub{font-size:.78rem;opacity:.75}
 .continuar-barra{height:4px;background:rgba(255,255,255,.18);border-radius:4px;margin-top:.45rem;overflow:hidden}
 .continuar-barra span{display:block;height:100%;background:var(--pink,#e91e63)}
+
+.ativ-linhas{display:flex;flex-direction:column;gap:.3rem;font-size:.92rem;padding:.2rem 0 .4rem}
+.ativ-mais{opacity:.7;font-size:.85rem}
+.ativ-capas{display:flex;gap:.5rem}
+.ativ-capas img{width:56px;height:84px;object-fit:cover;border-radius:8px}
+.aval-spoiler{display:block;width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.25);color:inherit;border-radius:10px;padding:.6rem .8rem;font-size:.85rem;cursor:pointer}

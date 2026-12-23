@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-23.13">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-23.14">
 </head>
 <body>
 
@@ -266,8 +266,10 @@
             <h2><div class="h2-detail" style="background-color: var(--blue);"></div> Comunidade iCine</h2>
             <div class="tipo-conteudo-toggle" id="toggle-feed" role="group" aria-label="Tipo de feed">
                 <button type="button" class="tipo-conteudo-btn" data-feed="playlists" aria-pressed="false">Playlists</button>
-                <button type="button" class="tipo-conteudo-btn ativo" data-feed="avaliacoes" aria-pressed="true">Avaliações</button>
+                <button type="button" class="tipo-conteudo-btn ativo" data-feed="atividade" aria-pressed="true">Atividade</button>
+                <button type="button" class="tipo-conteudo-btn" data-feed="avaliacoes" aria-pressed="false">Avaliações</button>
             </div>
+            <div id="feed-atividade"><div id="lista-atividade" class="aval-lista"></div></div>
             <div id="feed-playlists" hidden>
                 <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom: 1.5rem;">Descobre as playlists mais populares partilhadas pelos cinéfilos de todo o mundo.</p>
                 <div id="comunidade-grid" class="comunidade-grid"></div>
@@ -726,7 +728,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-23.13';
+        const VERSAO_APP = '2026-12-23.14';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -734,11 +736,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.13').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-23.14').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.13').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-23.14').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -903,7 +905,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.13'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-23.14'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -3773,7 +3775,7 @@ async function abrirDetalhes(id) {
         // =========================================
         // Tabela avaliacoes (migrations/2026-10-05_avaliacoes.sql): uma por usuário e título; nota 0–10.
         // Feed: avaliações de todos, com as dos amigos primeiro (marcadas com estrela verde).
-        let feedAtual = 'avaliacoes'; // 'avaliacoes' | 'playlists'
+        let feedAtual = 'atividade'; // 'avaliacoes' | 'playlists'
         let avaliacaoEmEdicao = null;  // conteúdo (formato do bancoDeFilmesLocal) sendo avaliado
         let notaAvaliacao = 0;
 
@@ -3797,10 +3799,52 @@ async function abrirDetalhes(id) {
         });
 
         function carregarFeedAtual() {
-            const ehAval = feedAtual === 'avaliacoes';
-            document.getElementById('feed-avaliacoes').hidden = !ehAval;
-            document.getElementById('feed-playlists').hidden = ehAval;
-            if (ehAval) carregarAvaliacoes(); else carregarComunidade();
+            document.getElementById('feed-atividade').hidden = feedAtual !== 'atividade';
+            document.getElementById('feed-avaliacoes').hidden = feedAtual !== 'avaliacoes';
+            document.getElementById('feed-playlists').hidden = feedAtual !== 'playlists';
+            if (feedAtual === 'atividade') carregarAtividade();
+            else if (feedAtual === 'avaliacoes') carregarAvaliacoes();
+            else carregarComunidade();
+        }
+
+        async function carregarAtividade() {
+            const lista = document.getElementById('lista-atividade');
+            lista.innerHTML = '<p class="empty-msg">Carregando atividade...</p>';
+            const ids = [usuarioAtual.id, ...listaAmigos.map(a => a.user_id)];
+            const [aval, filmes, pls] = await Promise.all([
+                supabaseClient.from('avaliacoes').select('*').in('user_id', ids).order('created_at', { ascending: false }).limit(60),
+                supabaseClient.from('meus_filmes').select('*').in('user_id', ids).limit(120),
+                supabaseClient.from('playlists').select('*').in('user_id', ids).limit(30)
+            ]);
+            const eventos = [];
+            (aval.data || []).forEach(a => eventos.push({ user: a.user_id, quando: a.created_at, texto: `avaliou <b>${escaparHTML(a.titulo)}</b> com ${a.nota}/10`, capa: a.capa }));
+            (filmes.data || []).forEach(f => { if (f.created_at) eventos.push({ user: f.user_id, quando: f.created_at, texto: f.grupo === 'ja' ? `assistiu <b>${escaparHTML(f.titulo || '')}</b>` : `quer assistir <b>${escaparHTML(f.titulo || '')}</b>`, capa: f.capa }); });
+            (pls.data || []).forEach(pl => { if (pl.created_at) eventos.push({ user: pl.user_id, quando: pl.created_at, texto: `criou a playlist <b>${escaparHTML(pl.nome || '')}</b>`, capa: '' }); });
+            eventos.sort((a, b) => new Date(b.quando) - new Date(a.quando));
+            if (!eventos.length) { lista.innerHTML = '<p class="empty-msg">Nada por aqui ainda. Adicione amigos e avalie um filme para a atividade aparecer.</p>'; return; }
+            const { data: perfis } = await supabaseClient.from('perfis').select('user_id, username, foto_url').in('user_id', [...new Set(eventos.map(e => e.user))]);
+            const nomes = new Map((perfis || []).map(x => [x.user_id, x.username]));
+            (perfis || []).forEach(x => fotosPerfis.set(x.user_id, x.foto_url));
+            // agrupa por pessoa + dia
+            const grupos = [];
+            eventos.slice(0, 80).forEach(e => {
+                const dia = String(e.quando).slice(0, 10);
+                const g = grupos[grupos.length - 1];
+                if (g && g.user === e.user && g.dia === dia) g.itens.push(e);
+                else grupos.push({ user: e.user, dia, quando: e.quando, itens: [e] });
+            });
+            lista.innerHTML = grupos.map(g => {
+                const nome = nomes.get(g.user) || 'cinefilo';
+                const capas = g.itens.filter(i => i.capa).slice(0, 4).map(i => `<img src="${escaparHTML(i.capa)}" alt="" loading="lazy">`).join('');
+                return `<article class="aval-item ativ-item">
+                    <div class="aval-usuario" data-perfil="${g.user}">${avatarHTML(nome, fotosPerfis.get(g.user))}
+                    <div><div class="aval-nome">@${escaparHTML(nome)}${g.user === usuarioAtual.id ? '<span class="aval-eu">Você</span>' : ''}</div>
+                    <div class="aval-quando">${tempoRelativo(g.quando)}</div></div></div>
+                    <div class="ativ-linhas">${g.itens.slice(0, 5).map(i => `<div>${i.texto}</div>`).join('')}${g.itens.length > 5 ? `<div class="ativ-mais">e mais ${g.itens.length - 5} atividades</div>` : ''}</div>
+                    ${capas ? `<div class="ativ-capas">${capas}</div>` : ''}
+                </article>`;
+            }).join('');
+            lista.querySelectorAll('[data-perfil]').forEach(el => el.onclick = () => abrirPerfil(el.dataset.perfil));
         }
 
         async function carregarAvaliacoes() {
@@ -3859,7 +3903,7 @@ async function abrirDetalhes(id) {
                             <div class="aval-barra" aria-hidden="true">${barra}</div>
                         </div>
                     </div>
-                    ${a.comentario ? `<div class="aval-comentario">${escaparHTML(a.comentario)}</div>` : ''}
+                    ${a.comentario ? (ehMinha || listaJaAssisti.some(f => String(f.tmdb_id || f.id).replace('tv:', '') === String(a.tmdb_id)) ? `<div class="aval-comentario">${escaparHTML(a.comentario)}</div>` : `<button type="button" class="aval-spoiler">Comentário oculto para não dar spoiler. Toque para revelar.</button><div class="aval-comentario" hidden>${escaparHTML(a.comentario)}</div>`) : ''}
                     <div class="aval-rodape">
                         <button type="button" class="aval-like${cur.eu ? ' curtiu' : ''}" data-id="${a.id}" aria-pressed="${cur.eu}" aria-label="Curtir avaliação"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z"/></svg><span class="aval-like-n">${cur.total}</span></button>
                     </div>
@@ -3878,6 +3922,7 @@ async function abrirDetalhes(id) {
             const like = e.target.closest('.aval-like'); if (like) return alternarCurtidaAvaliacao(like);
             const editar = e.target.closest('.aval-acao.editar'); if (editar) return abrirAvaliacao(normalizarChave(editar.dataset.chave), false);
             const excluir = e.target.closest('.aval-acao.excluir'); if (excluir) return excluirAvaliacao(excluir.dataset.id);
+            const spoiler = e.target.closest('.aval-spoiler'); if (spoiler) { spoiler.hidden = true; spoiler.nextElementSibling.hidden = false; return; }
             const poster = e.target.closest('.aval-poster'); if (!poster) return;
             abrirDetalhes(normalizarChave(poster.dataset.chave));
         });
@@ -3993,7 +4038,7 @@ async function abrirDetalhes(id) {
                             <button type="button" class="aval-acao excluir" data-id="${a.id}" aria-label="Excluir minha avaliação" title="Excluir"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>
                         </div>` : ''}
                     </div>
-                    ${a.comentario ? `<div class="aval-comentario">${escaparHTML(a.comentario)}</div>` : ''}
+                    ${a.comentario ? (ehMinha || listaJaAssisti.some(f => String(f.tmdb_id || f.id).replace('tv:', '') === String(a.tmdb_id)) ? `<div class="aval-comentario">${escaparHTML(a.comentario)}</div>` : `<button type="button" class="aval-spoiler">Comentário oculto para não dar spoiler. Toque para revelar.</button><div class="aval-comentario" hidden>${escaparHTML(a.comentario)}</div>`) : ''}
                     <div class="aval-nota">
                         <div class="aval-nota-esq"><div class="aval-estrelas" aria-label="Nota ${a.nota} de 10">${estrelasHTML(a.nota)}</div><b>${a.nota}/10</b></div>
                         <button type="button" class="aval-like${cur.eu ? ' curtiu' : ''}" data-id="${a.id}" aria-pressed="${cur.eu}" aria-label="Curtir avaliação">${ICONE_CORACAO}<span class="aval-like-n">${cur.total}</span></button>

@@ -162,3 +162,7 @@
 .trofeu-barra{height:5px;background:rgba(255,255,255,.1);border-radius:99px;margin-top:.45rem;overflow:hidden}
 .trofeu-barra i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899)}
 .trofeu-total{color:var(--text-muted);font-size:.8rem}
+
+.trofeu-foto{width:44px;height:44px;border-radius:50%;object-fit:cover;margin:0 auto;display:block;border:2px solid rgba(255,255,255,.25)}
+.trofeu.nivel-0 .trofeu-foto{filter:grayscale(1);opacity:.55}
+.trofeu.nivel-3 .trofeu-foto{border-color:#fbbf24}

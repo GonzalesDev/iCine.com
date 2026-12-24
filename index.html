@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-24.27">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-24.28">
 </head>
 <body>
 
@@ -745,7 +745,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-24.27';
+        const VERSAO_APP = '2026-12-24.28';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -753,11 +753,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-24.27').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-24.28').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-24.27').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-24.28').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -932,7 +932,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.src = window.LANDING_PRINTS[e.target.dataset.print] || ''; obs.unobserve(e.target); } }), { rootMargin: '600px' }); document.querySelectorAll('img[data-print]').forEach(img => obs.observe(img)); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-24.27'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-24.28'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -3103,29 +3103,58 @@ async function abrirDetalhes(id) {
             return `<div class="pf-bloco"><h3>${p.ehMeu ? 'Meus favoritos' : 'Favoritos'} do cinema${editar}</h3><div class="pf-favs">${cards}</div></div>`;
         }
 
+        function trofeuCard(nome, valor, metas, rotulo, img) {
+            const nivel = metas.filter(m => valor >= m).length;
+            const prox = metas[nivel];
+            const pct = prox ? Math.min(100, Math.round(valor / prox * 100)) : 100;
+            const niveis = ['Bronze', 'Prata', 'Ouro'];
+            const medalha = img ? `<img class="trofeu-foto" src="${img}" alt="" loading="lazy">` : `<div class="trofeu-medalha">${nivel ? '★' : '☆'}</div>`;
+            return `<div class="trofeu nivel-${nivel}">${medalha}<b>${nome}</b><span>${nivel ? niveis[nivel - 1] : 'Bloqueado'}</span><div class="trofeu-barra"><i style="width:${pct}%"></i></div><small>${prox ? valor + '/' + prox + ' ' + rotulo : valor + ' ' + rotulo}</small></div>`;
+        }
         function trofeusHTML(p) {
             const ja = p.filmes.filter(f => f.grupo === 'ja');
-            const decadas = new Set(ja.map(f => Math.floor((parseInt(f.ano) || 0) / 10)).filter(d => d > 190)).size;
-            const meses = p.perfil.created_at ? Math.floor((Date.now() - new Date(p.perfil.created_at)) / 2592e6) : 0;
-            const defs = [
-                ['Cinéfilo', ja.length, [50, 200, 500], 'filmes e séries assistidos'],
-                ['Crítico', p.avaliacoes.length, [25, 100, 300], 'avaliações'],
-                ['Comentarista', p.avaliacoes.filter(a => a.comentario).length, [10, 50, 150], 'comentários'],
-                ['Curador', p.playlists.length, [3, 10, 25], 'playlists criadas'],
-                ['Social', p.amigos || 0, [5, 20, 50], 'amigos'],
-                ['Maratonista de séries', ja.filter(f => f.tipo === 'serie').length, [10, 30, 75], 'séries assistidas'],
-                ['Volta no tempo', decadas, [5, 7, 9], 'décadas diferentes'],
-                ['Tempo de casa', meses, [6, 12, 36], 'meses no iCine']
-            ];
-            const niveis = ['Bronze', 'Prata', 'Ouro'];
-            const cards = defs.map(([nome, valor, metas, rotulo]) => {
-                const nivel = metas.filter(m => valor >= m).length;
-                const prox = metas[nivel];
-                const pct = prox ? Math.min(100, Math.round(valor / prox * 100)) : 100;
-                return `<div class="trofeu nivel-${nivel}"><div class="trofeu-medalha">${nivel ? '★' : '☆'}</div><b>${nome}</b><span>${nivel ? niveis[nivel - 1] : 'Bloqueado'}</span><div class="trofeu-barra"><i style="width:${pct}%"></i></div><small>${prox ? valor + '/' + prox + ' ' + rotulo : valor + ' ' + rotulo}</small></div>`;
-            }).join('');
-            const total = defs.reduce((t, [, v, metas]) => t + metas.filter(m => v >= m).length, 0);
-            return `<div class="pf-bloco"><h3>Troféus <span class="trofeu-total">${total}/24</span></h3><div class="trofeus">${cards}</div></div>`;
+            const base = [
+                trofeuCard('Cinéfilo', ja.length, [50, 200, 500], 'assistidos'),
+                trofeuCard('Crítico', p.avaliacoes.length, [25, 100, 300], 'avaliações'),
+                trofeuCard('Crítico duro', p.avaliacoes.filter(a => a.nota <= 4).length, [5, 20, 50], 'notas baixas')
+            ].join('');
+            setTimeout(() => carregarTrofeusExtra(p), 50);
+            return `<div class="pf-bloco"><h3>Troféus</h3><div class="trofeus">${base}</div><div class="trofeus" id="trofeus-extra" style="margin-top:.6rem"></div></div>`;
+        }
+        async function carregarTrofeusExtra(p) {
+            const el = document.getElementById('trofeus-extra'); if (!el || perfilAberto !== p) return;
+            const jaIds = new Set(p.filmes.filter(f => f.grupo === 'ja' && f.tipo !== 'serie').map(f => Number(f.tmdb_id)));
+            const cache = JSON.parse(localStorage.getItem('icine_trofeus_cache') || '{}');
+            const buscar = async (chave, url) => { if (cache[chave]) return cache[chave]; const d = await (await fetch(url)).json(); cache[chave] = d; return d; };
+            try {
+                const sagas = [['Harry Potter', 1241], ['Velozes e Furiosos', 9485], ['Senhor dos Anéis', 119], ['O Hobbit', 121938], ['Star Wars', 10], ['John Wick', 404609], ['Missão: Impossível', 87359], ['Piratas do Caribe', 295], ['Jurassic Park', 328], ['De Volta para o Futuro', 264], ['Indiana Jones', 84], ['Matrix', 2344]];
+                const pessoas = [['Leonardo DiCaprio', 6193, 'cast', [5, 10, 15]], ['Brad Pitt', 287, 'cast', [5, 10, 15]], ['Tom Cruise', 500, 'cast', [5, 10, 15]], ['Keanu Reeves', 6384, 'cast', [5, 10, 15]], ['Robert De Niro', 380, 'cast', [5, 10, 15]], ['Al Pacino', 1158, 'cast', [5, 10, 15]], ['Meryl Streep', 5064, 'cast', [5, 10, 15]], ['Denzel Washington', 5292, 'cast', [5, 10, 15]], ['Tarantino', 138, 'diretor', [3, 6, 10]], ['Christopher Nolan', 525, 'diretor', [3, 6, 10]], ['Stanley Kubrick', 240, 'diretor', [3, 6, 10]], ['David Fincher', 7467, 'diretor', [3, 6, 10]], ['Martin Scorsese', 1032, 'diretor', [5, 10, 20]], ['Steven Spielberg', 488, 'diretor', [5, 10, 20]], ['Alfred Hitchcock', 2636, 'diretor', [5, 10, 20]]];
+                const [oscar, ...resto] = await Promise.all([
+                    buscar('oscar', `${URL_BASE}/list/28?api_key=${TMDB_KEY}&language=pt-BR`),
+                    ...sagas.map(([, id]) => buscar('saga' + id, `${URL_BASE}/collection/${id}?api_key=${TMDB_KEY}&language=pt-BR`)),
+                    ...pessoas.map(([, id]) => buscar('pessoa' + id, `${URL_BASE}/person/${id}?api_key=${TMDB_KEY}&append_to_response=movie_credits`))
+                ]);
+                localStorage.setItem('icine_trofeus_cache', JSON.stringify(cache));
+                if (!document.getElementById('trofeus-extra') || perfilAberto !== p) return;
+                const cards = [];
+                const oscarIds = (oscar.items || []).map(f => f.id);
+                cards.push(trofeuCard('Caçador de Oscar', oscarIds.filter(id => jaIds.has(id)).length, [10, 30, 60], 'vencedores'));
+                const bib = JSON.parse(localStorage.getItem('icine_bib_cache') || '{}');
+                const terror = [...jaIds].filter(id => (bib[id]?.generos || []).includes('Terror')).length;
+                cards.push(trofeuCard('Terror raiz', terror, [15, 40, 100], 'filmes de terror'));
+                sagas.forEach(([nome], i) => {
+                    const col = resto[i]; const parts = (col.parts || []).filter(f => new Date(f.release_date) <= new Date());
+                    const vistos = parts.filter(f => jaIds.has(f.id)).length;
+                    cards.push(trofeuCard(nome, vistos, [parts.length], 'da saga', col.poster_path ? `https://image.tmdb.org/t/p/w185${col.poster_path}` : ''));
+                });
+                pessoas.forEach(([nome, , tipo, metas], i) => {
+                    const pessoa = resto[sagas.length + i];
+                    const creditos = tipo === 'cast' ? (pessoa.movie_credits?.cast || []) : (pessoa.movie_credits?.crew || []).filter(c => c.job === 'Director');
+                    const vistos = new Set(creditos.map(c => c.id).filter(id => jaIds.has(id))).size;
+                    cards.push(trofeuCard(nome, vistos, metas, 'filmes', pessoa.profile_path ? `https://image.tmdb.org/t/p/w185${pessoa.profile_path}` : ''));
+                });
+                el.innerHTML = cards.join('');
+            } catch (e) {}
         }
 
         function renderizarPerfil() {
@@ -5241,7 +5270,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-24.27').then(()=>{
+                carregarScript('avatares.js?v=2026-12-24.28').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });

@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-24.8">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-24.9">
 </head>
 <body>
 
@@ -544,6 +544,8 @@
                 <div id="detalhe-streaming" style="display: none; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; background: #1f2937; padding: 0.6rem; border-radius: 12px; align-items: center; width: 100%;"></div>
                 <h4 id="titulo-elenco" class="detalhe-subtitulo" style="display: none;">Elenco</h4>
                 <div id="detalhe-elenco" class="elenco-fila" style="display: none;"></div>
+                <h4 id="titulo-semelhantes" class="detalhe-subtitulo" style="display: none;">Títulos semelhantes</h4>
+                <div id="detalhe-semelhantes" class="semelhantes-grade" style="display: none;"></div>
             </div>
         </div>
     </div>
@@ -743,7 +745,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-24.8';
+        const VERSAO_APP = '2026-12-24.9';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -751,11 +753,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-24.8').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-24.9').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-24.8').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-24.9').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -929,7 +931,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-24.8'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-24.9'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -2070,6 +2072,7 @@
             fila.innerHTML = pessoas.map(p => `<button type="button" class="elenco-pessoa" data-pessoa="${Number(p.id)}" aria-label="${escaparHTML(p.nome)}, ${p.papel}"><span class="elenco-foto">${escaparHTML(iniciais(p.nome))}${p.foto ? `<img src="https://image.tmdb.org/t/p/w185${escaparHTML(p.foto)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><b>${escaparHTML(p.nome)}</b><span>${p.papel}</span></button>`).join('');
             titulo.style.display = ''; fila.style.display = 'flex';
         }
+        document.getElementById('detalhe-semelhantes').addEventListener('click', e=>{const c=e.target.closest('[data-chave]'); if(c) abrirDetalhes(c.dataset.chave);});
         document.getElementById('detalhe-elenco').addEventListener('click', (e) => {
             const pessoa = e.target.closest('[data-pessoa]'); if (pessoa) abrirPessoa(Number(pessoa.dataset.pessoa), null);
         });
@@ -2266,7 +2269,7 @@ async function abrirDetalhes(id) {
 
                 // Uma chamada só: detalhes + vídeos + onde assistir (antes eram 3-4).
                 try {
-                    const info = await fetch(`${URL_BASE}/${tipoTmdb}/${idTmdb}?api_key=${TMDB_KEY}&language=pt-BR&append_to_response=videos,watch/providers`).then(r => r.json());
+                    const info = await fetch(`${URL_BASE}/${tipoTmdb}/${idTmdb}?api_key=${TMDB_KEY}&language=pt-BR&append_to_response=videos,watch/providers,recommendations`).then(r => r.json());
                     if (tokenDetalhe === contadorAberturaDetalhes && info && info.success !== false) {
                         if (info.backdrop_path && detalheHero) detalheHero.style.backgroundImage = `url('https://image.tmdb.org/t/p/w1280${info.backdrop_path}')`;
                         if (info.vote_average && detalheNota) detalheNota.innerHTML = renderScoreBadge({ notaTmdb: info.vote_average.toFixed(1) });
@@ -2278,6 +2281,11 @@ async function abrirDetalhes(id) {
                         boxGeneros.innerHTML = '';
                         (info.genres || []).slice(0, 4).forEach(g => { const s = document.createElement('span'); s.className = 'detalhe-genero'; s.textContent = g.name; boxGeneros.appendChild(s); });
                         if (info.tagline) { detalheTagline.innerText = info.tagline; detalheTagline.hidden = false; }
+                        const sem=(info.recommendations?.results||[]).filter(r=>r.poster_path).slice(0,12);
+                        const titSem=document.getElementById('titulo-semelhantes'), gradeSem=document.getElementById('detalhe-semelhantes');
+                        if (sem.length) { titSem.style.display='block'; gradeSem.style.display='grid';
+                            gradeSem.innerHTML=sem.map(r=>`<button type="button" class="semelhante" data-chave="${ehSerie?'tv:':''}${r.id}"><img src="https://image.tmdb.org/t/p/w342${r.poster_path}" alt="" loading="lazy"><span>${escaparHTML(r.title||r.name||'')}</span></button>`).join('');
+                        } else { titSem.style.display='none'; gradeSem.style.display='none'; }
 
                         const provedoresRegiao = info['watch/providers']?.results?.BR || info['watch/providers']?.results?.PT;
                         if (provedoresRegiao && provedoresRegiao.flatrate) {
@@ -5206,7 +5214,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-24.8').then(()=>{
+                carregarScript('avatares.js?v=2026-12-24.9').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });

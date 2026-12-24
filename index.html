@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-24.4">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-24.5">
 </head>
 <body>
 
@@ -194,7 +194,7 @@
                     <h2><div class="h2-detail"></div> Assistidos <span class="cont-lista" id="cont-ja"></span></h2>
                     <p class="lista-sub">O que você já viu</p>
                 </div>
-                <div style="display:flex;gap:.5rem;align-items:center"><button type="button" class="btn-match" id="btn-match">Adicionar rápido</button><button type="button" class="btn-match" id="btn-importar" style="background:rgba(255,255,255,.1)">Importar</button><button type="button" class="ver-tudo" id="ver-tudo-ja" hidden></button></div>
+                <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn-match" id="btn-match">Adicionar rápido</button><button type="button" class="btn-match" id="btn-importar" style="background:rgba(255,255,255,.1)">Importar</button><button type="button" class="ver-tudo" id="ver-tudo-ja" hidden></button></div>
             </div>
             <div class="movies-slider" id="ja-assisti-grid"></div>
 
@@ -743,7 +743,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-24.4';
+        const VERSAO_APP = '2026-12-24.5';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -751,11 +751,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-24.4').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-24.5').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-24.4').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-24.5').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -929,7 +929,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-24.4'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-24.5'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -5201,7 +5201,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-24.4').then(()=>{
+                carregarScript('avatares.js?v=2026-12-24.5').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });

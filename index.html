@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-24.1">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-24.2">
 </head>
 <body>
 
@@ -743,7 +743,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-24.1';
+        const VERSAO_APP = '2026-12-24.2';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -751,11 +751,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-24.1').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-24.2').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-24.1').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-24.2').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -929,7 +929,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-24.1'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-24.2'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -5201,7 +5201,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-24.1').then(()=>{
+                carregarScript('avatares.js?v=2026-12-24.2').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });
@@ -5445,16 +5445,61 @@ async function abrirDetalhes(id) {
             <h2>Onde vocês discordam</h2><div class="vs">
             <div class="lado"><b>Você</b>${discordam.map(k=>`<div>${escaparHTML(minhas.get(k).titulo)} · ${minhas.get(k).nota}</div>`).join('')||'<div>Sem avaliações em comum</div>'}</div>
             <div class="lado"><b>@${escaparHTML(p.perfil.username)}</b>${discordam.map(k=>`<div>${escaparHTML(dele.get(k).titulo)} · ${dele.get(k).nota}</div>`).join('')||'<div>Sem avaliações em comum</div>'}</div></div>
-            <h2>Quem é mais cinéfilo?</h2><div class="vs">
+            <h2>Gêneros de vocês</h2><div id="blend-generos">Calculando...</div><h2>Diretores que os dois amam</h2><div id="blend-diretores">Calculando...</div><h2>Quem é mais cinéfilo?</h2><div class="vs">
             <div class="lado"><b>Você</b><div>${listaJaAssisti.length} assistidos</div><div>nota média ${media(minhasAval||[])}</div><div>década favorita: ${decada(listaJaAssisti)}</div></div>
             <div class="lado"><b>@${escaparHTML(p.perfil.username)}</b><div>${p.filmes.filter(f=>f.grupo==='ja').length} assistidos</div><div>nota média ${media(p.avaliacoes||[])}</div><div>década favorita: ${decada(p.filmes.filter(f=>f.grupo==='ja'))}</div></div></div>
-            <button type="button" class="cta" id="blend-lista">Criar lista da noite de filme</button>`;
+            <button type="button" class="cta" id="blend-lista">Criar lista da noite de filme</button><button type="button" class="cta" id="blend-card" style="background:rgba(255,255,255,.1)">Compartilhar card do Blend</button>`;
             document.getElementById('blend-corpo').onclick=e=>{const c=e.target.closest('[data-chave]'); if(c&&c.id!=='blend-lista') abrirDetalhes(c.dataset.chave);};
             document.getElementById('blend-lista').onclick=async()=>{
                 const filmes=juntos.slice(0,10).map(f=>({id:f.tmdb_id,tipo:f.tipo,titulo:f.titulo,ano:f.ano,capa:f.capa,sinopse:f.sinopse||''}));
                 const {error}=await supabaseClient.from('playlists').insert([{user_id:usuarioAtual.id,nome:'Noite de filme com @'+p.perfil.username,publica:false,curtidas:[],filmes,capa_url:filmes[0]?.capa||null}]);
                 mostrarAviso(error?'Não foi possível criar a lista.':'Lista criada nas suas Playlists.');
                 if(!error) carregarPlaylistsDaNuvem();
+            };
+            // Generos + diretores (busca detalhes no TMDB, com cache)
+            (async()=>{
+                const cache=JSON.parse(localStorage.getItem('icine_bib_cache')||'{}');
+                async function detalhes(a){
+                    const k=chave(a); if(cache[k]?.generos) return cache[k];
+                    const tipo=a.tipo==='serie'?'tv':'movie';
+                    const d=await fetch(`${URL_BASE}/${tipo}/${a.tmdb_id}?api_key=${TMDB_KEY}&language=pt-BR&append_to_response=credits`).then(r=>r.ok?r.json():null).catch(()=>null);
+                    if(!d) return null;
+                    const dir=(d.credits?.crew||[]).find(c=>c.job==='Director')?.name||null;
+                    cache[k]={generos:(d.genres||[]).map(g=>g.name),duracao:d.runtime||d.episode_run_time?.[0]||0,diretor:dir};
+                    return cache[k];
+                }
+                const meus=(minhasAval||[]).slice(0,40), deleL=(p.avaliacoes||[]).slice(0,40);
+                const todos=[...new Map([...meus,...deleL].map(a=>[chave(a),a])).values()];
+                for(let i=0;i<todos.length;i+=8) await Promise.all(todos.slice(i,i+8).map(detalhes));
+                try{localStorage.setItem('icine_bib_cache',JSON.stringify(cache));}catch(e){}
+                const pctGen=lista=>{const c={};let t=0;lista.forEach(a=>{(cache[chave(a)]?.generos||[]).forEach(g=>{c[g]=(c[g]||0)+1;t++;});});Object.keys(c).forEach(g=>c[g]=t?Math.round(c[g]/t*100):0);return c;};
+                const gm=pctGen(meus), gd=pctGen(deleL);
+                const gens=[...new Set([...Object.keys(gm),...Object.keys(gd)])].sort((a,b)=>((gm[b]||0)+(gd[b]||0))-((gm[a]||0)+(gd[a]||0))).slice(0,5);
+                const elG=document.getElementById('blend-generos');
+                if(elG) elG.innerHTML=gens.length?gens.map(g=>`<div style="margin:.7rem 0"><div style="display:flex;justify-content:space-between"><span>${escaparHTML(g)}</span><span style="opacity:.7">você ${gm[g]||0}% · @${escaparHTML(p.perfil.username)} ${gd[g]||0}%</span></div><div style="height:8px;background:rgba(255,255,255,.1);border-radius:99px;margin-top:.35rem;overflow:hidden"><div style="height:100%;width:${Math.round(((gm[g]||0)+(gd[g]||0))/2)}%;background:linear-gradient(90deg,#8b5cf6,#ec4899)"></div></div></div>`).join(''):'<p style="opacity:.7">Avaliem mais filmes pra ver os gêneros.</p>';
+                const dirs={};
+                comuns.forEach(k=>{const d=cache[k]?.diretor; if(!d) return; dirs[d]=dirs[d]||{n:0,soma:0}; dirs[d].n++; dirs[d].soma+=(minhas.get(k).nota+dele.get(k).nota)/2;});
+                const topDirs=Object.entries(dirs).filter(([,v])=>v.n>=2||v.soma/v.n>=8).sort((a,b)=>b[1].n-a[1].n||b[1].soma/b[1].n-a[1].soma/a[1].n).slice(0,4);
+                const elD=document.getElementById('blend-diretores');
+                if(elD) elD.innerHTML=topDirs.length?`<div class="vs">${topDirs.map(([nome,v])=>`<div class="lado"><b>${escaparHTML(nome)}</b><div>${v.n} ${v.n===1?'filme':'filmes'} em comum · nota média ${(v.soma/v.n).toFixed(1).replace('.',',')}</div></div>`).join('')}</div>`:'<p style="opacity:.7">Ainda sem diretor em comum.</p>';
+            })();
+            document.getElementById('blend-card').onclick=async()=>{
+                const cv=document.createElement('canvas'); cv.width=1080; cv.height=1350; const x=cv.getContext('2d');
+                const grad=x.createLinearGradient(0,0,1080,1350); grad.addColorStop(0,'#2b1055'); grad.addColorStop(1,'#7597de');
+                x.fillStyle='#05060f'; x.fillRect(0,0,1080,1350); x.fillStyle=grad; x.fillRect(0,0,1080,1350);
+                x.fillStyle='#fff'; x.textAlign='center';
+                x.font='800 64px Inter, sans-serif'; x.fillText('Blend',540,150);
+                x.font='900 220px Inter, sans-serif'; x.fillText(compat+'%',540,430);
+                x.font='600 44px Inter, sans-serif'; x.fillText(`você e @${p.perfil.username}`,540,520);
+                x.font='400 38px Inter, sans-serif'; x.globalAlpha=.85; x.fillText(`${comuns.length} filmes em comum`,540,585); x.globalAlpha=1;
+                const capas=amam.slice(0,3);
+                await Promise.all(capas.map((f,i)=>new Promise(res=>{const img=new Image(); img.crossOrigin='anonymous'; img.onload=()=>{x.drawImage(img,190+i*240,680,200,300);res();}; img.onerror=res; img.src=f.capa;})));
+                x.font='700 40px Inter, sans-serif'; x.fillText('iCine',540,1240);
+                cv.toBlob(async blob=>{
+                    const file=new File([blob],'blend-icine.png',{type:'image/png'});
+                    if(navigator.canShare && navigator.canShare({files:[file]})) { try{await navigator.share({files:[file],title:'Blend no iCine'});return;}catch(e){} }
+                    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='blend-icine.png'; a.click();
+                },'image/png');
             };
         }
         document.addEventListener('click', e=>{ if(e.target.closest('#pf-blend')) abrirBlend(); });

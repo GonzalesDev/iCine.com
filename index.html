@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-24.6">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-24.7">
 </head>
 <body>
 
@@ -194,9 +194,8 @@
                     <h2><div class="h2-detail"></div> Assistidos <span class="cont-lista" id="cont-ja"></span></h2>
                     <p class="lista-sub">O que você já viu</p>
                 </div>
-                <button type="button" class="ver-tudo" id="ver-tudo-ja" hidden></button>
+                <div style="display:flex;gap:.5rem;align-items:center"><button type="button" class="btn-match" id="btn-match">Adicionar rápido</button><button type="button" class="ver-tudo" id="ver-tudo-ja" hidden></button></div>
             </div>
-            <div class="assistidos-acoes"><button type="button" class="btn-match" id="btn-match">Adicionar rápido</button><button type="button" class="btn-importar" id="btn-importar">Importar listas</button></div>
             <div class="movies-slider" id="ja-assisti-grid"></div>
 
             <hr style="border: 1px solid #1f2937; margin-top: 0.5rem; margin-bottom: 1.5rem;">
@@ -744,7 +743,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-24.6';
+        const VERSAO_APP = '2026-12-24.7';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -752,11 +751,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-24.6').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-24.7').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-24.6').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-24.7').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -930,7 +929,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-24.6'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-24.7'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -5202,7 +5201,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-24.6').then(()=>{
+                carregarScript('avatares.js?v=2026-12-24.7').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });
@@ -5352,7 +5351,7 @@ async function abrirDetalhes(id) {
             ov.innerHTML = `<div class="bib"><button type="button" class="match-fechar" id="bib-fechar" aria-label="Voltar">✕</button>
             <h1>Assistidos</h1><div class="stats" id="bib-stats"></div>
             <input type="text" id="bib-busca" placeholder="Pesquisar nos seus assistidos...">
-            <button type="button" class="bib-filtros-btn" id="bib-filtros-btn">Filtros</button><div id="bib-filtros" hidden><div class="chips" id="bib-generos"></div><div class="chips" id="bib-ordem"></div></div>
+            <div style="display:flex;gap:.6rem"><button type="button" class="bib-filtros-btn" id="bib-filtros-btn" style="flex:1">Filtros</button><button type="button" class="bib-filtros-btn" id="btn-importar" style="flex:1">Importar listas</button></div><div id="bib-filtros" hidden><div class="chips" id="bib-generos"></div><div class="chips" id="bib-ordem"></div></div>
             <div class="grade" id="bib-grade"></div></div>`;
             document.body.appendChild(ov);
             registrarOverlayVoltar('bib-overlay');
@@ -5554,7 +5553,7 @@ async function abrirDetalhes(id) {
             await carregarFilmesDaNuvem();
             mostrarAviso(ok+' títulos importados'+(pulados?' · '+pulados+' não encontrados':'')+'.');
         }
-        document.getElementById('btn-importar')?.addEventListener('click', ()=>{
+        document.addEventListener('click', e=>{ if(!e.target.closest('#btn-importar')) return;
             const inp=document.createElement('input'); inp.type='file'; inp.accept='.csv,text/csv';
             inp.onchange=()=>{ if(inp.files[0]) importarCSV(inp.files[0]); };
             inp.click();

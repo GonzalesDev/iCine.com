@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-24.3">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-24.4">
 </head>
 <body>
 
@@ -194,7 +194,7 @@
                     <h2><div class="h2-detail"></div> Assistidos <span class="cont-lista" id="cont-ja"></span></h2>
                     <p class="lista-sub">O que você já viu</p>
                 </div>
-                <div style="display:flex;gap:.5rem;align-items:center"><button type="button" class="btn-match" id="btn-match">Adicionar rápido</button><button type="button" class="ver-tudo" id="ver-tudo-ja" hidden></button></div>
+                <div style="display:flex;gap:.5rem;align-items:center"><button type="button" class="btn-match" id="btn-match">Adicionar rápido</button><button type="button" class="btn-match" id="btn-importar" style="background:rgba(255,255,255,.1)">Importar</button><button type="button" class="ver-tudo" id="ver-tudo-ja" hidden></button></div>
             </div>
             <div class="movies-slider" id="ja-assisti-grid"></div>
 
@@ -743,7 +743,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-24.3';
+        const VERSAO_APP = '2026-12-24.4';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -751,11 +751,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-24.3').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-24.4').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-24.3').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-24.4').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -929,7 +929,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; document.querySelectorAll('img[data-print]').forEach(img => { img.src = window.LANDING_PRINTS[img.dataset.print] || ''; }); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-24.3'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-24.4'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -5201,7 +5201,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-24.3').then(()=>{
+                carregarScript('avatares.js?v=2026-12-24.4').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });
@@ -5503,6 +5503,61 @@ async function abrirDetalhes(id) {
             };
         }
         document.addEventListener('click', e=>{ if(e.target.closest('#pf-blend')) abrirBlend(); });
+        // ===== Importar listas (Letterboxd / IMDb, arquivo CSV) =====
+        function parseCSV(texto) {
+            const linhas=[]; let linha=[], campo='', aspas=false;
+            for (let i=0;i<texto.length;i++) { const c=texto[i];
+                if (aspas) { if (c==='"') { if (texto[i+1]==='"') { campo+='"'; i++; } else aspas=false; } else campo+=c; }
+                else if (c==='"') aspas=true;
+                else if (c===',') { linha.push(campo); campo=''; }
+                else if (c==='\n') { linha.push(campo); linhas.push(linha); linha=[]; campo=''; }
+                else if (c!=='\r') campo+=c;
+            }
+            if (campo||linha.length) { linha.push(campo); linhas.push(linha); }
+            const cab=linhas.shift().map(h=>h.trim());
+            return linhas.filter(l=>l.some(v=>v.trim())).map(l=>Object.fromEntries(cab.map((h,i)=>[h,(l[i]||'').trim()])));
+        }
+        async function importarCSV(file) {
+            const rows=parseCSV(await file.text());
+            if (!rows.length) { mostrarAviso('Arquivo vazio ou não reconhecido.'); return; }
+            const ehIMDb = 'Const' in rows[0] || 'IMDb ID' in rows[0] || 'Your Rating' in rows[0];
+            const itens=rows.map(r=> ehIMDb
+                ? { titulo:r['Title']||r['Original Title'], ano:r['Year'], imdb:r['Const']||r['IMDb ID'], nota:r['Your Rating']?parseFloat(r['Your Rating']):null, serie:/tv|series/i.test(r['Title Type']||'') }
+                : { titulo:r['Name'], ano:r['Year'], imdb:null, nota:r['Rating']?parseFloat(r['Rating'])*2:null, serie:false }
+            ).filter(i=>i.titulo);
+            if (!itens.length) { mostrarAviso('Não achei filmes nesse arquivo. Use o CSV do Letterboxd ou do IMDb.'); return; }
+            const destino = await confirmarAcao('Importar '+itens.length+' títulos', 'Importar para Assistidos? Toque em Cancelar para importar para Quero Assistir.', 'Assistidos') ? 'ja' : 'quero';
+            mostrarAviso('Importando '+itens.length+' títulos...');
+            const meus=new Set([...listaQueroAssistir,...listaJaAssisti].map(f=>String(chaveDaLinha(f))));
+            let ok=0, pulados=0;
+            for (let i=0;i<itens.length;i+=6) {
+                await Promise.all(itens.slice(i,i+6).map(async it=>{
+                    try {
+                        let r=null;
+                        if (it.imdb) { const d=await fetch(`${URL_BASE}/find/${it.imdb}?api_key=${TMDB_KEY}&external_source=imdb_id&language=pt-BR`).then(x=>x.json()); r=(d.movie_results||[])[0]||(d.tv_results||[])[0]; if(r) it.serie=!!(d.tv_results||[])[0] && r===(d.tv_results||[])[0]; }
+                        if (!r) { const tipo=it.serie?'tv':'movie'; const d=await fetch(`${URL_BASE}/search/${tipo}?api_key=${TMDB_KEY}&language=pt-BR&query=${encodeURIComponent(it.titulo)}${it.ano?'&year='+it.ano:''}`).then(x=>x.json()); r=(d.results||[])[0]; }
+                        if (!r) { pulados++; return; }
+                        const chave=it.serie?'tv:'+r.id:String(r.id);
+                        const titulo=r.title||r.name, ano=(r.release_date||r.first_air_date||'').slice(0,4);
+                        if (!meus.has(chave)) {
+                            const {error}=await supabaseClient.from('meus_filmes').insert([{user_id:usuarioAtual.id,tmdb_id:r.id,tipo:it.serie?'serie':'filme',titulo,ano:ano||null,nota:r.vote_average||null,capa:r.poster_path?IMG_BASE+r.poster_path:null,sinopse:(r.overview||'').slice(0,400),grupo:destino}]);
+                            if (error) { pulados++; return; }
+                            meus.add(chave);
+                        }
+                        if (it.nota) await supabaseClient.from('avaliacoes').upsert({user_id:usuarioAtual.id,tmdb_id:r.id,tipo:it.serie?'serie':'filme',titulo,ano:ano||null,capa:r.poster_path?IMG_BASE+r.poster_path:null,sinopse:(r.overview||'').slice(0,400),nota:Math.round(it.nota),comentario:null},{onConflict:'user_id,tmdb_id,tipo'});
+                        ok++;
+                    } catch(e){ pulados++; }
+                }));
+                mostrarAviso('Importando... '+Math.min(i+6,itens.length)+'/'+itens.length);
+            }
+            await carregarFilmesDaNuvem();
+            mostrarAviso(ok+' títulos importados'+(pulados?' · '+pulados+' não encontrados':'')+'.');
+        }
+        document.getElementById('btn-importar')?.addEventListener('click', ()=>{
+            const inp=document.createElement('input'); inp.type='file'; inp.accept='.csv,text/csv';
+            inp.onchange=()=>{ if(inp.files[0]) importarCSV(inp.files[0]); };
+            inp.click();
+        });
     </script>
 </body>
 </html>

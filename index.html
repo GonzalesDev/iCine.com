@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-25.13">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-25.14">
 </head>
 <body>
 
@@ -745,7 +745,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-25.13';
+        const VERSAO_APP = '2026-12-25.14';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -753,11 +753,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-25.13').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-25.14').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-25.13').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-25.14').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -932,7 +932,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.src = window.LANDING_PRINTS[e.target.dataset.print] || ''; obs.unobserve(e.target); } }), { rootMargin: '600px' }); document.querySelectorAll('img[data-print]').forEach(img => obs.observe(img)); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-25.13'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-25.14'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -3118,7 +3118,7 @@ async function abrirDetalhes(id) {
             const nomes = ['Bronze', 'Prata', 'Ouro'];
             const linhas = metas.map((m, i) => `<div style="display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid rgba(255,255,255,.08)"><span>${nomes[i]}</span><b>${valor >= m ? 'Conquistado' : m + ' ' + t.dataset.rotulo}</b></div>`).join('');
             const fundo = document.createElement('div'); fundo.className = 'icine-confirmar-fundo'; fundo.style.display = 'flex'; fundo.style.zIndex = '5000';
-            fundo.innerHTML = `<div class="icine-confirmar-caixa"><h3 style="margin:0 0 .3rem">${t.dataset.trofeu}</h3><p style="margin:0 0 .6rem;opacity:.8">Você tem ${valor} ${t.dataset.rotulo}.</p>${linhas}<button class="btn-primario" style="margin-top:1rem;width:100%">Fechar</button></div>`;
+            fundo.innerHTML = `<div class="icine-confirmar-caixa"><h3 style="margin:0 0 .3rem">${t.dataset.trofeu}</h3><p style="margin:0 0 .6rem;opacity:.8">Você tem ${valor} ${t.dataset.rotulo}.</p>${linhas}<button style="margin-top:1.2rem;width:100%;padding:1rem;border:none;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#db2777);color:#fff;font-size:1.05rem;font-weight:700">Fechar</button></div>`;
             fundo.onclick = ev => { if (ev.target === fundo || ev.target.closest('button')) fundo.remove(); };
             document.body.appendChild(fundo);
         });
@@ -5328,7 +5328,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-25.13').then(()=>{
+                carregarScript('avatares.js?v=2026-12-25.14').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });

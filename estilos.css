@@ -324,3 +324,9 @@
  .trofeus-linha{display:flex !important;gap:12px}
  .trofeus-linha>*{flex:0 0 140px}
 }
+
+@media (min-width:1100px){
+ .pf-col-esq .trofeus-carrossel{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important}
+ .pf-col-esq .trofeus-linha{display:flex !important;flex-wrap:nowrap !important}
+ .pf-col-esq .trofeus-linha>*{flex:0 0 140px !important}
+}

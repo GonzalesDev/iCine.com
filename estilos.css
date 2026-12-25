@@ -288,3 +288,8 @@
  .pf-tela>.pf-abas,.pf-tela>#pf-conteudo{grid-column:2 !important}
  .pf-top5{grid-template-columns:repeat(5,1fr) !important}
 }
+
+@media (min-width:1100px){
+ .pf-tela>.pf-bloco{grid-column:2}
+ .pf-tela>.pf-bloco:first-of-type{grid-column:1;grid-row:span 4}
+}

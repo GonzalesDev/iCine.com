@@ -181,3 +181,6 @@
 .continuar-card img{width:150px !important;height:225px !important}
 .continuar-titulo{max-width:150px}
 .continuar-x{z-index:2}
+
+.acao-detalhe{white-space:nowrap}
+.acao-detalhe span:last-child{overflow:visible;text-overflow:clip}

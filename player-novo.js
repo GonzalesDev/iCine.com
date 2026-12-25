@@ -24,6 +24,13 @@
     }
     gravarProgresso(mapa);
   }
+  function registrarExterno() {
+    if (!atual) return;
+    var mapa = lerProgresso(), salvo = mapa[atual.chave];
+    mapa[atual.chave] = Object.assign({}, atual, { tempo: salvo?.tempo || 1, duracao: salvo?.duracao || 0, proximo: false, externo: true, quando: Date.now() });
+    gravarProgresso(mapa);
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('.icp-abrir-fora')) registrarExterno(); });
   var LS_DOMINIOS_HTTP = 'icine_dominios_sem_https_v1';
   var TTL_DOMINIO_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias antes de retestar automaticamente
   var HLS_URL = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js'; // biblioteca do player (não é fonte de vídeo)
@@ -945,7 +952,7 @@
       for (var k = 0; k < lista.length; k++) {
         if (ehHttpInseguro(lista[k].url)) { primeiraHttp = lista[k].url; break; }
       }
-      var acoesFim = primeiraHttp ? '<a class="icp-b" href="' + esc(primeiraHttp) + '" target="_blank" rel="noopener noreferrer">Abrir fora</a>' : '';
+      var acoesFim = primeiraHttp ? '<a class="icp-b icp-abrir-fora" href="' + esc(primeiraHttp) + '" target="_blank" rel="noopener noreferrer">Abrir fora</a>' : '';
       if (teveBloqueioHttp) {
         falha('As opções em http:// não responderam em https://. O navegador bloqueia vídeo http:// dentro do iCine (https://).', acoesFim);
       } else {
@@ -992,7 +999,7 @@
           extras.voltar = function () { tocar(lista, idxUltimoOk, sessao, tempoUltimoOk, false, true); };
         }
         if (tentouUpgrade && /^https?:\/\//i.test(urlOriginal)) {
-          acoes += '<a class="icp-b" href="' + esc(urlOriginal) + '" target="_blank" rel="noopener noreferrer">Abrir fora</a>';
+          acoes += '<a class="icp-b icp-abrir-fora" href="' + esc(urlOriginal) + '" target="_blank" rel="noopener noreferrer">Abrir fora</a>';
         }
         var dom = hostSeguro(urlOriginal);
         var msg = tentouUpgrade

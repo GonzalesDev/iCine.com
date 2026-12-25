@@ -205,3 +205,15 @@
 
 .ver-tudo,.btn-match{white-space:nowrap;flex:0 0 auto}
 .secao-cabecalho{flex-wrap:wrap}
+
+@media (min-width:900px){
+ main,.aba{max-width:1200px;margin:0 auto;padding-left:24px;padding-right:24px}
+ header{max-width:1200px;margin:0 auto}
+ nav{left:50% !important;transform:translateX(-50%);width:min(640px,94vw);border-radius:20px 20px 0 0}
+ .bib .grade{grid-template-columns:repeat(5,1fr) !important}
+ .prateleira-row{scrollbar-width:thin}
+ .chat-fab{right:28px !important;bottom:104px !important}
+ #btn-topo{right:28px;bottom:170px}
+}
+:focus-visible{outline:3px solid #a678ff;outline-offset:2px}
+@media (hover:hover){.movie-card:hover{transform:translateY(-3px)}button{cursor:pointer}}

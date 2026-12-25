@@ -355,3 +355,5 @@
 @media (min-width:1100px){.movies-slider{display:grid !important;grid-template-columns:repeat(6,1fr);overflow:visible !important;gap:16px}.movies-slider>*{width:auto !important;flex:none !important;min-width:0 !important}.movies-slider img{width:100% !important}}
 
 @media (min-width:1100px){.movies-slider,.playlist-slider{grid-template-columns:repeat(6,1fr) !important}}
+
+@media (min-width:1100px){.playlist-slider{display:grid !important;overflow:visible !important}.playlist-slider>*{width:auto !important;flex:none !important;min-width:0 !important}}

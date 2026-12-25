@@ -349,3 +349,5 @@
 @media (min-width:1100px){.fileira{display:grid !important;grid-template-columns:repeat(6,1fr);overflow:visible !important;gap:16px}}
 
 @media (min-width:1100px){.fileira>*{width:auto !important;flex:none !important;min-width:0 !important}.fileira img{width:100% !important}}
+
+@media (min-width:1100px){.fileira{max-width:100% !important;box-sizing:border-box}}

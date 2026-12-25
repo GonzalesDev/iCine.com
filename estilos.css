@@ -247,3 +247,8 @@
 }
 
 @media (min-width:900px){.pf-tela{max-width:980px !important;width:min(980px,94vw);margin:0 auto}}
+
+@media (min-width:900px){
+ .pf-tela{max-width:1100px !important}
+ .pf-tela .pf-secao{margin-bottom:28px}
+}

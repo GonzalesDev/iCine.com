@@ -245,3 +245,5 @@
  .trofeus-carrossel,.pf-trofeus{scrollbar-width:none}
  .trofeus-carrossel::-webkit-scrollbar,.pf-trofeus::-webkit-scrollbar{display:none}
 }
+
+@media (min-width:900px){.pf-tela{max-width:980px !important;width:min(980px,94vw);margin:0 auto}}

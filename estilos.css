@@ -293,3 +293,8 @@
  .pf-tela>.pf-bloco{grid-column:2}
  .pf-tela>.pf-bloco:first-of-type{grid-column:1;grid-row:span 4}
 }
+
+@media (min-width:1100px){
+ .trofeus-carrossel{display:grid !important;grid-template-columns:1fr 1fr;gap:12px}
+ .trofeus-linha{display:contents !important}
+}

@@ -217,3 +217,12 @@
 }
 :focus-visible{outline:3px solid #a678ff;outline-offset:2px}
 @media (hover:hover){.movie-card:hover{transform:translateY(-3px)}button{cursor:pointer}}
+
+@media (min-width:900px){
+ .movies-slider,.playlist-slider{display:flex !important;overflow-x:auto !important;grid-template-columns:none !important;padding-bottom:12px}
+ .movies-slider .movie-card{flex:0 0 180px;width:180px !important}
+ .playlist-card,.btn-criar-playlist{flex:0 0 220px;width:220px !important}
+ .continuar-card{flex-basis:180px !important;width:180px}
+ .continuar-card img{width:180px !important;height:270px !important}
+ .continuar-titulo{max-width:180px}
+}

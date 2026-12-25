@@ -336,3 +336,8 @@
  .pf-col-esq .pf-fav{width:auto !important}
  .pf-col-esq .trofeus-linha>*{flex:0 0 calc(50% - 6px) !important}
 }
+
+@media (min-width:1100px){
+ .pf-col-esq .trofeus-linha{display:contents !important}
+ .pf-col-esq .trofeus-carrossel>*{flex:0 0 calc(50% - 6px) !important}
+}

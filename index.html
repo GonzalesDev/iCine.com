@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-25.4">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-25.5">
 </head>
 <body>
 
@@ -745,7 +745,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-25.4';
+        const VERSAO_APP = '2026-12-25.5';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -753,11 +753,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-25.4').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-25.5').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-25.4').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-25.5').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -932,7 +932,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.src = window.LANDING_PRINTS[e.target.dataset.print] || ''; obs.unobserve(e.target); } }), { rootMargin: '600px' }); document.querySelectorAll('img[data-print]').forEach(img => obs.observe(img)); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-25.4'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-25.5'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -1460,7 +1460,7 @@
             { titulo: 'Campeões de bilheteria', params: 'sort_by=revenue.desc&vote_count.gte=500', excluir: [980477] },
             { titulo: 'Comédias românticas', params: 'with_genres=35,10749&without_genres=18,16&sort_by=vote_count.desc&vote_average.gte=7&with_original_language=en|pt&primary_release_date.gte=1950-01-01&vote_count.gte=300', excluir: [194,195,198,239,701,759,854,900,961,981,1075,1859,2690,3001,3078,3080,3085,3086,4808,4952,6949,9576,9603,9660,10653,10849,11000,11575,11610,11686,12187,12614,13368,13671,14675,16305,17887,19136,19186,22538,22596,24203,24481,25431,25768,28289,29376,29884,30295,31516,31530,31773,31996,32255,32318,32600,33115,34106,35558,36850,38251,38914,39871,41463,47653,51358,52270,52345,53216,77210,347968,381696,421131,447061,458423,483980,520172,531122,550022,564427,616251,792307,860159,930094,932430,1181678,1195803,1291335,1302904,1339588] },
             { titulo: 'Investigação criminal', fixos: [807,274,1949,11423,146233,949,1422,2118,11324,210577,629,275,322,829,1051,9040,984,2034,77016,273481,395834,25376,65754,546554,640,9481,1710,9437,2043,9631,388,23168,338766,242582,64690,13855,49797,293670,1632,7347,47931,598,10775,670,496243,411088,236735,320,1592,60670] },
-            { titulo: 'Filmes de outro mundo', params: 'with_genres=878&without_keywords=9715&sort_by=vote_count.desc&vote_average.gte=7.5&with_original_language=en|pt', excluir: [27205,24428,299536,299534,603,1726,76341,634649,105,284053,263115,100402,329,1124,324857,333339,38,127585,752,335984,152601,78,218,280,264660,165,185,533535,569094,63] },
+            { titulo: 'Filmes de outro mundo', fixos: [157336,19995,118340,11,286217,10681,329865,1891,1892,348,330459,438631,137113,76600,62,601,679,106,693134,687163,1091,766507,17431,83533,588228,522402,871,1242898,13363,13413,49047,17654,686,840,602,607,74,300668,762504,2675,13475,70981,395992,274870,419704,369972,568,283995,447365,348350] },
             { titulo: 'Para espíritos aventureiros', params: 'with_genres=12&without_genres=878,16&sort_by=vote_count.desc&vote_average.gte=7.5&with_original_language=en|pt', excluir: [293660,671,672,673,674,12445,675,767,12444,578,791373,396535,762,630,2493,581,213,381289,665,5925,931285,484468,11362,962,244,14784,506574,522518] },
             { titulo: 'Para assistir em família', params: 'with_genres=10751&certification_country=BR&certification.lte=12&sort_by=vote_count.desc&vote_average.gte=7' },
             { titulo: 'Cinema brasileiro em destaque', params: 'with_origin_country=BR&sort_by=vote_count.desc&vote_average.gte=7' },
@@ -5271,7 +5271,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-25.4').then(()=>{
+                carregarScript('avatares.js?v=2026-12-25.5').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });

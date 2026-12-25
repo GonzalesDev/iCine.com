@@ -315,3 +315,12 @@
  .pf-tela>.pf-bloco+.pf-bloco+.pf-bloco{width:60%;margin-left:38%}
  .pf-tela>.pf-abas,.pf-tela>#pf-conteudo{width:60%;margin-left:38%}
 }
+
+@media (min-width:1100px){
+ .pf-cols{display:grid;grid-template-columns:420px 1fr;gap:32px;align-items:start}
+ .pf-tela>.pf-bloco,.pf-cols .pf-bloco{display:block !important;width:auto !important;margin:0 0 32px !important;padding:0}
+ .pf-tela>.pf-abas,.pf-tela>#pf-conteudo{width:auto;margin:0}
+ .trofeus-carrossel{display:flex !important;overflow-x:auto !important;gap:12px;scrollbar-width:none}
+ .trofeus-linha{display:flex !important;gap:12px}
+ .trofeus-linha>*{flex:0 0 140px}
+}

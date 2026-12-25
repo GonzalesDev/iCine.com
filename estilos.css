@@ -268,3 +268,10 @@
  .pf-tela>.pf-abas,.pf-tela>#pf-conteudo{grid-column:2}
  .trofeus-linha{flex-wrap:wrap}
 }
+
+@media (min-width:1100px){
+ .trofeus-carrossel{overflow:visible !important}
+ .trofeus-linha{display:grid !important;grid-template-columns:1fr 1fr;gap:12px}
+ .pf-top5{display:grid !important;grid-template-columns:repeat(5,1fr);gap:12px}
+ .pf-top5 img,.pf-fav img{width:100%;aspect-ratio:2/3;object-fit:cover}
+}

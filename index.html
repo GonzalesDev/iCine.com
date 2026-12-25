@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-25.11">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-25.12">
 </head>
 <body>
 
@@ -745,7 +745,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-25.11';
+        const VERSAO_APP = '2026-12-25.12';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -753,11 +753,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-25.11').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-25.12').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-25.11').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-25.12').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -932,7 +932,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.src = window.LANDING_PRINTS[e.target.dataset.print] || ''; obs.unobserve(e.target); } }), { rootMargin: '600px' }); document.querySelectorAll('img[data-print]').forEach(img => obs.observe(img)); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-25.11'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-25.12'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -3143,8 +3143,8 @@ async function abrirDetalhes(id) {
             const inicio = new Date(agora.getFullYear(), agora.getMonth(), 1).toISOString();
             const { data } = await supabaseClient.from('avaliacoes').select('tmdb_id,tipo').eq('user_id', usuarioAtual.id).gte('created_at', inicio);
             const cache = JSON.parse(localStorage.getItem('icine_bib_cache') || '{}');
-            let feitos = 0;
-            for (const a of (data || [])) {
+            let feitos = 0; const contados = new Set();
+            for (const a of (data || [])) { const idUnico = (a.tipo || 'filme') + ':' + a.tmdb_id; if (contados.has(idUnico)) continue; contados.add(idUnico);
                 const chave = (a.tipo === 'serie' ? 'tv:' : '') + a.tmdb_id;
                 if (!cache[chave]) {
                     try { const det = await (await fetch(`https://api.themoviedb.org/3/${a.tipo === 'serie' ? 'tv' : 'movie'}/${a.tmdb_id}?api_key=${TMDB_KEY}&language=pt-BR`)).json();
@@ -3161,6 +3161,20 @@ async function abrirDetalhes(id) {
                 <p style="margin:0 0 .6rem;opacity:.85">Avalie ${d.meta} filmes de ${d.genero.toLowerCase()} este mês e ganhe o troféu do mês no seu perfil.</p>
                 <div class="trofeu-barra"><i style="width:${pct}%"></i></div>
                 <small>${feitos >= d.meta ? 'Desafio concluído. Troféu garantido no perfil.' : feitos + '/' + d.meta + ' avaliados'}</small></div>`;
+            // Mes anterior: quem completou no fim do mes e so abriu a Comunidade no mes seguinte nao perde o trofeu.
+            try {
+                const ant = new Date(agora.getFullYear(), agora.getMonth() - 1, 1), dAnt = DESAFIOS[ant.getMonth()];
+                const fimAnt = new Date(agora.getFullYear(), agora.getMonth(), 1).toISOString();
+                const { data: avalAnt } = await supabaseClient.from('avaliacoes').select('tmdb_id,tipo').eq('user_id', usuarioAtual.id).gte('created_at', ant.toISOString()).lt('created_at', fimAnt);
+                const vistos = new Set(); let feitosAnt = 0;
+                for (const a of (avalAnt || [])) { const k = (a.tipo === 'serie' ? 'tv:' : '') + a.tmdb_id; if (vistos.has(k)) continue; vistos.add(k); if ((cache[k]?.generos || []).includes(dAnt.genero)) feitosAnt++; }
+                if (feitosAnt >= dAnt.meta) {
+                    const chaveAnt = ant.getFullYear() + '-' + String(ant.getMonth() + 1).padStart(2, '0');
+                    const { data: perfilAnt } = await supabaseClient.from('perfis').select('favoritos').eq('user_id', usuarioAtual.id).single();
+                    const favAnt = perfilAnt?.favoritos || {}; favAnt.desafios = favAnt.desafios || [];
+                    if (!favAnt.desafios.includes(chaveAnt)) { favAnt.desafios.push(chaveAnt); await supabaseClient.from('perfis').update({ favoritos: favAnt }).eq('user_id', usuarioAtual.id); }
+                }
+            } catch (e) {}
             if (feitos >= d.meta) {
                 const chaveMes = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0');
                 const { data: perfil } = await supabaseClient.from('perfis').select('favoritos').eq('user_id', usuarioAtual.id).single();
@@ -3185,13 +3199,7 @@ async function abrirDetalhes(id) {
             const cache = JSON.parse(localStorage.getItem('icine_trofeus_cache') || '{}');
             const buscar = async (chave, url) => { if (cache[chave]) return cache[chave]; const d = await (await fetch(url)).json(); cache[chave] = d; return d; };
             try {
-                const sagas = [['Harry Potter', 1241], ['Velozes e Furiosos', 9485], ['Senhor dos Anéis', 119], ['O Hobbit', 121938], ['Star Wars', 10], ['John Wick', 404609], ['Missão: Impossível', 87359], ['Piratas do Caribe', 295], ['Jurassic Park', 328], ['De Volta para o Futuro', 264], ['Indiana Jones', 84], ['Matrix', 2344]];
-                const pessoas = [['Leonardo DiCaprio', 6193, 'cast', [5, 10, 15]], ['Brad Pitt', 287, 'cast', [5, 10, 15]], ['Tom Cruise', 500, 'cast', [5, 10, 15]], ['Keanu Reeves', 6384, 'cast', [5, 10, 15]], ['Robert De Niro', 380, 'cast', [5, 10, 15]], ['Al Pacino', 1158, 'cast', [5, 10, 15]], ['Meryl Streep', 5064, 'cast', [5, 10, 15]], ['Denzel Washington', 5292, 'cast', [5, 10, 15]], ['Tarantino', 138, 'diretor', [3, 6, 10]], ['Christopher Nolan', 525, 'diretor', [3, 6, 10]], ['Stanley Kubrick', 240, 'diretor', [3, 6, 10]], ['David Fincher', 7467, 'diretor', [3, 6, 10]], ['Martin Scorsese', 1032, 'diretor', [5, 10, 20]], ['Steven Spielberg', 488, 'diretor', [5, 10, 20]], ['Alfred Hitchcock', 2636, 'diretor', [5, 10, 20]]];
-                const [oscar, ...resto] = await Promise.all([
-                    buscar('oscar', `${URL_BASE}/list/28?api_key=${TMDB_KEY}&language=pt-BR`),
-                    ...sagas.map(([, id]) => buscar('saga' + id, `${URL_BASE}/collection/${id}?api_key=${TMDB_KEY}&language=pt-BR`)),
-                    ...pessoas.map(([, id]) => buscar('pessoa' + id, `${URL_BASE}/person/${id}?api_key=${TMDB_KEY}&append_to_response=movie_credits`))
-                ]);
+                const oscar = await buscar('oscar', `${URL_BASE}/list/28?api_key=${TMDB_KEY}&language=pt-BR`);
                 localStorage.setItem('icine_trofeus_cache', JSON.stringify(cache));
                 if (!document.getElementById('trofeus-extra') || perfilAberto !== p) return;
                 const cards = [];
@@ -3201,7 +3209,7 @@ async function abrirDetalhes(id) {
                 const terror = [...jaIds].filter(id => (bib[id]?.generos || []).includes('Terror')).length;
                 cards.push(trofeuCard('Terror raiz', terror, [15, 40, 100], 'filmes de terror'));
                 let minutos = 0;
-                (p.filmes || []).filter(f => f.grupo === 'ja').forEach(f => { const c = bibCache[(f.tipo === 'serie' ? 'tv:' : '') + f.tmdb_id]; if (c && c.duracao) minutos += c.duracao; });
+                (p.filmes || []).filter(f => f.grupo === 'ja').forEach(f => { const c = bib[(f.tipo === 'serie' ? 'tv:' : '') + f.tmdb_id]; if (c && c.duracao) minutos += c.duracao; });
                 cards.push(trofeuCard('Maratonista', Math.floor(minutos / 60), [100, 500, 1000], 'horas assistidas'));
                 el.innerHTML = cards.join('');
             } catch (e) {}
@@ -5320,7 +5328,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-25.11').then(()=>{
+                carregarScript('avatares.js?v=2026-12-25.12').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });

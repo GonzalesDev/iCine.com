@@ -202,3 +202,6 @@
 #aba-inicio .secao-cabecalho{padding-right:8px}
 
 .chat-fab{display:flex !important;opacity:1 !important;pointer-events:auto !important}
+
+.ver-tudo,.btn-match{white-space:nowrap;flex:0 0 auto}
+.secao-cabecalho{flex-wrap:wrap}

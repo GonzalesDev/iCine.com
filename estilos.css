@@ -176,3 +176,8 @@
 .btn-side-action{min-width:48px;min-height:48px}
 #aba-inicio .secao-cabecalho{flex-wrap:wrap;gap:.5rem}
 .rol-roda-wrap{max-width:min(92vw,420px);margin:0 auto}
+
+.continuar-card{flex:0 0 150px !important;width:150px;min-width:0;overflow:hidden}
+.continuar-card img{width:150px !important;height:225px !important}
+.continuar-titulo{max-width:150px}
+.continuar-x{z-index:2}

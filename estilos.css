@@ -275,3 +275,10 @@
  .pf-top5{display:grid !important;grid-template-columns:repeat(5,1fr);gap:12px}
  .pf-top5 img,.pf-fav img{width:100%;aspect-ratio:2/3;object-fit:cover}
 }
+
+@media (min-width:1100px){
+ .pf-tela{grid-template-columns:1fr 1.3fr 1fr !important}
+ .trofeus-linha{grid-template-columns:1fr 1fr !important}
+ .trofeus-linha>*{min-height:0 !important;height:auto !important}
+ .pf-tela>.pf-abas,.pf-tela>#pf-conteudo{grid-column:2/-1 !important}
+}

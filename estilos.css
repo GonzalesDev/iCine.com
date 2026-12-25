@@ -190,3 +190,5 @@
 .bib .grade,.bib-grid{grid-template-columns:repeat(3,1fr) !important}
 #btn-topo{position:fixed;right:16px;bottom:170px;z-index:3200;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(20,20,28,.92);color:#fff;font-size:20px;display:none;align-items:center;justify-content:center;cursor:pointer}
 #btn-topo.visivel{display:flex}
+
+.btn-play-trailer{position:absolute;left:16px;bottom:16px;z-index:6;display:flex;gap:.5rem;align-items:center;padding:.7rem 1.1rem;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(10,10,16,.75);color:#fff;font:inherit;font-weight:700;cursor:pointer}

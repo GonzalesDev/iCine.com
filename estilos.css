@@ -199,5 +199,6 @@
 
 .chat-fab{width:52px !important;height:52px !important;padding:0 !important;justify-content:center !important;right:12px !important;bottom:92px !important}
 .chat-fab .fab-txt{display:none !important}
-body:has(.bib) .chat-fab,body:has(#match-overlay) .chat-fab,body:has(.immersive-modal) .chat-fab{display:none !important}
 #aba-inicio .secao-cabecalho{padding-right:8px}
+
+.chat-fab{display:flex !important;opacity:1 !important;pointer-events:auto !important}

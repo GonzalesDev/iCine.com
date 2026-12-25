@@ -186,3 +186,7 @@
 .acao-detalhe span:last-child{overflow:visible;text-overflow:clip}
 
 .bib .filme img{height:auto !important;aspect-ratio:2/3}
+
+.bib .grade,.bib-grid{grid-template-columns:repeat(3,1fr) !important}
+#btn-topo{position:fixed;right:16px;bottom:170px;z-index:3200;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(20,20,28,.92);color:#fff;font-size:20px;display:none;align-items:center;justify-content:center;cursor:pointer}
+#btn-topo.visivel{display:flex}

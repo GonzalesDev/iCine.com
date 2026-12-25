@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-25.10">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-25.11">
 </head>
 <body>
 
@@ -273,7 +273,7 @@
                 <button type="button" class="tipo-conteudo-btn" data-feed="avaliacoes" aria-pressed="false">Avaliações</button>
                 <button type="button" class="tipo-conteudo-btn" data-feed="playlists" aria-pressed="false">Playlists</button>
             </div>
-            <div id="feed-atividade">
+            <div id="feed-atividade"><div id="desafio-mes"></div>
                 <div id="com-amigos" class="com-secao">
                     <div class="com-cab"><h3>Seus amigos</h3></div>
                     <div id="com-amigos-row" class="com-amigos-row"></div>
@@ -745,7 +745,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-25.10';
+        const VERSAO_APP = '2026-12-25.11';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -753,11 +753,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-25.10').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-25.11').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-25.10').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-25.11').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -932,7 +932,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.src = window.LANDING_PRINTS[e.target.dataset.print] || ''; obs.unobserve(e.target); } }), { rootMargin: '600px' }); document.querySelectorAll('img[data-print]').forEach(img => obs.observe(img)); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-25.10'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-25.11'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -3122,9 +3122,56 @@ async function abrirDetalhes(id) {
             fundo.onclick = ev => { if (ev.target === fundo || ev.target.closest('button')) fundo.remove(); };
             document.body.appendChild(fundo);
         });
+
+        const DESAFIOS = [
+            { nome: 'Férias em família', genero: 'Família', meta: 8 },
+            { nome: 'Mês do romance', genero: 'Romance', meta: 8 },
+            { nome: 'Temporada de prêmios', genero: 'Drama', meta: 10 },
+            { nome: 'Espírito aventureiro', genero: 'Aventura', meta: 8 },
+            { nome: 'Outro mundo', genero: 'Ficção científica', meta: 8 },
+            { nome: 'Animação para todos', genero: 'Animação', meta: 8 },
+            { nome: 'Blockbuster', genero: 'Ação', meta: 10 },
+            { nome: 'Mês do crime', genero: 'Crime', meta: 8 },
+            { nome: 'Drama do mês', genero: 'Drama', meta: 10 },
+            { nome: 'Mês do terror', genero: 'Terror', meta: 15 },
+            { nome: 'Comédia do mês', genero: 'Comédia', meta: 8 },
+            { nome: 'Natal em família', genero: 'Família', meta: 10 }
+        ];
+        async function carregarDesafioMes() {
+            const el = document.getElementById('desafio-mes'); if (!el || !usuarioAtual) return;
+            const agora = new Date(), d = DESAFIOS[agora.getMonth()];
+            const inicio = new Date(agora.getFullYear(), agora.getMonth(), 1).toISOString();
+            const { data } = await supabaseClient.from('avaliacoes').select('tmdb_id,tipo').eq('user_id', usuarioAtual.id).gte('created_at', inicio);
+            const cache = JSON.parse(localStorage.getItem('icine_bib_cache') || '{}');
+            let feitos = 0;
+            for (const a of (data || [])) {
+                const chave = (a.tipo === 'serie' ? 'tv:' : '') + a.tmdb_id;
+                if (!cache[chave]) {
+                    try { const det = await (await fetch(`https://api.themoviedb.org/3/${a.tipo === 'serie' ? 'tv' : 'movie'}/${a.tmdb_id}?api_key=${TMDB_KEY}&language=pt-BR`)).json();
+                        cache[chave] = { generos: (det.genres || []).map(g => g.name), duracao: det.runtime || (det.episode_run_time || [])[0] || 0 }; } catch (e) {}
+                }
+                if ((cache[chave]?.generos || []).includes(d.genero)) feitos++;
+            }
+            localStorage.setItem('icine_bib_cache', JSON.stringify(cache));
+            const pct = Math.min(100, Math.round(feitos / d.meta * 100));
+            const mesNome = agora.toLocaleDateString('pt-BR', { month: 'long' });
+            el.innerHTML = `<div class="com-secao" style="background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(219,39,119,.18));border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:1rem;margin-bottom:1rem">
+                <small style="text-transform:capitalize;opacity:.75">Desafio de ${mesNome}</small>
+                <h3 style="margin:.2rem 0">${d.nome}</h3>
+                <p style="margin:0 0 .6rem;opacity:.85">Avalie ${d.meta} filmes de ${d.genero.toLowerCase()} este mês e ganhe o troféu do mês no seu perfil.</p>
+                <div class="trofeu-barra"><i style="width:${pct}%"></i></div>
+                <small>${feitos >= d.meta ? 'Desafio concluído. Troféu garantido no perfil.' : feitos + '/' + d.meta + ' avaliados'}</small></div>`;
+            if (feitos >= d.meta) {
+                const chaveMes = agora.getFullYear() + '-' + String(agora.getMonth() + 1).padStart(2, '0');
+                const { data: perfil } = await supabaseClient.from('perfis').select('favoritos').eq('user_id', usuarioAtual.id).single();
+                const fav = perfil?.favoritos || {}; fav.desafios = fav.desafios || [];
+                if (!fav.desafios.includes(chaveMes)) { fav.desafios.push(chaveMes); await supabaseClient.from('perfis').update({ favoritos: fav }).eq('user_id', usuarioAtual.id); }
+            }
+        }
         function trofeusHTML(p) {
             const ja = p.filmes.filter(f => f.grupo === 'ja');
-            const base = [
+            const desafios = (p.perfil.favoritos?.desafios || []).map(m => trofeuCard('Desafio ' + m.split('-').reverse().join('/'), 1, [1], 'desafio concluído'));
+            const base = [...desafios,
                 trofeuCard('Cinéfilo', ja.length, [50, 200, 500], 'assistidos'),
                 trofeuCard('Crítico', p.avaliacoes.length, [25, 100, 300], 'avaliações'),
                 trofeuCard('Crítico duro', p.avaliacoes.filter(a => a.nota <= 4).length, [5, 20, 50], 'notas baixas')
@@ -3941,7 +3988,7 @@ async function abrirDetalhes(id) {
             document.getElementById('feed-atividade').hidden = feedAtual !== 'atividade';
             document.getElementById('feed-avaliacoes').hidden = feedAtual !== 'avaliacoes';
             document.getElementById('feed-playlists').hidden = feedAtual !== 'playlists';
-            if (feedAtual === 'atividade') { carregarAmigosRow(); carregarAtividade(); carregarPessoasParecidas(); }
+            if (feedAtual === 'atividade') { carregarDesafioMes(); carregarAmigosRow(); carregarAtividade(); carregarPessoasParecidas(); }
             else if (feedAtual === 'avaliacoes') carregarAvaliacoes();
             else carregarComunidade();
         }
@@ -5273,7 +5320,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-25.10').then(()=>{
+                carregarScript('avatares.js?v=2026-12-25.11').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });

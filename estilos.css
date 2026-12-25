@@ -226,3 +226,14 @@
  .continuar-card img{width:180px !important;height:270px !important}
  .continuar-titulo{max-width:180px}
 }
+
+@media (min-width:900px){
+ body{padding-bottom:110px}
+ .modal-content.immersive-modal{max-width:860px}
+ .bib{max-width:1100px}
+ #feed-shorts,.short-item{max-width:520px;margin:0 auto}
+ .rol-roda-wrap{max-width:min(70vh,560px) !important}
+ .comunidade,.feed-wrap{max-width:900px;margin:0 auto}
+ .match-overlay .carta,.carta{max-height:72vh}
+ .match-overlay{overflow-y:auto}
+}

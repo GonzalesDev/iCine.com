@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2026-12-25.6">
+    <link rel="stylesheet" href="estilos.css?v=2026-12-25.7">
 </head>
 <body>
 
@@ -745,7 +745,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2026-12-25.6';
+        const VERSAO_APP = '2026-12-25.7';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -753,11 +753,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-25.6').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2026-12-25.7').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-25.6').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2026-12-25.7').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -932,7 +932,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.src = window.LANDING_PRINTS[e.target.dataset.print] || ''; obs.unobserve(e.target); } }), { rootMargin: '600px' }); document.querySelectorAll('img[data-print]').forEach(img => obs.observe(img)); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-25.6'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2026-12-25.7'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -1464,7 +1464,7 @@
             { titulo: 'Para espíritos aventureiros', fixos: [120,122,121,22,98,281957,57158,85,8358,89,5915,587,235,9340,1368337,947,1087192,371645,606856,515042,1263337,618588,489471,1288069,682587,1260649,58,285,49051,122917,87,8844,353486,564,2059,335787,338970,293167,329,87827,253412,44115,228970,451048,6795,88751,411,2270,20662,9342] },
             { titulo: 'Para assistir em família', params: 'with_genres=10751&certification_country=BR&certification.lte=12&sort_by=vote_count.desc&vote_average.gte=7' },
             { titulo: 'Cinema brasileiro em destaque', params: 'with_origin_country=BR&sort_by=vote_count.desc&vote_average.gte=7' },
-            { titulo: 'Joias escondidas', params: 'sort_by=vote_average.desc&vote_count.gte=500&vote_count.lte=3000&vote_average.gte=7.8&without_genres=99,10402&primary_release_date.lte=2025-12-31&with_original_language=en|pt' },
+            { titulo: 'Joias escondidas', fixos: [40096,1317149,447362,620683,664767,1064486,470044,7347,522518,310569,678512,1646,1000837,491480,24238,47931,379170,334533,369557,371645,463257,212778,198277,122906,220289,206487,489999,663870,580175,776503,502033,635731,443463,394117,169813,103731,64720,313922,270303,310131,460885,500664,306947,414453,370755,340485,660120,428449,559907,84332] },
             { titulo: 'Baseados em fatos reais', params: 'with_keywords=9672&without_genres=99&sort_by=vote_count.desc&vote_average.gte=7.5', excluir: [9444,279,15121] },
             { titulo: 'Filmes curtos para hoje à noite', params: 'with_runtime.lte=100&sort_by=vote_count.desc&vote_average.gte=7.5', excluir: [1422,120467,500,64690,111,629,627,389] }
         ];
@@ -1477,7 +1477,7 @@
             { titulo: 'Minisséries para maratonar', params: 'with_type=2&sort_by=vote_average.desc&vote_count.gte=200' },
             { titulo: 'Séries brasileiras em destaque', params: 'with_origin_country=BR&sort_by=popularity.desc&vote_count.gte=10' },
             { titulo: 'Comédias de episódios curtos', params: 'with_genres=35&with_runtime.lte=30&sort_by=popularity.desc&vote_count.gte=100' },
-            { titulo: 'Joias escondidas', params: 'sort_by=vote_average.desc&vote_count.gte=200&vote_count.lte=1500&vote_average.gte=8' }
+            { titulo: 'Joias escondidas', fixos: [40096,1317149,447362,620683,664767,1064486,470044,7347,522518,310569,678512,1646,1000837,491480,24238,47931,379170,334533,369557,371645,463257,212778,198277,122906,220289,206487,489999,663870,580175,776503,502033,635731,443463,394117,169813,103731,64720,313922,270303,310131,460885,500664,306947,414453,370755,340485,660120,428449,559907,84332] }
         ];
         let prateleirasTipoAtual = null;
         document.getElementById('toggle-visao-explorar').addEventListener('click', (e) => {
@@ -5271,7 +5271,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2026-12-25.6').then(()=>{
+                carregarScript('avatares.js?v=2026-12-25.7').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });

@@ -192,3 +192,5 @@
 #btn-topo.visivel{display:flex}
 
 .btn-play-trailer{position:absolute;left:16px;bottom:16px;z-index:6;display:flex;gap:.5rem;align-items:center;padding:.7rem 1.1rem;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(10,10,16,.75);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+
+.video-background-wrapper iframe{transform:translate(-50%,-50%) scale(1.02) !important}

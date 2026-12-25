@@ -345,3 +345,5 @@
 @media (min-width:1100px){.pf-col-esq .trofeus-carrossel>*{flex:0 0 calc(40% - 8px) !important}}
 
 @media (min-width:1100px){.pf-col-esq .trofeu{flex:0 0 calc(40% - 8px) !important;width:calc(40% - 8px) !important}}
+
+@media (min-width:1100px){.fileira{display:grid !important;grid-template-columns:repeat(6,1fr);overflow:visible !important;gap:16px}}

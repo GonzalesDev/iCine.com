@@ -237,3 +237,11 @@
  .match-overlay .carta,.carta{max-height:72vh}
  .match-overlay{overflow-y:auto}
 }
+
+@media (min-width:900px){
+ header{max-width:none !important;width:100%;padding-left:32px;padding-right:32px;box-sizing:border-box}
+ .movies-slider .movie-card>img{aspect-ratio:2/3;height:auto !important;width:100%;object-fit:cover}
+ #modal-perfil .modal-content,.perfil-modal,.pf-modal{max-width:980px !important;width:min(980px,94vw) !important}
+ .trofeus-carrossel,.pf-trofeus{scrollbar-width:none}
+ .trofeus-carrossel::-webkit-scrollbar,.pf-trofeus::-webkit-scrollbar{display:none}
+}

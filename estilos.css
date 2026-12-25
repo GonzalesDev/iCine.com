@@ -282,3 +282,9 @@
  .trofeus-linha>*{min-height:0 !important;height:auto !important}
  .pf-tela>.pf-abas,.pf-tela>#pf-conteudo{grid-column:2/-1 !important}
 }
+
+@media (min-width:1100px){
+ .pf-tela{grid-template-columns:420px 1fr !important;max-width:1500px !important}
+ .pf-tela>.pf-abas,.pf-tela>#pf-conteudo{grid-column:2 !important}
+ .pf-top5{grid-template-columns:repeat(5,1fr) !important}
+}

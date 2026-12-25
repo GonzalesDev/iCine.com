@@ -307,3 +307,11 @@
  .pf-tela>.pf-bloco{grid-column:2}
  .pf-tela>.pf-bloco:first-of-type{grid-column:1}
 }
+
+@media (min-width:1100px){
+ .pf-tela{display:block !important;max-width:1500px !important;margin:0 auto}
+ .pf-tela>.pf-bloco{display:inline-block;vertical-align:top;width:38%;box-sizing:border-box;padding-right:24px}
+ .pf-tela>.pf-bloco+.pf-bloco{width:60%}
+ .pf-tela>.pf-bloco+.pf-bloco+.pf-bloco{width:60%;margin-left:38%}
+ .pf-tela>.pf-abas,.pf-tela>#pf-conteudo{width:60%;margin-left:38%}
+}

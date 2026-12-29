@@ -743,7 +743,7 @@
       '<label>Tipo</label><select class="icp-campo" id="icp-tipo">' +
         '<option value="m3u">Link M3U (.m3u / .m3u8)</option>' +
         '<option value="xtream">Servidor Xtream</option>' +
-        '<option value="saimo">Catálogo Saimo (filmes e séries)</option>' +
+         '<option value="saimo">Catálogo Saimo (filmes e séries)</option><option value="addon">Fonte JSON (manifest)</option>' +
       '</select>' +
       '<div id="icp-m3u"><label>Link da lista</label><input class="icp-campo" id="icp-url" placeholder="https://exemplo.com/lista.m3u" inputmode="url" autocapitalize="off" autocorrect="off"></div>' +
       '<div id="icp-xt" style="display:none"><label>Endereço do servidor</label><input class="icp-campo" id="icp-srv" placeholder="https://servidor.exemplo.com:porta" inputmode="url" autocapitalize="off" autocorrect="off">' +
@@ -758,12 +758,12 @@
     function mostrar() {
       folha.querySelector('#icp-m3u').style.display = tipo.value === 'm3u' ? '' : 'none';
       folha.querySelector('#icp-xt').style.display = tipo.value === 'xtream' ? '' : 'none';
-      folha.querySelector('#icp-saimo').style.display = tipo.value === 'saimo' ? '' : 'none';
+      folha.querySelector('#icp-saimo').style.display = (tipo.value === 'saimo' || tipo.value === 'addon') ? '' : 'none';
     }
     if (f) {
       tipo.value = f.tipo;
       folha.querySelector('#icp-url').value = f.tipo === 'm3u' ? (f.url || '') : '';
-      folha.querySelector('#icp-saimo-url').value = f.tipo === 'saimo' ? (f.url || '') : '';
+      folha.querySelector('#icp-saimo-url').value = (f.tipo === 'saimo' || f.tipo === 'addon') ? (f.url || '') : '';
       folha.querySelector('#icp-srv').value = f.servidor || '';
       folha.querySelector('#icp-usr').value = f.usuario || '';
       folha.querySelector('#icp-pwd').value = f.senha || '';
@@ -787,7 +787,7 @@
     folha.querySelector('#icp-salvar').onclick = function () {
       var nova = { tipo: tipo.value };
       if (nova.tipo === 'm3u') nova.url = folha.querySelector('#icp-url').value.trim();
-      else if (nova.tipo === 'saimo') nova.url = folha.querySelector('#icp-saimo-url').value.trim();
+      else if (nova.tipo === 'saimo' || nova.tipo === 'addon') nova.url = folha.querySelector('#icp-saimo-url').value.trim();
       else { nova.servidor = folha.querySelector('#icp-srv').value.trim().replace(/\/+$/, ''); nova.usuario = folha.querySelector('#icp-usr').value.trim(); nova.senha = folha.querySelector('#icp-pwd').value; }
       var end = nova.url || nova.servidor;
       if (!end || !/^https?:\/\//i.test(end)) { telaCfg({ t: 'erro', m: 'Digite o endereço completo, começando com https:// (ou http://).' }); return; }
@@ -807,6 +807,13 @@
         return;
       }
 
+      if (nova.tipo === 'addon') {
+        buscarJSON(nova.url.replace(/\/+$/, '') + (nova.url.indexOf('manifest.json') > -1 ? '' : '/manifest.json')).then(function (m) {
+          fonte = nova; gravarFonte(nova);
+          telaCfg({ t: 'ok', m: 'Fonte conectada: ' + ((m && m.name) || 'manifest') + '. Pronto — é só usar o “Assistir Online”.' });
+        }).catch(function (e) { telaCfg({ t: 'erro', m: e.message }); });
+        return;
+      }
       carregarCatalogo(nova).then(function (itens) {
         var filmes = itens.filter(function (i) { return i.tipo === 'movie'; }).length;
         var series = itens.filter(function (i) { return i.tipo === 'serie'; }).length + new Set(itens.filter(function (i) { return i.tipo === 'ep'; }).map(function (i) { return i.serieNorm; })).size;
@@ -1082,9 +1089,19 @@
     return sessao;
   }
 
+  function buscarAddon(f, p) {
+    if (!p.imdbId) return Promise.reject(erroFonte('Não encontrei o código IMDb deste título para consultar a fonte.'));
+    var base = f.url.replace(/\/manifest\.json.*$/, '').replace(/\/+$/, '');
+    var id = p.serie ? p.imdbId + ':' + p.temporada + ':' + p.episodio : p.imdbId;
+    return buscarJSON(base + '/stream/' + (p.serie ? 'series' : 'movie') + '/' + encodeURIComponent(id) + '.json').then(function (d) {
+      return ((d && d.streams) || []).filter(function (x) { return x.url; }).map(function (x) {
+        return { nome: x.title || x.name || 'Fonte', url: x.url };
+      });
+    });
+  }
   // ---------- ponto de entrada ----------
   function assistir(p) {
-    atual = { chave: chaveProgresso(p), titulo: p.titulo, original: p.original || '', ano: p.ano || '', tmdbId: p.tmdbId, serie: !!p.serie, temporada: p.temporada || null, episodio: p.episodio || null, capa: p.capa || '' };
+    atual = { chave: chaveProgresso(p), titulo: p.titulo, original: p.original || '', ano: p.ano || '', tmdbId: p.tmdbId, imdbId: p.imdbId || null, serie: !!p.serie, temporada: p.temporada || null, episodio: p.episodio || null, capa: p.capa || '' };
     var rotulo = p.serie ? (p.titulo + ' · T' + p.temporada + ' E' + p.episodio) : p.titulo;
     var s = abrirPlayer(rotulo);
     if (!fonte) {
@@ -1097,6 +1114,8 @@
     var buscaPromise;
     if (fonte.tipo === 'saimo') {
       buscaPromise = p.serie ? buscarEpisodioSaimo(fonte, p, alvos) : buscarFilmeSaimo(fonte, p, alvos);
+    } else if (fonte.tipo === 'addon') {
+      buscaPromise = buscarAddon(fonte, p);
     } else {
       buscaPromise = carregarCatalogo(fonte).then(function (itens) {
         if (s !== sessao) return;

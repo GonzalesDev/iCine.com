@@ -240,10 +240,8 @@ como trabalhamos e as decisões tomadas desde então.
   O repositório é **público** (GitHub Pages grátis): nunca colocar chave nenhuma no código. A chave antiga foi exposta e deve ser trocada.
 - Publicação atual: GitHub Pages (`https://gonzalesdev.github.io/iCine.com/`), cada push no `main` publica em 1–2 min (o Replit não é mais usado).
 
-## Player "Assistir Online" com fonte do usuário (22/12) — `player-novo.js`, carregado no fim do `index.html` (`?v=` = `VERSAO_APP`)
-- O iCine é só um **player**: **nenhuma lista, servidor, embed ou addon de vídeo pode ser embutido no código** (regra do usuário). O vídeo vem da fonte que a
-  própria pessoa conecta: **link M3U** ou **servidor Xtream**, configurada uma vez na **engrenagem ⚙️** ao lado do "Sair" (só aparece depois do login),
-  salva só no aparelho (`localStorage.icine_fontes_v1`). Não adicionar provedores de catálogos sem licença (ex.: "Saimo"); alternativas aceitáveis: JSON próprio, Jellyfin/Plex.
+## Player "Assistir Online" (22/12) — `player-novo.js`, carregado no fim do `index.html` (`?v=` = `VERSAO_APP`)
+- A fonte de vídeo é configurada uma vez na **engrenagem** ao lado do "Sair" (só aparece depois do login), salva só no aparelho (`localStorage.icine_fontes_v1`).
 - `btn-assistir-web` (em `abrirDetalhes`) chama `window.icinePlayer.assistir({ titulo, original, ano, tmdbId, serie, temporada, episodio })`; série usa o seletor
   de temporada/episódio já existente (`escolherEpisodio`). O player procura o título na fonte, escolhe a melhor versão (dublado/qualidade) e toca direto, em tela cheia,
   com legenda/áudio, transmitir (AirPlay/Remote Playback) e mensagens de erro claras (CORS, http em site https, senha, título não encontrado).

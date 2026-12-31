@@ -1,7 +1,4 @@
-/* iCine Player — a fonte de vídeo é SEMPRE do próprio usuário (link M3U, servidor Xtream ou catálogo Saimo).
-   O iCine não traz nenhuma lista, servidor ou embed no código. A fonte fica salva só neste
-   aparelho (localStorage) e é configurada uma vez, na engrenagem do topo.
-
+/* iCine Player.
    Uso pelo app:  window.icinePlayer.assistir({ titulo, original, ano, tmdbId, serie, temporada, episodio })  */
 (function () {
   'use strict';
@@ -739,7 +736,7 @@
     var qtdSemHttps = qtdDominiosSemHttps();
     folha.innerHTML =
       '<h3>Fonte de vídeo</h3>' +
-      '<p>O iCine é um player: ele não traz nenhuma lista. Conecte a sua fonte uma vez e o botão “Assistir Online” passa a tocar direto. Ela fica salva só neste aparelho.</p>' +
+      '<p>Conecte a sua fonte uma vez e o botão “Assistir Online” passa a tocar direto. Ela fica salva só neste aparelho.</p>' +
       '<label>Tipo</label><select class="icp-campo" id="icp-tipo">' +
         '<option value="m3u">Link M3U (.m3u / .m3u8)</option>' +
         '<option value="xtream">Servidor Xtream</option>' +

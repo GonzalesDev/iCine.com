@@ -397,3 +397,16 @@
  #modal-detalhes .hero-title{font-size:clamp(52px,6vw,92px) !important;line-height:.95 !important;letter-spacing:-2px;max-width:760px}
  #modal-detalhes .detalhe-cabecalho{max-width:760px}
 }
+@media (min-width:900px){
+ #modal-detalhes .btn-close-floating{position:fixed !important;top:22px !important;right:28px !important;left:auto !important;z-index:50 !important}
+ #modal-detalhes .btn-som-trailer{position:fixed !important;right:28px !important;top:82px !important;bottom:auto !important;z-index:50 !important}
+ #modal-detalhes .detalhe-body{max-width:1400px;margin-left:auto !important;margin-right:auto !important}
+ #modal-detalhes .hero-buttons{display:flex !important;gap:14px;max-width:760px}
+ #modal-detalhes .hero-buttons .btn-assistir{flex:1}
+ #modal-detalhes .acoes-detalhe{justify-content:flex-start !important;gap:28px;max-width:760px}
+ #modal-detalhes .detalhe-sinopse{max-width:860px;line-height:1.7}
+ #modal-detalhes .semelhantes-grade{display:flex !important;gap:16px;overflow-x:auto;padding-bottom:12px;scrollbar-width:thin}
+ #modal-detalhes .semelhantes-grade>*{flex:0 0 180px !important;width:180px !important}
+ #modal-detalhes .semelhantes-grade img{width:180px !important;aspect-ratio:2/3;object-fit:cover;border-radius:12px}
+ #modal-detalhes .elenco-fila{overflow-x:auto}
+}

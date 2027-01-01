@@ -418,3 +418,7 @@
  #modal-detalhes .semelhantes-grade,#modal-detalhes .elenco-fila{scrollbar-width:none !important}
  #modal-detalhes .semelhantes-grade::-webkit-scrollbar,#modal-detalhes .elenco-fila::-webkit-scrollbar{display:none !important}
 }
+@media (min-width:900px){
+ #modal-detalhes .video-background-wrapper iframe{width:100vw !important;height:56.25vw !important;min-width:146vh !important;min-height:82vh !important}
+ #modal-detalhes .hero-title{font-size:clamp(40px,4.2vw,68px) !important;max-width:900px !important}
+}

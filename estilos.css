@@ -410,3 +410,7 @@
  #modal-detalhes .semelhantes-grade img{width:180px !important;aspect-ratio:2/3;object-fit:cover;border-radius:12px}
  #modal-detalhes .elenco-fila{overflow-x:auto}
 }
+@media (min-width:900px){
+ #modal-detalhes .hero-buttons{flex-direction:row !important}
+ #modal-detalhes #btn-assistir-agora,#modal-detalhes #btn-assistir-web{width:auto !important;flex:1 1 0 !important;padding:16px 20px !important;margin-bottom:0 !important}
+}

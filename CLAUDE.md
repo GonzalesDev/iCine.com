@@ -241,7 +241,7 @@ como trabalhamos e as decisões tomadas desde então.
 - Publicação atual: GitHub Pages (`https://gonzalesdev.github.io/iCine.com/`), cada push no `main` publica em 1–2 min (o Replit não é mais usado).
 
 ## Player "Assistir Online" (22/12) — `player-novo.js`, carregado no fim do `index.html` (`?v=` = `VERSAO_APP`)
-- A fonte de vídeo é configurada uma vez na **engrenagem** ao lado do "Sair" (só aparece depois do login), salva só no aparelho (`localStorage.icine_fontes_v1`).
+- **(01/01/2027) Sem engrenagem e sem fontes pessoais:** a fonte de vídeo é FIXA e igual para todos: o manifest do catálogo do próprio dono do app (`FONTE_MANIFEST` em `player-novo.js`, formato addon/Stremio: `<base>/stream/movie|series/<imdb>[:T:E].json`, só streams com `url` direta). O usuário não configura mais nada; o IMDb vem do TMDB (`resolverImdb`). Decisão e responsabilidade do dono (declarou ser servidor dele).
 - `btn-assistir-web` (em `abrirDetalhes`) chama `window.icinePlayer.assistir({ titulo, original, ano, tmdbId, serie, temporada, episodio })`; série usa o seletor
   de temporada/episódio já existente (`escolherEpisodio`). O player procura o título na fonte, escolhe a melhor versão (dublado/qualidade) e toca direto, em tela cheia,
   com legenda/áudio, transmitir (AirPlay/Remote Playback) e mensagens de erro claras (CORS, http em site https, senha, título não encontrado).

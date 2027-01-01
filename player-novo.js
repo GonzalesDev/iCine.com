@@ -32,17 +32,11 @@
   var TTL_DOMINIO_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias antes de retestar automaticamente
   var HLS_URL = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js'; // biblioteca do player (não é fonte de vídeo)
 
-  // ---------- fonte salva ----------
-  function lerFonte() {
-    try {
-      var v = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-      if (Array.isArray(v)) v = v[0] || null; // formato antigo (lista): usa a primeira
-      return v && (v.url || v.servidor) ? v : null;
-    } catch (e) { return null; }
-  }
-  function gravarFonte(f) {
-    try { if (f) localStorage.setItem(LS_KEY, JSON.stringify(f)); else localStorage.removeItem(LS_KEY); } catch (e) {}
-  }
+  // ---------- fonte de vídeo (fixa, a mesma para todos) ----------
+  // Manifest do catálogo do iCine (servidor do próprio dono do app). Não há mais configuração pelo usuário.
+  var FONTE_MANIFEST = 'https://fenixflix.fenixhub.online/manifest.json';
+  try { localStorage.removeItem(LS_KEY); } catch (e) {} // apaga fontes pessoais salvas por versões antigas
+  function lerFonte() { return { tipo: 'addon', nome: 'iCine', url: FONTE_MANIFEST }; }
 
   // ---------- cache de domínios que falharam em https:// ----------
   function lerDominiosSemHttps() {
@@ -162,7 +156,7 @@
   function buscarJSON(url) {
     return fetch(url).then(function (r) {
       if (r.status === 401 || r.status === 403) throw erroFonte('A fonte recusou o acesso (erro ' + r.status + '). Confira usuário e senha.');
-      if (!r.ok) throw erroFonte('A fonte respondeu com erro ' + r.status + '. Confira o endereço.');
+      if (!r.ok) throw erroFonte('A fonte respondeu com erro ' + r.status + '.', r.status);
       return r.json();
     });
   }
@@ -663,22 +657,10 @@
   // ---------- visual ----------
   var css = document.createElement('style');
   css.textContent = [
-    '#icp-gear{width:38px;height:38px;flex:0 0 38px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e2e8f0;cursor:pointer}',
-    '#icp-gear svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
-    '#icp-gear:active{transform:scale(.92)}',
-    '#icp-cfg{position:fixed;inset:0;z-index:3950;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}',
-    '#icp-cfg.aberto{display:flex}',
-    '.icp-folha{background:#14141c;color:#f1f5f9;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box}',
-    '.icp-folha h3{margin:0 0 4px;font-size:1.1rem}',
-    '.icp-folha p,.icp-folha small{color:#94a3b8;font-size:.85rem;line-height:1.5}',
-    '.icp-folha label{display:block;font-size:.8rem;color:#94a3b8;margin-top:10px}',
-    '.icp-campo{width:100%;box-sizing:border-box;background:#0b0b12;border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:12px;margin-top:5px;font-size:16px}',
     '.icp-linha{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}',
     '.icp-b{flex:1;min-width:105px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;border:none;border-radius:11px;padding:12px;font-weight:700;font-size:.95rem;cursor:pointer;background:#272732;color:#fff}',
     '.icp-b.roxo{background:#8b5cf6}',
     '.icp-b.perigo{background:transparent;color:#f87171;border:1px solid rgba(248,113,113,.4)}',
-    '.icp-msg{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:.85rem;line-height:1.45}',
-    '.icp-msg.ok{background:rgba(16,185,129,.12);color:#6ee7b7}.icp-msg.erro{background:rgba(248,113,113,.12);color:#fca5a5}.icp-msg.info{background:rgba(255,255,255,.06);color:#cbd5e1}',
     '#icp-player{position:fixed;inset:0;z-index:3900;background:#000;display:none;flex-direction:column;color:#fff}',
     '#icp-player.aberto{display:flex}',
     '#icp-video{flex:1;min-height:0;width:100%;background:#000;outline:none}',
@@ -700,126 +682,6 @@
   ].join('\n');
   document.head.appendChild(css);
 
-  // ---------- engrenagem (só depois do login) ----------
-  var gear = document.createElement('button');
-  gear.id = 'icp-gear'; gear.type = 'button'; gear.title = 'Fonte de vídeo'; gear.setAttribute('aria-label', 'Fonte de vídeo'); gear.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>';
-  var btnPerfil = document.getElementById('btn-amigos'); // foto de perfil no cabeçalho
-  var btnSair = document.getElementById('btn-sair-acao');
-  if (btnPerfil && btnPerfil.parentNode) btnPerfil.parentNode.insertBefore(gear, btnPerfil.nextSibling);
-  else if (btnSair && btnSair.parentNode) btnSair.parentNode.insertBefore(gear, btnSair);
-  function logado() { var l = document.getElementById('tela-login'); return !l || getComputedStyle(l).display === 'none'; }
-  function atualizarGear() { gear.style.display = logado() ? 'flex' : 'none'; }
-  atualizarGear();
-  // Sem polling: observa a tela de login sumir/aparecer (style muda no login/logout).
-  var telaLoginEl = document.getElementById('tela-login');
-  if (telaLoginEl && window.MutationObserver) {
-    new MutationObserver(atualizarGear).observe(telaLoginEl, { attributes: true, attributeFilter: ['style', 'class'] });
-  }
-
-  // ---------- tela de configuração ----------
-  var cfg = document.createElement('div');
-  cfg.id = 'icp-cfg';
-  cfg.innerHTML = '<div class="icp-folha" id="icp-folha"></div>';
-  document.body.appendChild(cfg);
-  var folha = cfg.querySelector('#icp-folha');
-  cfg.addEventListener('click', function (e) { if (e.target === cfg) fecharCfg(); });
-  function fecharCfg() { cfg.classList.remove('aberto'); }
-
-  function abrirCfg() { cfg.classList.add('aberto'); telaCfg(); }
-  function nomeTipoFonte(t) {
-    if (t === 'm3u') return 'lista M3U';
-    if (t === 'xtream') return 'servidor Xtream';
-    return 'catálogo Saimo';
-  }
-  function telaCfg(msg) {
-    var f = fonte;
-    var qtdSemHttps = qtdDominiosSemHttps();
-    folha.innerHTML =
-      '<h3>Fonte de vídeo</h3>' +
-      '<p>Conecte a sua fonte uma vez e o botão “Assistir Online” passa a tocar direto. Ela fica salva só neste aparelho.</p>' +
-      '<label>Tipo</label><select class="icp-campo" id="icp-tipo">' +
-        '<option value="m3u">Link M3U (.m3u / .m3u8)</option>' +
-        '<option value="xtream">Servidor Xtream</option>' +
-         '<option value="saimo">Catálogo Saimo (filmes e séries)</option><option value="addon">Fonte JSON (manifest)</option>' +
-      '</select>' +
-      '<div id="icp-m3u"><label>Link da lista</label><input class="icp-campo" id="icp-url" placeholder="https://exemplo.com/lista.m3u" inputmode="url" autocapitalize="off" autocorrect="off"></div>' +
-      '<div id="icp-xt" style="display:none"><label>Endereço do servidor</label><input class="icp-campo" id="icp-srv" placeholder="https://servidor.exemplo.com:porta" inputmode="url" autocapitalize="off" autocorrect="off">' +
-      '<label>Usuário</label><input class="icp-campo" id="icp-usr" autocapitalize="off" autocorrect="off"><label>Senha</label><input class="icp-campo" id="icp-pwd" type="password"></div>' +
-      '<div id="icp-saimo" style="display:none"><label>Endereço da lista de filmes e séries</label><input class="icp-campo" id="icp-saimo-url" placeholder="https://seu-site/filmes/" inputmode="url" autocapitalize="off" autocorrect="off">' +
-      '<small style="display:block;margin-top:6px">Endereço da pasta que contém o arquivo indice.txt.</small></div>' +
-      (msg ? '<div class="icp-msg ' + msg.t + '">' + esc(msg.m) + '</div>' : (f ? '<div class="icp-msg info">Fonte atual: ' + nomeTipoFonte(f.tipo) + '.</div>' : '')) +
-      '<div class="icp-linha"><button class="icp-b roxo" id="icp-salvar">Salvar e testar</button><button class="icp-b" id="icp-fechar-cfg">Fechar</button></div>' +
-      (qtdSemHttps ? '<div class="icp-linha"><button class="icp-b" id="icp-limpar-http">Retestar domínios http (' + qtdSemHttps + ')</button></div>' : '') +
-      (f ? '<div class="icp-linha"><button class="icp-b perigo" id="icp-remover">Remover fonte</button></div>' : '');
-    var tipo = folha.querySelector('#icp-tipo');
-    function mostrar() {
-      folha.querySelector('#icp-m3u').style.display = tipo.value === 'm3u' ? '' : 'none';
-      folha.querySelector('#icp-xt').style.display = tipo.value === 'xtream' ? '' : 'none';
-      folha.querySelector('#icp-saimo').style.display = (tipo.value === 'saimo' || tipo.value === 'addon') ? '' : 'none';
-    }
-    if (f) {
-      tipo.value = f.tipo;
-      folha.querySelector('#icp-url').value = f.tipo === 'm3u' ? (f.url || '') : '';
-      folha.querySelector('#icp-saimo-url').value = (f.tipo === 'saimo' || f.tipo === 'addon') ? (f.url || '') : '';
-      folha.querySelector('#icp-srv').value = f.servidor || '';
-      folha.querySelector('#icp-usr').value = f.usuario || '';
-      folha.querySelector('#icp-pwd').value = f.senha || '';
-    }
-    mostrar(); tipo.onchange = mostrar;
-    folha.querySelector('#icp-fechar-cfg').onclick = fecharCfg;
-    var btnLimparHttp = folha.querySelector('#icp-limpar-http');
-    if (btnLimparHttp) btnLimparHttp.onclick = function () {
-      dominiosSemHttps = {};
-      gravarDominiosSemHttps(dominiosSemHttps);
-      telaCfg({ t: 'info', m: 'Lista de domínios sem https limpa. Eles serão testados novamente na próxima reprodução.' });
-    };
-    var rem = folha.querySelector('#icp-remover');
-    if (rem) rem.onclick = async function () {
-      const ok = window.confirmarAcao ? await window.confirmarAcao('Remover a fonte?', 'Ela sai deste aparelho. Você pode conectar de novo quando quiser.', 'Remover') : confirm('Remover a fonte deste aparelho?');
-      if (!ok) return;
-      fonte = null; catalogo = null; carregando = null; saimoCache = novoCacheSaimo('');
-      gravarFonte(null);
-      telaCfg({ t: 'info', m: 'Fonte removida.' });
-    };
-    folha.querySelector('#icp-salvar').onclick = function () {
-      var nova = { tipo: tipo.value };
-      if (nova.tipo === 'm3u') nova.url = folha.querySelector('#icp-url').value.trim();
-      else if (nova.tipo === 'saimo' || nova.tipo === 'addon') nova.url = folha.querySelector('#icp-saimo-url').value.trim();
-      else { nova.servidor = folha.querySelector('#icp-srv').value.trim().replace(/\/+$/, ''); nova.usuario = folha.querySelector('#icp-usr').value.trim(); nova.senha = folha.querySelector('#icp-pwd').value; }
-      var end = nova.url || nova.servidor;
-      if (!end || !/^https?:\/\//i.test(end)) { telaCfg({ t: 'erro', m: 'Digite o endereço completo, começando com https:// (ou http://).' }); return; }
-      if (nova.tipo === 'xtream' && (!nova.usuario || !nova.senha)) { telaCfg({ t: 'erro', m: 'Preencha usuário e senha do servidor.' }); return; }
-      if (nova.tipo === 'saimo') nova.url = normalizarBaseSaimo(nova.url);
-
-      var btn = folha.querySelector('#icp-salvar'); btn.disabled = true; btn.textContent = 'Testando…';
-      catalogo = null; carregando = null; saimoCache = novoCacheSaimo('');
-
-      if (nova.tipo === 'saimo') {
-        carregarIndiceSaimo(nova).then(function (idx) {
-          var filmes = idx.totalFilmes, series = idx.totalSeries;
-          if (!filmes && !series) { telaCfg({ t: 'erro', m: 'O indice.txt respondeu, mas não encontrei filmes nem séries listados nele.' }); return; }
-          fonte = nova; gravarFonte(nova);
-          telaCfg({ t: 'ok', m: 'Fonte conectada: ' + filmes.toLocaleString('pt-BR') + (filmes === 1 ? ' filme' : ' filmes') + ' e ' + series.toLocaleString('pt-BR') + (series === 1 ? ' série' : ' séries') + ' encontrados. Pronto — é só usar o “Assistir Online”.' });
-        }).catch(function (e) { telaCfg({ t: 'erro', m: e.message }); });
-        return;
-      }
-
-      if (nova.tipo === 'addon') {
-        buscarJSON(nova.url.replace(/\/+$/, '') + (nova.url.indexOf('manifest.json') > -1 ? '' : '/manifest.json')).then(function (m) {
-          fonte = nova; gravarFonte(nova);
-          telaCfg({ t: 'ok', m: 'Fonte conectada: ' + ((m && m.name) || 'manifest') + '. Pronto — é só usar o “Assistir Online”.' });
-        }).catch(function (e) { telaCfg({ t: 'erro', m: e.message }); });
-        return;
-      }
-      carregarCatalogo(nova).then(function (itens) {
-        var filmes = itens.filter(function (i) { return i.tipo === 'movie'; }).length;
-        var series = itens.filter(function (i) { return i.tipo === 'serie'; }).length + new Set(itens.filter(function (i) { return i.tipo === 'ep'; }).map(function (i) { return i.serieNorm; })).size;
-        if (!filmes && !series) { telaCfg({ t: 'erro', m: 'A fonte respondeu, mas não achei filmes nem séries nela (só canais ao vivo?).' }); return; }
-        fonte = nova; gravarFonte(nova); telaCfg({ t: 'ok', m: 'Fonte conectada: ' + filmes + (filmes === 1 ? ' filme' : ' filmes') + ' e ' + series + (series === 1 ? ' série' : ' séries') + ' encontrados. Pronto — é só usar o “Assistir Online”.' });
-      }).catch(function (e) { telaCfg({ t: 'erro', m: e.message }); });
-    };
-  }
-  gear.onclick = abrirCfg;
 
   // ---------- player em tela cheia ----------
   var pl = document.createElement('div');
@@ -853,7 +715,6 @@
     estado.className = 'erro'; estado.style.display = 'flex';
     estado.innerHTML = '<div class="tx">' + esc(texto) + '</div><div class="icp-linha" style="width:100%;max-width:380px">' + (acoes || '') + '<button class="icp-b" id="icp-e-fechar">Fechar</button></div>';
     estado.querySelector('#icp-e-fechar').onclick = fechar;
-    var c = estado.querySelector('#icp-e-cfg'); if (c) c.onclick = function () { fechar(); abrirCfg(); };
     var v = estado.querySelector('#icp-e-voltar'); if (v && extras && extras.voltar) v.onclick = extras.voltar;
     if (fila.length > 1) montarMenu();
     topo.classList.remove('oculto');
@@ -1086,11 +947,23 @@
     return sessao;
   }
 
+  // Descobre o código IMDb pelo TMDB quando quem chamou não mandou (ex.: "continuar assistindo").
+  function resolverImdb(p) {
+    if (p.imdbId || !p.tmdbId || typeof TMDB_KEY === 'undefined' || typeof URL_BASE === 'undefined') return Promise.resolve();
+    return fetch(URL_BASE + '/' + (p.serie ? 'tv' : 'movie') + '/' + encodeURIComponent(p.tmdbId) + '/external_ids?api_key=' + TMDB_KEY)
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.imdb_id) { p.imdbId = d.imdb_id; if (atual) atual.imdbId = d.imdb_id; } })
+      .catch(function () {});
+  }
+
   function buscarAddon(f, p) {
     if (!p.imdbId) return Promise.reject(erroFonte('Não encontrei o código IMDb deste título para consultar a fonte.'));
     var base = f.url.replace(/\/manifest\.json.*$/, '').replace(/\/+$/, '');
     var id = p.serie ? p.imdbId + ':' + p.temporada + ':' + p.episodio : p.imdbId;
-    return buscarJSON(base + '/stream/' + (p.serie ? 'series' : 'movie') + '/' + encodeURIComponent(id) + '.json').then(function (d) {
+    return buscarJSON(base + '/stream/' + (p.serie ? 'series' : 'movie') + '/' + encodeURIComponent(id).replace(/%3A/gi, ':') + '.json').catch(function (e) {
+      if (e && e.causa === 404) return { streams: [] }; // a fonte não tem este título
+      throw e;
+    }).then(function (d) {
       return ((d && d.streams) || []).filter(function (x) { return x.url; }).map(function (x) {
         return { nome: x.title || x.name || 'Fonte', url: x.url };
       });
@@ -1101,18 +974,13 @@
     atual = { chave: chaveProgresso(p), titulo: p.titulo, original: p.original || '', ano: p.ano || '', tmdbId: p.tmdbId, imdbId: p.imdbId || null, serie: !!p.serie, temporada: p.temporada || null, episodio: p.episodio || null, capa: p.capa || '' };
     var rotulo = p.serie ? (p.titulo + ' · T' + p.temporada + ' E' + p.episodio) : p.titulo;
     var s = abrirPlayer(rotulo);
-    if (!fonte) {
-      falha('Nenhuma fonte de vídeo configurada. Conecte a sua fonte uma vez (ícone ⚙️ no topo) e o “Assistir Online” passa a tocar direto.',
-        '<button class="icp-b roxo" id="icp-e-cfg">Configurar agora</button>');
-      return;
-    }
     status('Procurando “' + p.titulo + '” na sua fonte…', true);
     var alvos = [normalizar(p.titulo), normalizar(p.original)].filter(function (x, i, a) { return x && a.indexOf(x) === i; });
     var buscaPromise;
     if (fonte.tipo === 'saimo') {
       buscaPromise = p.serie ? buscarEpisodioSaimo(fonte, p, alvos) : buscarFilmeSaimo(fonte, p, alvos);
     } else if (fonte.tipo === 'addon') {
-      buscaPromise = buscarAddon(fonte, p);
+      buscaPromise = resolverImdb(p).then(function () { return buscarAddon(fonte, p); });
     } else {
       buscaPromise = carregarCatalogo(fonte).then(function (itens) {
         if (s !== sessao) return;
@@ -1124,7 +992,7 @@
       if (s !== sessao || lista === undefined) return;
       if (!lista.length) {
         falha('Não encontrei “' + p.titulo + '”' + (p.serie ? ' (T' + p.temporada + ' E' + p.episodio + ')' : '') + ' na sua fonte. Confira se ela tem esse título.',
-          '<button class="icp-b" id="icp-e-cfg">Ver minha fonte</button>');
+          '');
         return;
       }
       fila = priorizarPorHttps(lista);
@@ -1133,7 +1001,7 @@
       tocar(fila, 0, s, tempoInicial || 0, false, false);
     }).catch(function (e) {
       if (s !== sessao) return;
-      falha(e && e.amigavel ? e.message : explicarFalha(e, fonte.url || fonte.servidor), '<button class="icp-b" id="icp-e-cfg">Ver minha fonte</button>');
+      falha(e && e.amigavel ? e.message : explicarFalha(e, fonte.url || fonte.servidor), '');
     });
   }
 
@@ -1141,7 +1009,6 @@
     assistir: assistir,
     progresso: function () { return Object.values(lerProgresso()).sort(function (a, b) { return (b.quando || 0) - (a.quando || 0); }); },
     removerProgresso: function (chave) { var m = lerProgresso(); delete m[chave]; gravarProgresso(m); },
-    configurar: abrirCfg,
     _normalizar: normalizar,
     _parseM3U: parseM3U,
     _parseIndiceSaimo: parseIndiceSaimo

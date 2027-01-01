@@ -388,3 +388,4 @@
  html.novo .movie-card-overlay{position:absolute !important;inset:0 !important;left:0 !important;right:0 !important;top:0 !important;bottom:0 !important;max-width:none !important;margin:0 !important;border-radius:12px !important;padding:14px !important;transform:none !important;transition:opacity .15s ease !important}
  html.novo .movie-card-overlay .sheet-topo{display:none !important}
 }
+@media (min-width:900px){html.novo .movie-card.aberto::before{display:none !important}}

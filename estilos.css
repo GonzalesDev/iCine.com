@@ -366,3 +366,12 @@
  .playlist-slider>*{flex:0 0 calc((100% - 80px)/5.75) !important;width:calc((100% - 80px)/5.75) !important;min-width:0 !important;scroll-snap-align:start}
  .movies-slider.arrastando,.playlist-slider.arrastando{cursor:grabbing;scroll-snap-type:none;user-select:none}
 }
+
+/* Desktop: modal de detalhes contido na tela */
+@media (min-width:1100px){
+ #modal-detalhes{align-items:center !important;padding:24px !important;box-sizing:border-box}
+ #modal-detalhes .immersive-modal{max-width:760px !important;height:auto !important;max-height:calc(100vh - 48px) !important;border-radius:24px !important;overflow-y:auto !important}
+ #modal-detalhes .detalhe-hero{aspect-ratio:21/9 !important;overflow:hidden !important}
+ #btn-fechar-detalhes{position:sticky !important;top:14px;float:right;margin:14px 14px 0 0;z-index:20}
+ body:has(#modal-detalhes[style*="flex"]) #btn-chat-fab{display:none !important}
+}

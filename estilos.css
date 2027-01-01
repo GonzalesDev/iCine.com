@@ -357,3 +357,12 @@
 @media (min-width:1100px){.movies-slider,.playlist-slider{grid-template-columns:repeat(6,1fr) !important}}
 
 @media (min-width:1100px){.playlist-slider{display:grid !important;overflow:visible !important}.playlist-slider>*{width:auto !important;flex:none !important;min-width:0 !important}}
+
+/* Desktop: Listas e Playlists em carrossel horizontal arrastável (igual celular) */
+@media (min-width:1100px){
+ .movies-slider,.playlist-slider{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;overflow-y:hidden !important;grid-template-columns:none !important;gap:16px !important;padding-bottom:12px;scrollbar-width:none;cursor:grab;scroll-snap-type:x proximity}
+ .movies-slider::-webkit-scrollbar,.playlist-slider::-webkit-scrollbar{display:none}
+ .movies-slider>*{flex:0 0 calc((100% - 80px)/5.75) !important;width:calc((100% - 80px)/5.75) !important;min-width:0 !important;scroll-snap-align:start}
+ .playlist-slider>*{flex:0 0 calc((100% - 80px)/5.75) !important;width:calc((100% - 80px)/5.75) !important;min-width:0 !important;scroll-snap-align:start}
+ .movies-slider.arrastando,.playlist-slider.arrastando{cursor:grabbing;scroll-snap-type:none;user-select:none}
+}

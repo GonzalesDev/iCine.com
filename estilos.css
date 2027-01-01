@@ -414,3 +414,7 @@
  #modal-detalhes .hero-buttons{flex-direction:row !important}
  #modal-detalhes #btn-assistir-agora,#modal-detalhes #btn-assistir-web{width:auto !important;flex:1 1 0 !important;padding:16px 20px !important;margin-bottom:0 !important}
 }
+@media (min-width:900px){
+ #modal-detalhes .semelhantes-grade,#modal-detalhes .elenco-fila{scrollbar-width:none !important}
+ #modal-detalhes .semelhantes-grade::-webkit-scrollbar,#modal-detalhes .elenco-fila::-webkit-scrollbar{display:none !important}
+}

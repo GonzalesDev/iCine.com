@@ -212,8 +212,14 @@
     try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
     document.body.style.overflow = '';
   }
-  pl.querySelector('#icp-voltar').onclick = fechar;
-  window.addEventListener('popstate', function () { if (pl.classList.contains('aberto')) fechar(); });
+  var historicoPlayer = false;
+  pl.querySelector('#icp-voltar').onclick = function () {
+    if (historicoPlayer) { historicoPlayer = false; fechar(); history.back(); }
+    else fechar();
+  };
+  window.addEventListener('popstate', function () {
+    if (pl.classList.contains('aberto')) { historicoPlayer = false; fechar(); }
+  });
 
   pl.querySelector('#icp-tela').onclick = function () {
     if (video.webkitEnterFullscreen && !pl.requestFullscreen) { video.webkitEnterFullscreen(); return; } // iPhone
@@ -419,6 +425,7 @@
   function abrirPlayer(titulo) {
     sessao++; tentativaId++; fila = []; idxUltimoOk = -1; tempoUltimoOk = 0;
     pl.querySelector('#icp-titulo').textContent = titulo;
+    if (!pl.classList.contains('aberto')) { history.pushState({ icinePlayer: true }, '', '#player'); historicoPlayer = true; }
     pl.classList.add('aberto');
     document.body.style.overflow = 'hidden';
     limparVideo();

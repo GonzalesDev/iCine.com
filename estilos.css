@@ -377,3 +377,9 @@
 }
 @media (min-width:1100px){#btn-fechar-detalhes{position:fixed !important;top:38px !important;right:calc(50% - 366px) !important;margin:0 !important;float:none !important}}
 @media (min-width:900px){#btn-fechar-detalhes{position:fixed !important;top:38px !important;right:max(24px,calc(50% - 366px)) !important;margin:0 !important;float:none !important;z-index:2900}}
+@media (min-width:900px){
+ #modal-detalhes{align-items:center !important;padding:16px !important;box-sizing:border-box}
+ #modal-detalhes .immersive-modal{max-width:760px !important;height:auto !important;max-height:calc(100vh - 32px) !important;border-radius:24px !important;overflow-y:auto !important}
+ #modal-detalhes .detalhe-hero{aspect-ratio:auto !important;height:min(340px,38vh) !important;overflow:hidden !important}
+ body:has(#modal-detalhes[style*="flex"]) #btn-chat-fab{display:none !important}
+}

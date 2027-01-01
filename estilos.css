@@ -389,3 +389,11 @@
  html.novo .movie-card-overlay .sheet-topo{display:none !important}
 }
 @media (min-width:900px){html.novo .movie-card.aberto::before{display:none !important}}
+@media (min-width:900px){
+ #modal-detalhes{padding:0 !important}
+ #modal-detalhes .immersive-modal{width:100vw !important;max-width:none !important;height:100vh !important;max-height:100vh !important;border-radius:0 !important}
+ #modal-detalhes .detalhe-hero{height:82vh !important;aspect-ratio:auto !important}
+ #modal-detalhes .detalhe-body{padding:0 4vw 60px !important;margin-top:-24vh !important;position:relative;z-index:3}
+ #modal-detalhes .hero-title{font-size:clamp(52px,6vw,92px) !important;line-height:.95 !important;letter-spacing:-2px;max-width:760px}
+ #modal-detalhes .detalhe-cabecalho{max-width:760px}
+}

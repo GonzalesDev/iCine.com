@@ -376,3 +376,4 @@
  body:has(#modal-detalhes[style*="flex"]) #btn-chat-fab{display:none !important}
 }
 @media (min-width:1100px){#btn-fechar-detalhes{position:fixed !important;top:38px !important;right:calc(50% - 366px) !important;margin:0 !important;float:none !important}}
+@media (min-width:900px){#btn-fechar-detalhes{position:fixed !important;top:38px !important;right:max(24px,calc(50% - 366px)) !important;margin:0 !important;float:none !important;z-index:2900}}

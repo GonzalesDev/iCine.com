@@ -651,3 +651,12 @@
  #pf-tela .pf-top5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
  #pf-tela .pf-top5 .pf-capa{width:auto !important;height:118px !important;min-width:0}
 }
+@media (min-width:700px){
+ #pf-tela .pf-nome,#pf-tela .pf-arroba,#pf-tela .pf-bio{position:static !important;transform:none !important}
+ #pf-tela .pf-barra{top:-44px;left:0;right:0}
+ #pf-tela .pf-cols{padding-top:64px}
+ #pf-tela .pf-top5-bloco{display:inline-block !important;width:calc(50% - 10px) !important;vertical-align:top}
+ #pf-tela .pf-top5 .pf-capa{height:104px !important}
+ #pf-tela .pf-fav{justify-content:flex-start}
+ #pf-tela .pf-fav span:last-child{margin-left:0}
+}

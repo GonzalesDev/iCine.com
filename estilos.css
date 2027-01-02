@@ -602,3 +602,19 @@
  #pf-tela .pf-fav-foto{width:34px !important;height:34px !important}
  #pf-tela .pf-top5 .pf-capa{height:150px !important}
 }
+@media (min-width:700px){
+ #pf-tela .pf-topo{display:grid;grid-template-columns:104px 1fr;gap:12px;height:104px;position:relative}
+ #pf-tela .pf-banner{grid-column:2;height:104px !important;border-radius:16px}
+ #pf-tela .pf-barra{position:absolute;inset:0;z-index:6;pointer-events:none}
+ #pf-tela .pf-barra button{pointer-events:auto}
+ #pf-tela .pf-cabeca{grid-column:2;grid-row:1;margin:0 !important;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;min-height:0}
+ #pf-tela .pf-anel{position:absolute;left:0;top:0;width:104px !important;height:104px !important}
+ #pf-tela .pf-nome{font-size:21px;white-space:nowrap}
+ #pf-tela .pf-arroba{font-size:12px;white-space:nowrap}
+ #pf-tela .pf-bio{font-size:13px;text-align:left;margin:4px 0 0}
+ #pf-tela .pf-numeros{position:absolute;left:0;right:0;top:118px}
+ #pf-tela .pf-col-esq{padding-top:54px}
+ #pf-tela .pf-fav{display:flex !important;flex-direction:row;align-items:center;gap:8px}
+ #pf-tela .pf-fav b{font-size:12px;white-space:nowrap}
+ #pf-tela .pf-fav span:last-child{font-size:11px}
+}

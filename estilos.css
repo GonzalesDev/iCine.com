@@ -447,3 +447,7 @@
  #modal-detalhes #btn-assistir-web{background:linear-gradient(135deg,#f43f5e,#be123c) !important;color:#fff !important;box-shadow:0 6px 20px rgba(244,63,94,.4) !important}
  #modal-detalhes #btn-assistir-agora{background:linear-gradient(135deg,#8b5cf6,#6d28d9) !important;color:#fff !important;box-shadow:0 6px 20px rgba(139,92,246,.4) !important}
 }
+@media (min-width:900px){
+ .explorar-nav{width:auto !important;max-width:1400px !important;margin-left:auto !important;margin-right:auto !important;padding-left:54px !important;padding-right:54px !important;background:transparent !important}
+ #aba-explorar{background:transparent !important}
+}

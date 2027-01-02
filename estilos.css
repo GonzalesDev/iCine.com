@@ -590,3 +590,15 @@
  #pf-tela .pf-col-esq>*{grid-column:1/-1}
  #pf-tela .pf-col-esq>.pf-top5-bloco{grid-column:auto !important}
 }
+@media (min-width:700px){
+ #pf-tela .pf-banner{height:104px !important}
+ #pf-tela .pf-cabeca{margin-top:-104px;margin-left:116px;min-height:104px;align-content:center}
+ #pf-tela .pf-anel{position:absolute;left:-116px;top:0;width:104px !important;height:104px !important;border-radius:16px}
+ #pf-tela .pf-foto{width:104px !important;height:104px !important;border-radius:16px}
+ #pf-tela .pf-numeros{margin-top:10px}
+ #pf-tela .trofeus-linha .trofeu{flex:0 0 82px !important;padding:7px 6px !important}
+ #pf-tela .pf-favs{display:flex;gap:8px}
+ #pf-tela .pf-fav{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px !important;text-align:left}
+ #pf-tela .pf-fav-foto{width:34px !important;height:34px !important}
+ #pf-tela .pf-top5 .pf-capa{height:150px !important}
+}

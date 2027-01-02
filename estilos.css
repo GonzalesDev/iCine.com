@@ -706,3 +706,19 @@
  #pf-tela .pf-col-esq .pf-top5{display:grid !important;grid-template-columns:repeat(5,1fr);gap:12px !important;padding:0 6px}
  #pf-tela .pf-col-esq .pf-top5 .pf-capa{width:100% !important}
 }
+@media (min-width:700px){
+ #pf-tela .pf-banner{height:150px !important}
+ #pf-tela .pf-anel{width:150px !important;height:150px !important;left:-162px}
+ #pf-tela .pf-topo{grid-template-columns:150px 1fr;min-height:150px}
+ #pf-tela .pf-numeros{margin-top:10px}
+ /* trofeus minimizados */
+ #pf-tela .trofeus-linha{display:flex;gap:8px;flex-wrap:wrap;overflow:visible}
+ #pf-tela .trofeu{width:auto !important;min-width:0;padding:8px 12px !important;display:flex;align-items:center;gap:8px}
+ #pf-tela .trofeu .trofeu-nivel,#pf-tela .trofeu .trofeu-barra,#pf-tela .trofeu .trofeu-progresso{display:none}
+ #pf-tela .trofeu:hover .trofeu-nivel,#pf-tela .trofeu:hover .trofeu-barra,#pf-tela .trofeu:hover .trofeu-progresso{display:block}
+ #pf-tela .trofeu:hover{flex-direction:column;width:120px !important}
+ /* catalogo 6 colunas x 4 fileiras, scroll interno invisivel */
+ #pf-tela .pf-col-dir .pf-grade{display:grid !important;grid-template-columns:repeat(6,1fr) !important;gap:12px;max-height:calc(4*172px + 3*12px);overflow-y:auto;scrollbar-width:none;padding-right:2px}
+ #pf-tela .pf-col-dir .pf-grade::-webkit-scrollbar{display:none}
+ #pf-tela .pf-col-dir .pf-grade>*{height:172px}
+}

@@ -674,3 +674,8 @@
  #pf-tela .pf-barra{display:none}
  #pf-tela .pf-numeros{margin-top:16px}
 }
+@media (min-width:700px){
+ #pf-tela .pf-barra{display:flex !important;position:absolute;top:8px;left:auto;right:8px;z-index:7}
+ #pf-tela .pf-barra-esq{display:none}
+ #pf-tela .pf-top5{gap:8px}
+}

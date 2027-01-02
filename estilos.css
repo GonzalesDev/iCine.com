@@ -722,3 +722,17 @@
  #pf-tela .pf-col-dir .pf-grade::-webkit-scrollbar{display:none}
  #pf-tela .pf-col-dir .pf-grade>*{height:172px}
 }
+@media (min-width:700px){
+ #pf-tela .trofeu span,#pf-tela .trofeu small,#pf-tela .trofeu-barra{display:none !important}
+ #pf-tela .trofeu:hover span,#pf-tela .trofeu:hover small{display:block !important}
+ #pf-tela .trofeu:hover .trofeu-barra{display:block !important;width:100%}
+ #pf-tela .trofeu-medalha{flex:0 0 30px;width:30px !important;height:30px !important;border-radius:50%}
+ #pf-tela{overflow:hidden}
+}
+@media (min-width:700px){
+ #pf-tela .trofeu span,#pf-tela .trofeu small,#pf-tela .trofeu-barra{display:none !important}
+ #pf-tela .trofeu:hover span,#pf-tela .trofeu:hover small{display:block !important}
+ #pf-tela .trofeu:hover .trofeu-barra{display:block !important;width:100%}
+ #pf-tela .trofeu-medalha{flex:0 0 30px;width:30px !important;height:30px !important;border-radius:50%}
+ #pf-tela{overflow:hidden}
+}

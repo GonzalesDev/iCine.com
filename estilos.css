@@ -563,3 +563,7 @@
  #pf-tela .pf-fav b{font-size:12px !important}
  #pf-tela .pf-top5 .pf-capa{height:72px !important}
 }
+@media (min-width:700px){
+ #pf-tela .pf-cols{grid-template-columns:1fr 1fr !important}
+ #pf-tela .pf-grade{grid-template-columns:repeat(6,1fr) !important}
+}

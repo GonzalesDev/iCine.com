@@ -496,3 +496,9 @@
  #pf-tela .pf-col-esq{min-width:0}
  #pf-tela .pf-col-dir{min-width:0}
 }
+@media (min-width:900px){
+ #pf-tela{max-width:none !important;width:100% !important}
+ #pf-tela .pf-cols{display:grid !important;grid-template-columns:1fr 3fr !important;gap:36px;padding:0 40px}
+ #pf-tela .pf-grade{display:grid !important;grid-template-columns:repeat(8,1fr) !important;gap:14px}
+ #pf-tela .pf-grade>*{height:19vh !important}
+}

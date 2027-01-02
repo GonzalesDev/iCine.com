@@ -702,3 +702,7 @@
  #pf-tela .pf-col-esq .pf-fav span:last-child{grid-column:2}
  #pf-tela .pf-col-esq .pf-top5{gap:12px !important}
 }
+@media (min-width:700px){
+ #pf-tela .pf-col-esq .pf-top5{display:grid !important;grid-template-columns:repeat(5,1fr);gap:12px !important;padding:0 6px}
+ #pf-tela .pf-col-esq .pf-top5 .pf-capa{width:100% !important}
+}

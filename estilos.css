@@ -618,3 +618,14 @@
  #pf-tela .pf-fav b{font-size:12px;white-space:nowrap}
  #pf-tela .pf-fav span:last-child{font-size:11px}
 }
+@media (min-width:700px){
+ #pf-tela .pf-topo{grid-template-columns:104px 1fr}
+ #pf-tela .pf-cabeca{padding-left:14px}
+ #pf-tela .pf-numeros{position:static !important;margin-top:12px}
+ #pf-tela .pf-col-esq{padding-top:0}
+ #pf-tela .pf-fav-foto{flex:0 0 34px;aspect-ratio:1;overflow:hidden}
+ #pf-tela .pf-fav-foto img{width:100%;height:100%;object-fit:cover}
+ #pf-tela .pf-top5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+ #pf-tela .pf-top5 .pf-capa{width:auto !important;height:132px !important}
+ #pf-tela .pf-cols{padding:20px 54px}
+}

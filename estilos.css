@@ -585,3 +585,8 @@
  #pf-tela .pf-top5{grid-template-columns:repeat(5,1fr)}
  #pf-tela .pf-top5 .pf-capa{width:auto;height:88px !important}
 }
+@media (min-width:700px){
+ #pf-tela .pf-col-esq{display:grid !important;grid-template-columns:1fr 1fr !important;column-gap:24px}
+ #pf-tela .pf-col-esq>*{grid-column:1/-1}
+ #pf-tela .pf-col-esq>.pf-top5-bloco{grid-column:auto !important}
+}

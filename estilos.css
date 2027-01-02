@@ -687,3 +687,10 @@
  #pf-tela .pf-top5{gap:10px}
  #pf-tela .pf-top5-bloco{padding:0 4px}
 }
+@media (min-width:700px){
+ #pf-tela .pf-favs{display:flex !important;gap:10px !important}
+ #pf-tela .pf-fav{flex:0 0 auto !important;width:auto !important;max-width:240px}
+ #pf-tela .pf-fav b{display:block !important}
+ #pf-tela .pf-fav span:last-child{display:block !important;margin:0 !important;text-align:left}
+ #pf-tela .pf-top5{gap:12px !important}
+}

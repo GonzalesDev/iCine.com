@@ -554,3 +554,12 @@
  #pf-tela .pf-top5>*{height:74px !important}
  #pf-tela .pf-bloco{margin-top:12px !important}
 }
+@media (min-width:700px){
+ #pf-tela .trofeus-linha .trofeu{flex:0 0 102px !important;padding:8px 6px !important}
+ #pf-tela .trofeu-medalha,#pf-tela .trofeu-foto{width:30px !important;height:30px !important;font-size:15px !important}
+ #pf-tela .trofeu b{font-size:11px !important}
+ #pf-tela .pf-fav{padding:8px 4px !important}
+ #pf-tela .pf-fav-foto{width:44px !important;height:44px !important}
+ #pf-tela .pf-fav b{font-size:12px !important}
+ #pf-tela .pf-top5 .pf-capa{height:72px !important}
+}

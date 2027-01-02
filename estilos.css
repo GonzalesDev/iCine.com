@@ -511,3 +511,10 @@
  #pf-tela .pf-grade>*{aspect-ratio:2/3;height:auto !important}
  #pf-tela .pf-grade>* img{width:100%;height:100%;object-fit:cover}
 }
+@media (min-width:900px){
+ #pf-tela{display:block !important;padding:0}
+ #pf-tela .pf-cols{display:grid !important;grid-template-columns:1fr 3fr !important;gap:36px;padding:24px 40px;align-items:start}
+ #pf-tela .pf-banner{height:170px;border-radius:18px}
+ #pf-tela .pf-cabeca{width:auto;max-width:none;padding:0}
+ #pf-tela .pf-col-dir{padding-top:8px}
+}

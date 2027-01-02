@@ -466,3 +466,8 @@
 @media (min-width:1100px){
  #modal-detalhes .hero-title{min-height:2em;display:flex;align-items:flex-end}
 }
+@media (min-width:1100px){
+ #modal-detalhes .detalhe-hero{height:62vh !important}
+ #modal-detalhes .detalhe-body{margin-top:-18vh !important}
+ #modal-detalhes .hero-title{min-height:0 !important}
+}

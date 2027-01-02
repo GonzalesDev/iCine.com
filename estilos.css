@@ -679,3 +679,11 @@
  #pf-tela .pf-barra-esq{display:none}
  #pf-tela .pf-top5{gap:8px}
 }
+@media (min-width:700px){
+ #pf-tela .pf-favs{display:flex !important;gap:10px}
+ #pf-tela .pf-fav{flex:0 0 auto;width:auto}
+ #pf-tela .pf-fav b{display:block}
+ #pf-tela .pf-fav span:last-child{display:block;font-size:11px;color:#a1a1aa}
+ #pf-tela .pf-top5{gap:10px}
+ #pf-tela .pf-top5-bloco{padding:0 4px}
+}

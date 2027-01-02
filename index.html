@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
-    <link rel="stylesheet" href="estilos.css?v=2027-01-01.33">
+    <link rel="stylesheet" href="estilos.css?v=2027-01-01.34">
 </head>
 <body>
 
@@ -745,7 +745,7 @@
         // Atualização automática: cada publicação muda VERSAO_APP aqui e em version.json (mesmo valor).
         // O app confere version.json (sem cache) ao abrir, ao voltar para o app e a cada 5 min;
         // se for diferente, recarrega numa URL nova (?v=...) que fura o cache do app instalado.
-        const VERSAO_APP = '2027-01-01.33';
+        const VERSAO_APP = '2027-01-01.34';
         // Player e catálogo de avatares carregam depois do login, sem travar a primeira tela.
         let _playerPromise = null;
         function carregarScript(src) {
@@ -753,11 +753,11 @@
         }
         function carregarPlayer() {
             if (window.icinePlayer) return Promise.resolve(window.icinePlayer);
-            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2027-01-01.33').then(() => window.icinePlayer);
+            if (!_playerPromise) _playerPromise = carregarScript('player-novo.js?v=2027-01-01.34').then(() => window.icinePlayer);
             return _playerPromise;
         }
         function carregarPlayerEAtalhos() {
-            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2027-01-01.33').catch(() => {}); };
+            const ir = () => { carregarPlayer().catch(() => {}); if (typeof AVATARES_PRONTOS === 'undefined') carregarScript('avatares.js?v=2027-01-01.34').catch(() => {}); };
             if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2000 }); else setTimeout(ir, 600);
         }
         (function atualizarSozinho() {
@@ -942,7 +942,7 @@
             fileira.dataset.pronta = '1';
             const aplicarPrints = () => { if (!window.LANDING_PRINTS) return; const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.src = window.LANDING_PRINTS[e.target.dataset.print] || ''; obs.unobserve(e.target); } }), { rootMargin: '600px' }); document.querySelectorAll('img[data-print]').forEach(img => obs.observe(img)); };
             if (window.LANDING_PRINTS) aplicarPrints();
-            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2027-01-01.33'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
+            else { const sc = document.createElement('script'); sc.src = 'landing-prints.js?v=2027-01-01.34'; sc.onload = aplicarPrints; document.head.appendChild(sc); }
             try {
                 const rp = await fetch(`${URL_BASE}/movie/popular?api_key=${TMDB_KEY}&language=pt-BR&page=1`);
                 const populares = (await rp.json()).results.filter(f => f.poster_path);
@@ -1462,7 +1462,7 @@
         const _hoje = new Date().toISOString().slice(0,10);
         const PRATELEIRAS_FILMES = [
             { titulo: 'Em cartaz nos cinemas', params: 'sort_by=popularity.desc&vote_count.gte=10&primary_release_date.gte=' + new Date(Date.now()-45*864e5).toISOString().slice(0,10) + '&primary_release_date.lte=' + _hoje + '&with_release_type=2|3' },
-            { titulo: 'Próximos lançamentos', params: 'sort_by=popularity.desc&primary_release_date.gte=' + _hoje },
+            { titulo: 'Próximos lançamentos', estreia: true, params: 'sort_by=primary_release_date.asc&primary_release_date.gte=' + _hoje },
             { titulo: 'Lançamentos', params: 'sort_by=popularity.desc&vote_count.gte=30&primary_release_date.gte=' + _data90 + '&primary_release_date.lte=' + _hoje },
             { titulo: 'Em alta', params: 'sort_by=popularity.desc&vote_count.gte=100&primary_release_date.lte=' + _data90 },
             { titulo: 'Vencedores do Oscar de Melhor Filme', lista: 28 },
@@ -1551,7 +1551,7 @@
                         ? { id: `tv:${f.id}`, tmdbId: f.id, tipo: 'serie', titulo: f.name, ano: f.first_air_date ? f.first_air_date.split('-')[0] : 'N/A', notaTmdb: f.vote_average ? f.vote_average.toFixed(1) : '0.0', capa: `${IMG_BASE}${f.poster_path}`, sinopse: f.overview || 'Sem sinopse.' }
                         : { id: f.id, titulo: f.title, ano: f.release_date ? f.release_date.split('-')[0] : 'N/A', notaTmdb: f.vote_average ? f.vote_average.toFixed(1) : '0.0', capa: `${IMG_BASE}${f.poster_path}`, sinopse: f.overview || 'Sem sinopse.' };
                     bancoDeFilmesLocal.set(limpo.id, limpo);
-                    return `<div class="prateleira-card"><div class="movie-card direto" data-id="${limpo.id}"><img src="${escaparHTML(limpo.capa)}" alt="${escaparHTML(limpo.titulo)}" loading="lazy" decoding="async"></div><div class="prateleira-titulo">${escaparHTML(limpo.titulo)}</div><div class="prateleira-meta">⭐ ${fmtNota(limpo.notaTmdb)} · ${limpo.ano}</div></div>`;
+                    const estreiaTxt = prat.estreia && f.release_date ? f.release_date.split('-').reverse().join('/') : null; return `<div class="prateleira-card"><div class="movie-card direto" data-id="${limpo.id}"><img src="${escaparHTML(limpo.capa)}" alt="${escaparHTML(limpo.titulo)}" loading="lazy" decoding="async"></div><div class="prateleira-titulo">${escaparHTML(limpo.titulo)}</div><div class="prateleira-meta">${estreiaTxt ? 'Estreia em ' + estreiaTxt : '⭐ ' + fmtNota(limpo.notaTmdb) + ' · ' + limpo.ano}</div></div>`;
                 }).join('');
             } catch (e) { row.innerHTML = '<p class="empty-msg" style="padding-left:0;">Não carregou. Role e volte.</p>'; }
         }
@@ -5373,7 +5373,7 @@ async function abrirDetalhes(id) {
             } else if (onb.etapa===3) {
                 el.innerHTML = '<h1>Escolha seu avatar</h1><div class="onb-avatares" id="onb-avatares">Carregando...</div>';
                 btn.textContent='Continuar'; btn.disabled = !onb.avatar;
-                carregarScript('avatares.js?v=2027-01-01.33').then(()=>{
+                carregarScript('avatares.js?v=2027-01-01.34').then(()=>{
                     const box=document.getElementById('onb-avatares'); if(!box) return;
                     box.innerHTML = (typeof AVATARES_PRONTOS!=='undefined'?AVATARES_PRONTOS:[]).map((a,i)=>`<button type="button" data-av="${i}" class="${onb.avatar===a.arquivo?'sel':''}"><img src="${a.arquivo}" alt="${escaparHTML(a.nome||'')}" loading="lazy"></button>`).join('');
                     box.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ onb.avatar=AVATARES_PRONTOS[+b.dataset.av].arquivo; renderOnb(); });

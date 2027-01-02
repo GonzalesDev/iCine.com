@@ -502,3 +502,12 @@
  #pf-tela .pf-grade{display:grid !important;grid-template-columns:repeat(8,1fr) !important;gap:14px}
  #pf-tela .pf-grade>*{height:19vh !important}
 }
+@media (min-width:900px){
+ #pf-tela{display:grid !important;grid-template-columns:1fr 3fr;grid-template-rows:auto auto 1fr;column-gap:36px;padding:0 40px;box-sizing:border-box}
+ #pf-tela>.pf-banner{grid-column:1;grid-row:1;height:170px;border-radius:18px}
+ #pf-tela>.pf-barra{grid-column:1;grid-row:1;z-index:5}
+ #pf-tela>.pf-cabeca{grid-column:1;grid-row:2;width:auto;max-width:none;padding:0}
+ #pf-tela>.pf-cols{grid-column:1/-1;grid-row:3;display:grid !important;grid-template-columns:1fr 3fr !important;gap:36px;padding:0}
+ #pf-tela .pf-grade>*{aspect-ratio:2/3;height:auto !important}
+ #pf-tela .pf-grade>* img{width:100%;height:100%;object-fit:cover}
+}

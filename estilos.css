@@ -456,3 +456,6 @@
  #modal-detalhes .acoes-detalhe{border-bottom:none !important}
 }
 @media (min-width:1100px){#modal-detalhes .hero-buttons{margin-top:170px}}
+@media (min-width:900px){
+ .explorar-nav{position:static !important;width:100% !important;max-width:none !important;margin:0 !important;padding:14px 54px !important;background:transparent !important;backdrop-filter:none !important;border-bottom:none !important;box-sizing:border-box}
+}

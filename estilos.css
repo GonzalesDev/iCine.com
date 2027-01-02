@@ -736,3 +736,4 @@
  #pf-tela .trofeu-medalha{flex:0 0 30px;width:30px !important;height:30px !important;border-radius:50%}
  #pf-tela{overflow:hidden}
 }
+@media (max-width:699px){#btn-topo{bottom:96px;right:16px;z-index:6000}}

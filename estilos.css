@@ -660,3 +660,11 @@
  #pf-tela .pf-fav{justify-content:flex-start}
  #pf-tela .pf-fav span:last-child{margin-left:0}
 }
+@media (min-width:700px){
+ #pf-tela .pf-cabeca{display:flex !important;flex-direction:column !important;align-items:flex-start !important}
+ #pf-tela .pf-nome,#pf-tela .pf-arroba,#pf-tela .pf-bio{display:block !important;width:100%}
+ #pf-tela .pf-barra{left:116px;top:8px}
+ #pf-tela .pf-cols{padding-top:20px}
+ #pf-tela .pf-top5 .pf-capa{min-width:0 !important;overflow:hidden}
+ #pf-tela .pf-top5 .pf-capa img{width:100%;height:100%;object-fit:cover}
+}

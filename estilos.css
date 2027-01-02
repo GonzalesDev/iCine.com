@@ -518,3 +518,16 @@
  #pf-tela .pf-cabeca{width:auto;max-width:none;padding:0}
  #pf-tela .pf-col-dir{padding-top:8px}
 }
+@media (min-width:900px){
+ #pf-tela .pf-banner{height:120px}
+ #pf-tela .pf-cabeca{display:grid;grid-template-columns:96px 1fr;column-gap:16px;align-items:center;text-align:left;margin-top:-40px;padding:0 6px}
+ #pf-tela .pf-anel{grid-row:span 3;width:96px;height:96px}
+ #pf-tela .pf-foto{width:96px;height:96px}
+ #pf-tela .pf-nome{font-size:24px;text-align:left}
+ #pf-tela .pf-arroba{text-align:left;font-size:13px}
+ #pf-tela .pf-bio{grid-column:1/-1;text-align:center;margin:10px 0 0;font-size:14px}
+ #pf-tela .pf-numeros{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;text-align:center}
+ #pf-tela .pf-num b{font-size:20px}
+ #pf-tela .pf-bloco{margin:18px 0 0 !important}
+ #pf-tela .pf-bloco h3{font-size:16px;margin:0 0 10px}
+}
